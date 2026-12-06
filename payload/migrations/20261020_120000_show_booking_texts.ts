@@ -24,7 +24,7 @@ const SHOW_BOOKING = {
 
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
-  UPDATE "ui_texts" SET "texts" = jsonb_set("texts", '{showBooking}', ${JSON.stringify(SHOW_BOOKING)}::jsonb, true)
+  UPDATE "ui_texts" SET "texts" = jsonb_set("texts", '{showBooking}', coalesce("texts"->'showBooking', '{}'::jsonb) || ${JSON.stringify(SHOW_BOOKING)}::jsonb, true)
   WHERE "lang" = 'hu';`);
 }
 
