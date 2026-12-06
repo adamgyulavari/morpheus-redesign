@@ -73,6 +73,7 @@ media bucket.
    | `DATABASE_URL` | the internal URL from step 2 |
    | `PAYLOAD_SECRET` | `openssl rand -hex 32` — keep it stable, changing it logs everyone out |
    | `NEXT_PUBLIC_SERVER_URL` | e.g. `https://morpheus-szinmuhely.hu` (the public address, no trailing slash) |
+   | `SITE_ENV` | `staging` on the staging app only: a "Tesztoldal" strip on every page of the site and the admin. Unset on the live site |
    | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the first admin, created on start-up while there are no users; remove afterwards |
    | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | from step 1 |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Scaleway Transactional Email: `smtp.tem.scaleway.com`, port `587` (or `2587`), user = the project ID, password = an API secret key |

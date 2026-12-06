@@ -28,6 +28,7 @@ import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloa
 import { MergeUser as MergeUser_3db05d9ed1be35cf82c3057cb8a93bf1 } from '@/payload/admin/MergeUser'
 import { OrderRefund as OrderRefund_2fdb2c83acf518cf40f4dc71f406681c } from '@/payload/admin/OrderRefund'
 import { UiTextsField as UiTextsField_73b516e5921b843e921a02374d42da34 } from '@/payload/admin/UiTextsField'
+import { default as default_2dd113ebabd3a2a87ff53914229dd899 } from '@/components/TestSiteBanner'
 import { Icon as Icon_d43c264eeb853a721bfab269b703774e } from '@/payload/admin/Graphics'
 import { Logo as Logo_d43c264eeb853a721bfab269b703774e } from '@/payload/admin/Graphics'
 import { SiteLink as SiteLink_63d78dfb05c9b8e3e082f2741f86955a } from '@/payload/admin/SiteLink'
@@ -73,6 +74,7 @@ export const importMap = {
   "@/payload/admin/MergeUser#MergeUser": MergeUser_3db05d9ed1be35cf82c3057cb8a93bf1,
   "@/payload/admin/OrderRefund#OrderRefund": OrderRefund_2fdb2c83acf518cf40f4dc71f406681c,
   "@/payload/admin/UiTextsField#UiTextsField": UiTextsField_73b516e5921b843e921a02374d42da34,
+  "@/components/TestSiteBanner#default": default_2dd113ebabd3a2a87ff53914229dd899,
   "@/payload/admin/Graphics#Icon": Icon_d43c264eeb853a721bfab269b703774e,
   "@/payload/admin/Graphics#Logo": Logo_d43c264eeb853a721bfab269b703774e,
   "@/payload/admin/SiteLink#SiteLink": SiteLink_63d78dfb05c9b8e3e082f2741f86955a,

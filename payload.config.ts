@@ -95,6 +95,8 @@ export default buildConfig({
         Icon: '@/payload/admin/Graphics#Icon',
       },
       providers: ['@/payload/admin/Theme#Theme'],
+      // not the live site (development, staging): a strip above every admin page
+      header: ['@/components/TestSiteBanner'],
       // back to the website, in the header
       actions: ['@/payload/admin/SiteLink#SiteLink'],
       // Irányítópult, Jelentkezések, Teremnaptár above the groups (payload/nav.ts)
