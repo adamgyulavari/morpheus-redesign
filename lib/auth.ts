@@ -79,7 +79,8 @@ export async function setSessionCookies(token: string, expires: Date, user: unkn
     token,
   }) as CookieObject;
   const jar = await cookies();
-  jar.set(toNext(session));
+  // the token's own end (a student's site session is longer than the collection's)
+  jar.set({ ...toNext(session), expires });
   jar.set({
     name: SIGNED_IN_COOKIE,
     value: signedInValue(user),

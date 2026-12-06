@@ -16,6 +16,23 @@ import { userIsStaffOrAdmin } from './access';
 
 export const SIGNED_IN_COOKIE = 'morpheus-signed-in';
 
+const DAY = 24 * 60 * 60;
+/** Seconds: staff (and Payload's own admin login and refresh) — the collection's `tokenExpiration`. */
+export const STAFF_SESSION = 7 * DAY;
+/** Seconds: everyone else, signed in on the site — a student shouldn't have to log in every week. */
+export const SITE_SESSION = 60 * DAY;
+/** How long a session made on the site lasts for this user. */
+export const sessionSeconds = (user: unknown) => (userIsStaffOrAdmin(user) ? STAFF_SESSION : SITE_SESSION);
+
+/** The session id inside a token Payload just issued (no need to verify our own). */
+const sidOf = (token: string): string | undefined => {
+  try {
+    return JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString()).sid;
+  } catch {
+    return undefined;
+  }
+};
+
 /** The hint's value: `staff` for staff and admins, `1` for everyone else. */
 export const signedInValue = (user: unknown) => (userIsStaffOrAdmin(user) ? 'staff' : '1');
 
@@ -31,9 +48,12 @@ export function setSignedInHint(req: PayloadRequest, expires: Date, user?: unkno
   req.responseHeaders.append('Set-Cookie', signedInCookie(expires, user));
 }
 
-/** A new session for the user: the token and the `payload-token` cookie to set. */
-export async function issueSession(payload: Payload, userId: number | string) {
-  const collectionConfig = payload.collections.users.config;
+/**
+ * A new session for the user, as long as `sessionSeconds` says: the token and the `payload-token`
+ * cookie to set. `replacing`: a token Payload's own login / password reset just issued (its length
+ * is the staff one), whose session this one takes the place of.
+ */
+export async function issueSession(payload: Payload, userId: number | string, replacing?: string) {
   const req = await createLocalReq({}, payload);
   // the raw row, as Payload's login uses it: addSessionToUser writes the whole object back
   const user = (await payload.db.findOne({
@@ -42,6 +62,10 @@ export async function issueSession(payload: Payload, userId: number | string) {
     where: { id: { equals: userId } },
   })) as User | null;
   if (!user) throw new Error(`issueSession: no user ${userId}`);
+  const base = payload.collections.users.config;
+  const collectionConfig = { ...base, auth: { ...base.auth, tokenExpiration: sessionSeconds(user) } };
+  const old = replacing && sidOf(replacing);
+  if (old) user.sessions = (user.sessions ?? []).filter((s) => s.id !== old);
   const { sid } = await addSessionToUser({ collectionConfig, payload, req, user });
   const fieldsToSign = getFieldsToSign({ collectionConfig, email: user.email, sid, user });
   const { exp, token } = await jwtSign({

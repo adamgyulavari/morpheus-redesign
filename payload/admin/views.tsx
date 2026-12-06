@@ -11,6 +11,17 @@ import BillingRun from './BillingRun';
 import RoomCalendar from './RoomCalendar';
 import ShowTickets from './ShowTickets';
 
+/** The admin login, coming back to this page (with its query) after it. */
+function loginUrl({ initPageResult: { req }, params, searchParams }: AdminViewServerProps) {
+  const admin = req.payload.config.routes.admin;
+  const segments = (params?.segments as string[] | undefined) ?? [];
+  const query = new URLSearchParams();
+  for (const [k, v] of Object.entries(searchParams ?? {}))
+    for (const one of Array.isArray(v) ? v : v == null ? [] : [v]) query.append(k, String(one));
+  const here = `${admin}/${segments.join('/')}${query.size ? `?${query}` : ''}`;
+  return `${admin}${req.payload.config.admin.routes.login}?redirect=${encodeURIComponent(here)}`;
+}
+
 /**
  * A custom admin page (staff only): the admin's frame, a heading, the tool. The header's actions
  * (← Weboldal) are passed on: Payload's own pages get them from the config, a custom template not.
@@ -21,6 +32,8 @@ function staffPage(
 ) {
   return async function StaffPage(props: AdminViewServerProps) {
     const { req, permissions, locale, visibleEntities } = props.initPageResult;
+    // Payload skips its own login check on custom views: signed out (e.g. the session ran out) → the login, then back here
+    if (!req.user) redirect(loginUrl(props));
     if (!userIsStaffOrAdmin(req.user)) redirect('/admin/unauthorized');
     const heading = typeof title === 'string' ? title : await title(props);
     return (

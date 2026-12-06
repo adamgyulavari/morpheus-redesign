@@ -13,9 +13,14 @@ import {
 import { resetPassword, verifyEmail } from '../email';
 import { text } from '../fields';
 import { magicLinkEndpoint } from '../magic-link';
-import { setSignedInHint } from '../session';
+import { STAFF_SESSION, setSignedInHint } from '../session';
 
-const TOKEN_EXPIRATION = 7200; // seconds (Payload's default), also the hint cookie's lifetime
+/**
+ * Seconds: Payload's own login and refresh (the admin) — 7 days, not its default 2 hours, which
+ * signed people out mid-work; also the hint cookie's lifetime. The site's logins last longer for
+ * students (payload/session.ts).
+ */
+const TOKEN_EXPIRATION = STAFF_SESSION;
 
 /**
  * Everyone who logs in: staff in /admin, students on the public site (/belepes, /fiokom). One

@@ -35,9 +35,11 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
 
   const payload = await payloadClient();
   try {
-    const { token, exp, user } = await payload.login({ collection: 'users', data: { email, password } });
-    if (!token || !exp) return { error: t.failed, values };
-    await setSessionCookies(token, new Date(exp * 1000), user);
+    const { token, user } = await payload.login({ collection: 'users', data: { email, password } });
+    if (!token || !user) return { error: t.failed, values };
+    // Payload's login checked the password; the session is the site's (longer for a student)
+    const session = await issueSession(payload, user.id, token);
+    await setSessionCookies(session.token, session.expires, session.user);
   } catch (err) {
     // Payload's error classes don't survive bundling for `instanceof`; their HTTP status does:
     // 403 = e-mail not verified, 401 = wrong credentials or a locked account
@@ -172,12 +174,11 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
       data: { token, password },
       overrideAccess: true,
     });
-    if (session)
-      await setSessionCookies(
-        session,
-        new Date(Date.now() + payload.collections.users.config.auth.tokenExpiration * 1000),
-        user,
-      );
+    const userId = (user as { id?: number } | undefined)?.id;
+    if (session && userId) {
+      const site = await issueSession(payload, userId, session);
+      await setSessionCookies(site.token, site.expires, site.user);
+    }
   } catch {
     return { error: t.resetInvalid };
   }
