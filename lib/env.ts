@@ -7,3 +7,13 @@ export function serverUrl(): string {
   const name = ['NEXT', 'PUBLIC', 'SERVER', 'URL'].join('_');
   return (process.env[name] ?? '').replace(/\/+$/, '');
 }
+
+/**
+ * A copy that isn't the live site: `dev` (npm run dev) or `staging` (SITE_ENV=staging on the staging
+ * app); null on the live site. Read at runtime, like the rest. Missing on staging only hides the
+ * marker — it never appears on the live site by mistake.
+ */
+export function testSite(): 'dev' | 'staging' | null {
+  if (process.env.NODE_ENV !== 'production') return 'dev';
+  return process.env.SITE_ENV === 'staging' ? 'staging' : null;
+}
