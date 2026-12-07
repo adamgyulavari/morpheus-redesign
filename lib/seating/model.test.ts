@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import albertirsa from './halls/albertirsa.json';
-import dunakeszi from './halls/dunakeszi.json';
-import nagykoros from './halls/nagykoros.json';
 import {
   bestSeats,
   blockAround,
@@ -10,6 +7,7 @@ import {
   freeBlocks,
   nearestBlock,
   prepare,
+  type Seat,
   type SeatMap,
   sameSeatsKey,
   seatMapProblems,
@@ -18,24 +16,103 @@ import {
   wishOptions,
 } from './index';
 
-const halls = { dunakeszi, nagykoros, albertirsa } as unknown as Record<string, SeatMap>;
-const duna = prepare(halls.dunakeszi as SeatMap);
+/**
+ * A hall laid out like Dunakeszi's (the real maps live on the venues, not in the repo): two floor
+ * sides of 17 rows × 10 seats with the aisle between them (seat 1 at the aisle), and a balcony —
+ * two sides of 5 rows (4–5 seats) and a middle of 3 rows × 7.
+ */
+function testHall(): SeatMap {
+  const seats: Seat[] = [];
+  const add = (
+    section: string,
+    rows: number,
+    perRow: (row: number) => number,
+    x: (n: number) => number,
+    y0: number,
+  ) => {
+    for (let r = 1; r <= rows; r++)
+      for (let n = 1; n <= perRow(r); n++)
+        seats.push({
+          id: `${section}-${r}-${n}`,
+          section,
+          row: String(r),
+          seat: String(n),
+          x: x(n),
+          y: y0 + (r - 1) * 30,
+        });
+  };
+  add(
+    'foldszint-bal-oldal',
+    17,
+    () => 10,
+    (n) => 302 - (n - 1) * 26,
+    183,
+  );
+  add(
+    'foldszint-jobb-oldal',
+    17,
+    () => 10,
+    (n) => 377 + (n - 1) * 26,
+    183,
+  );
+  add(
+    'erkely-bal-oldal',
+    5,
+    (r) => (r <= 3 ? 5 : 4),
+    (n) => 139 - (n - 1) * 26,
+    886,
+  );
+  add(
+    'erkely-kozep',
+    3,
+    () => 7,
+    (n) => 410 - (n - 1) * 26,
+    886,
+  );
+  add(
+    'erkely-jobb-oldal',
+    5,
+    (r) => (r <= 3 ? 5 : 4),
+    (n) => 517 + (n - 1) * 26,
+    886,
+  );
+  return {
+    version: 1,
+    width: 684,
+    height: 1091,
+    seatSize: 22,
+    sections: [
+      { id: 'foldszint-bal-oldal', name: 'Földszint bal oldal', level: 'floor' },
+      { id: 'foldszint-jobb-oldal', name: 'Földszint jobb oldal', level: 'floor' },
+      { id: 'erkely-bal-oldal', name: 'Erkély bal oldal', level: 'balcony' },
+      { id: 'erkely-kozep', name: 'Erkély közép', level: 'balcony' },
+      { id: 'erkely-jobb-oldal', name: 'Erkély jobb oldal', level: 'balcony' },
+    ],
+    seats,
+    shapes: [
+      { kind: 'stage', label: 'Színpad', x: 142, y: 25, w: 400, h: 120 },
+      { kind: 'entrance', label: 'Bejárat', x: 300, y: 792, w: 100, h: 50 },
+    ],
+  };
+}
+
+const hall = testHall();
+const duna = prepare(hall);
+/** The same hall without its balcony. */
+const floorOnly: SeatMap = {
+  ...hall,
+  sections: hall.sections.filter((s) => s.level !== 'balcony'),
+  seats: hall.seats.filter((s) => s.section.startsWith('foldszint')),
+};
 const none = new Set<string>();
 const texts = { seat: '{section}, {row} sor, {seat} szék', row: '{section}, {row} sor, {seats} szék' };
 const seat = (section: string, row: string, name: string) =>
   duna.seats.find((s) => s.sectionName === section && s.row === row && s.seat === name);
 
-describe('the halls', () => {
-  it('are valid seat maps, with every seat', () => {
-    for (const [name, map] of Object.entries(halls)) expect(seatMapProblems(map), name).toEqual([]);
-    expect(halls.dunakeszi?.seats).toHaveLength(407);
-    expect(halls.nagykoros?.seats).toHaveLength(344);
-    expect(halls.albertirsa?.seats).toHaveLength(235);
-  });
-  it('Nagykőrös: the right wall has its seat 10 (tixa had two 11s)', () => {
-    const wall = halls.nagykoros?.seats.filter((s) => s.section === 'jobb-szarny').map((s) => s.seat);
-    expect(wall).toContain('10');
-    expect(new Set(wall).size).toBe(wall?.length);
+describe('the test hall', () => {
+  it('is a valid seat map', () => {
+    expect(seatMapProblems(hall)).toEqual([]);
+    expect(hall.seats).toHaveLength(407);
   });
 });
 
@@ -91,7 +168,7 @@ describe('choosing seats', () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(options.every((o) => o.seats.length === 2)).toBe(true);
     // a hall without a balcony doesn't offer it
-    expect(wishOptions(prepare(halls.albertirsa as SeatMap), none, 2).map((o) => o.wish)).not.toContain('balcony');
+    expect(wishOptions(prepare(floorOnly), none, 2).map((o) => o.wish)).not.toContain('balcony');
   });
   it('a group too big for any block: nothing to offer', () => {
     expect(wishOptions(duna, none, 11)).toEqual([]);
@@ -127,7 +204,11 @@ describe('in words and pictures', () => {
     ]);
   });
   it('names that are not numbers stay as they are', () => {
-    const nk = prepare(halls.nagykoros as SeatMap);
+    const nk = prepare({
+      ...floorOnly,
+      sections: [{ id: 'nezoter', name: 'Nézőtér' }],
+      seats: [{ id: 'nezoter-1-b7', section: 'nezoter', row: '1', seat: 'B7', x: 100, y: 183 }],
+    });
     const b = nk.seats.find((s) => s.row === '1' && s.seat === 'B7');
     expect(describeSeats(nk, [b?.id ?? ''], texts)).toEqual(['Nézőtér, 1. sor, B7 szék']);
   });
@@ -146,7 +227,7 @@ describe('in words and pictures', () => {
 
 describe('a broken map', () => {
   it('names its problems', () => {
-    const map = structuredClone(halls.dunakeszi) as SeatMap;
+    const map = structuredClone(hall);
     const [a, b] = map.seats;
     if (a && b) b.id = a.id;
     map.seats.push({ id: 'x', section: 'nincs', row: '1', seat: '1', x: 0, y: 0 });
