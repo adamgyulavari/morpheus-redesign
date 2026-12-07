@@ -2,9 +2,10 @@
  * Page blocks: one Payload block per `Block` variant in lib/types.ts (same `blockType` slugs and
  * field names), so lib/data.ts can hand the documents to components/blocks/ almost as they are.
  */
-import type { Block, CollectionSlug, Field } from 'payload';
 
+import type { Block, CollectionSlug, Field } from 'payload';
 import type { BlockType } from '@/lib/types';
+import { parseYoutubeOrId, validYoutubeLink } from '@/lib/youtube';
 
 import {
   blockBase,
@@ -414,10 +415,20 @@ export const blocks: Block[] = [
           {
             type: 'row',
             fields: [
-              text('youtubeId', 'YouTube azonosító', {
+              // (stored as `youtubeId`: older blocks hold the bare id, new ones the whole link)
+              {
+                name: 'youtubeId',
+                label: 'YouTube-videó',
+                type: 'text',
                 required: true,
-                description: 'A videócím v= utáni része, pl. lOyTSWtWcwY',
-              }),
+                admin: {
+                  description:
+                    'A videó YouTube-címe (rendes videó vagy Short; a Short álló lejátszóban jelenik meg). A régi, csak azonosítós forma is jó.',
+                },
+                // (a validate of its own replaces the built-in "required" check: empty is refused here)
+                validate: (value: string | null | undefined) =>
+                  parseYoutubeOrId(value) ? true : value ? validYoutubeLink(value) : 'Add meg a videó címét.',
+              },
               text('title', 'A videó címe', { required: true }),
             ],
           },

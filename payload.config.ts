@@ -1,3 +1,4 @@
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -65,6 +66,9 @@ const s3 = s3Storage({
     },
   },
 });
+
+/** The largest file the admin takes (a video; images are far smaller). Also in Media's help text. */
+const UPLOAD_MB = 200;
 
 /** The first admin, from ADMIN_EMAIL / ADMIN_PASSWORD, when the database has no users yet. */
 async function ensureAdmin(payload: Payload) {
@@ -171,6 +175,15 @@ export default buildConfig({
     migrationDir: path.resolve(dirname, 'payload/migrations'),
   }),
   sharp,
+  // uploads: videos too (Payload's default allows 20 MB a file, 50 MB a request); written to a
+  // temporary file instead of memory, and streamed to the bucket from there
+  upload: {
+    limits: { fileSize: UPLOAD_MB * 1024 * 1024 },
+    requestSizeLimit: (UPLOAD_MB + 10) * 1024 * 1024,
+    useTempFiles: true,
+    tempFileDir: os.tmpdir(),
+    responseOnLimit: `A fájl túl nagy: legfeljebb ${UPLOAD_MB} MB lehet.`,
+  },
   plugins: [
     // SEO tab (meta title, description, sharing image, Google preview) on pages and productions
     seoPlugin({

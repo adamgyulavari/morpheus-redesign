@@ -18,6 +18,7 @@ import { fill, firstSentence } from '@/lib/format';
 import { redirectOrNotFound } from '@/lib/not-found';
 import { pageMetadata } from '@/lib/seo';
 import { showEvents } from '@/lib/structured-data';
+import { parseYoutube } from '@/lib/youtube';
 
 /**
  * The production page template (not a block page: its layout follows the production record).
@@ -60,8 +61,6 @@ function DatesCta({ label, dark = false }: { label: string; dark?: boolean }) {
   );
 }
 
-const youtubeId = (url: string) => url.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1];
-
 export default async function ProductionPage({ params }: Props) {
   const { slug } = await params;
   const p = await getProduction(slug);
@@ -71,7 +70,7 @@ export default async function ProductionPage({ params }: Props) {
   const labels = ui.production;
   // the first with tickets left; when every date is sold out, the first one (marked Teltház)
   const next = shows.find((show) => !show.soldOut) ?? shows[0];
-  const video = p.videoUrl && youtubeId(p.videoUrl);
+  const video = parseYoutube(p.videoUrl);
   const named = p.cast.some((c) => c.role);
   const bg = p.heroImage ?? p.gallery?.[0] ?? p.poster;
   // The heading is the story's opening line, so it's not repeated at the start of the text:
@@ -284,16 +283,28 @@ export default async function ProductionPage({ params }: Props) {
             <h2 className="font-display text-[40px] leading-[1.02] lg:text-[64px] lg:leading-none">{labels.invite}</h2>
             {shows.length > 0 && <DatesCta label={labels.ctaBook} />}
           </div>
-          {/* biome-ignore lint/a11y/useMediaCaption: no caption files exist yet (content to add: a captions upload for the invite video) */}
-          <video
-            className="aspect-square w-full max-w-[520px] justify-self-center rounded-3xl bg-deep shadow-[0_24px_48px_-24px_rgba(11,58,63,0.55)]"
-            src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${p.inviteVideo.src}`}
-            poster={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${p.inviteVideo.poster.src}`}
-            controls
-            playsInline
-            preload="none"
-            aria-label={p.inviteVideo.title}
-          />
+          {p.inviteVideo.kind === 'youtube' ? (
+            <div
+              className={`w-full justify-self-center ${p.inviteVideo.youtube.vertical ? 'max-w-[340px]' : 'max-w-[640px]'}`}
+            >
+              <VideoEmbed
+                youtubeId={p.inviteVideo.youtube.id}
+                title={p.inviteVideo.title || p.title}
+                vertical={p.inviteVideo.youtube.vertical}
+              />
+            </div>
+          ) : (
+            // biome-ignore lint/a11y/useMediaCaption: no caption files exist yet (content to add: a captions upload for the invite video)
+            <video
+              className="aspect-square w-full max-w-[520px] justify-self-center rounded-3xl bg-deep shadow-[0_24px_48px_-24px_rgba(11,58,63,0.55)]"
+              src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${p.inviteVideo.src}`}
+              poster={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${p.inviteVideo.poster.src}`}
+              controls
+              playsInline
+              preload="none"
+              aria-label={p.inviteVideo.title}
+            />
+          )}
         </section>
       )}
 
@@ -330,8 +341,9 @@ export default async function ProductionPage({ params }: Props) {
       {video && (
         <section className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 pt-16 lg:gap-12 lg:px-20 lg:pt-[120px]">
           <h2 className="text-center font-display text-[40px] leading-none lg:text-[64px]">{labels.video}</h2>
-          <div className="mx-auto w-full max-w-[1000px]">
-            <VideoEmbed youtubeId={video} title={p.title} />
+          {/* a Short is vertical: a phone-sized player */}
+          <div className={`mx-auto w-full ${video.vertical ? 'max-w-[380px]' : 'max-w-[1000px]'}`}>
+            <VideoEmbed youtubeId={video.id} title={p.title} vertical={video.vertical} />
           </div>
         </section>
       )}

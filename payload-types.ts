@@ -755,7 +755,7 @@ export interface Production {
       }[]
     | null;
   /**
-   * A videó teljes YouTube-címe.
+   * A videó YouTube-címe, ahogy a böngésző vagy a Megosztás gomb adja (rendes videó vagy Short). A Short álló lejátszóban jelenik meg.
    */
   videoUrl?: string | null;
   /**
@@ -771,9 +771,13 @@ export interface Production {
    */
   heroVideo?: (number | null) | Media;
   /**
-   * Négyzetes, hangos videó, pl. a rendező ajánlója.
+   * Hangos videó, pl. a rendező ajánlója: feltöltve (négyzetes, borítóképpel) vagy YouTube-ról. Ha YouTube-cím is van, az jelenik meg.
    */
   inviteVideo?: {
+    /**
+     * A videó YouTube-címe (rendes videó vagy Short). Ehhez nem kell feltöltés és borítókép.
+     */
+    youtubeUrl?: string | null;
     video?: (number | null) | Media;
     title?: string | null;
     poster?: (number | null) | Media;
@@ -844,7 +848,7 @@ export interface Production {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Feltöltött képek és videók. A fókuszpont jelöli, mi maradjon látható, ha a képet körbe kell vágni.
+ * Feltöltött képek és videók. A fókuszpont jelöli, mi maradjon látható, ha a képet körbe kell vágni. Videó: MP4 vagy WebM, legfeljebb 200 MB; hosszabb videót inkább YouTube-ra tölts fel, és a címét add meg.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -1863,7 +1867,7 @@ export interface Page {
             };
             video: {
               /**
-               * A videócím v= utáni része, pl. lOyTSWtWcwY
+               * A videó YouTube-címe (rendes videó vagy Short; a Short álló lejátszóban jelenik meg). A régi, csak azonosítós forma is jó.
                */
               youtubeId: string;
               title: string;
@@ -4584,6 +4588,7 @@ export interface ProductionsSelect<T extends boolean = true> {
   inviteVideo?:
     | T
     | {
+        youtubeUrl?: T;
         video?: T;
         title?: T;
         poster?: T;

@@ -1,3 +1,5 @@
+import type { YoutubeVideo } from './youtube';
+
 /**
  * Content types, modelled like future CMS collections (Payload / Sanity), not like page sections.
  * Items that appear on several pages live once in a collection and are referenced by id.
@@ -57,8 +59,10 @@ export type Production = {
   highlights?: { title: string; text: string }[];
   audienceQuotes?: { text: string; author?: string }[];
   videoUrl?: string;
-  /** Self-hosted personal invitation (e.g. the director's recommendation), square, with sound. */
-  inviteVideo?: { src: string; title: string; poster: ImageRef };
+  /** A personal invitation (e.g. the director's recommendation), with sound: uploaded (square) or on YouTube. */
+  inviteVideo?:
+    | { kind: 'file'; src: string; title: string; poster: ImageRef }
+    | { kind: 'youtube'; youtube: YoutubeVideo; title: string };
   gallery?: ImageRef[];
   credits: Credit[];
   castLabel: string;
