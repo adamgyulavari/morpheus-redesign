@@ -7,6 +7,7 @@ import SmartLink from '@/components/SmartLink';
 import { ArrowLink, ButtonLink, CtaBand, Eyebrow, Facts, SectionHeading } from '@/components/ui';
 import VideoEmbed from '@/components/VideoEmbed';
 import { getCtaBand } from '@/lib/data';
+import { parseYoutubeOrId } from '@/lib/youtube';
 
 import { resolveFacts } from './shared';
 import type { BlockProps } from './types';
@@ -390,6 +391,7 @@ export function Steps({ block, className }: BlockProps<'steps'>) {
 
 /** Sand band with a YouTube video ("Érdekel, milyen nálunk a hangulat?"). */
 export function MoodVideo({ block, className }: BlockProps<'moodVideo'>) {
+  const video = parseYoutubeOrId(block.video.youtubeId);
   return (
     <section id={block.anchor} className={`bg-sand ${className}`}>
       <div className="mx-auto grid max-w-[1440px] items-center gap-6 px-5 py-16 lg:grid-cols-[5fr_7fr] lg:gap-[72px] lg:px-20 lg:py-[120px]">
@@ -401,7 +403,12 @@ export function MoodVideo({ block, className }: BlockProps<'moodVideo'>) {
           <p className="hidden text-[19px] leading-relaxed text-ink2 lg:block">{block.text}</p>
           <ArrowLink link={block.link} className="hidden lg:inline-flex" />
         </div>
-        <VideoEmbed youtubeId={block.video.youtubeId} title={block.video.title} />
+        {video && (
+          // a Short is vertical: a phone-sized player in the wide column
+          <div className={video.vertical ? 'mx-auto w-full max-w-[340px]' : 'w-full'}>
+            <VideoEmbed youtubeId={video.id} title={block.video.title} vertical={video.vertical} />
+          </div>
+        )}
         <ArrowLink link={block.link} className="lg:hidden" />
       </div>
     </section>

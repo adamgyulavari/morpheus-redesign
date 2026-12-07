@@ -6,8 +6,8 @@
  * - dates (stored as timestamps) become Budapest calendar dates "YYYY-MM-DD",
  * - empty optional values (Payload's `null`, `[]`, empty groups) are left out.
  */
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
 
+import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
 import type {
   Block,
   ContactPerson,
@@ -34,6 +34,7 @@ import type { OpenWorkshop } from './applications/server';
 import { todayInBudapest } from './dates';
 import { fill, formatHuf } from './format';
 import { clockOf, dayOf, weekdayOf } from './rooms/time';
+import { parseYoutube } from './youtube';
 
 type Size = keyof NonNullable<P.Media['sizes']>;
 type Rel<T> = number | T | null | undefined;
@@ -143,8 +144,11 @@ export function segmentsFromRichText(state: SerializedEditorState | null | undef
 export const venue = (v: P.Venue): Venue => ({ id: String(v.id), name: v.name, shortName: v.shortName });
 
 function inviteVideo(v: P.Production['inviteVideo']): Production['inviteVideo'] {
+  // a YouTube link, when given, wins over the upload
+  const youtube = parseYoutube(v?.youtubeUrl);
+  if (youtube) return { kind: 'youtube', youtube, title: v?.title ?? '' };
   const src = mediaUrl(v?.video);
-  return src && v?.poster ? { src, title: v.title ?? '', poster: imgReq(v.poster, 'card') } : undefined;
+  return src && v?.poster ? { kind: 'file', src, title: v.title ?? '', poster: imgReq(v.poster, 'card') } : undefined;
 }
 
 export function production(p: P.Production): Production {

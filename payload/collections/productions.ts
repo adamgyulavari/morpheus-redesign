@@ -6,7 +6,7 @@ import { type CollectionConfig, type PayloadRequest, slugField, ValidationError 
 import { billingSettings } from '@/lib/payments/settings';
 import { placeShow, releaseShow } from '@/lib/rooms/show-rooms';
 import { slugify } from '@/lib/slugify';
-
+import { validYoutubeLink } from '@/lib/youtube';
 import {
   contentAccess,
   draftContentAccess,
@@ -15,6 +15,7 @@ import {
   isStaffOrAdminField,
   publishedOrStaff,
 } from '../access';
+
 import { date, fullRichText, image, importId, paragraphsRichText, relationship, text, textarea, time } from '../fields';
 import { previewPath } from '../preview';
 import { collectionRevalidation } from '../revalidate';
@@ -139,7 +140,16 @@ export const Productions: CollectionConfig = {
               type: 'array',
               fields: [textarea('text', 'Idézet', { required: true }), text('author', 'Név')],
             },
-            text('videoUrl', 'YouTube videó', { description: 'A videó teljes YouTube-címe.' }),
+            {
+              name: 'videoUrl',
+              label: 'YouTube videó',
+              type: 'text',
+              admin: {
+                description:
+                  'A videó YouTube-címe, ahogy a böngésző vagy a Megosztás gomb adja (rendes videó vagy Short). A Short álló lejátszóban jelenik meg.',
+              },
+              validate: validYoutubeLink,
+            },
             {
               name: 'gallery',
               label: 'Galéria',
@@ -158,8 +168,25 @@ export const Productions: CollectionConfig = {
               name: 'inviteVideo',
               label: 'Személyes meghívó videó',
               type: 'group',
-              admin: { description: 'Négyzetes, hangos videó, pl. a rendező ajánlója.' },
-              fields: [image('video', 'Videó'), text('title', 'Cím'), image('poster', 'Borítókép')],
+              admin: {
+                description:
+                  'Hangos videó, pl. a rendező ajánlója: feltöltve (négyzetes, borítóképpel) vagy YouTube-ról. Ha YouTube-cím is van, az jelenik meg.',
+              },
+              fields: [
+                {
+                  name: 'youtubeUrl',
+                  label: 'YouTube-videó',
+                  type: 'text',
+                  admin: {
+                    description:
+                      'A videó YouTube-címe (rendes videó vagy Short). Ehhez nem kell feltöltés és borítókép.',
+                  },
+                  validate: validYoutubeLink,
+                },
+                image('video', 'Feltöltött videó'),
+                text('title', 'Cím'),
+                image('poster', 'Borítókép (a feltöltött videóhoz)'),
+              ],
             },
           ],
         },

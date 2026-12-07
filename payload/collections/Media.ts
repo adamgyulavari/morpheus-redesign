@@ -20,7 +20,8 @@ export const Media: CollectionConfig = {
   admin: {
     useAsTitle: 'alt',
     defaultColumns: ['filename', 'alt', 'updatedAt'],
-    description: 'Feltöltött képek és videók. A fókuszpont jelöli, mi maradjon látható, ha a képet körbe kell vágni.',
+    description:
+      'Feltöltött képek és videók. A fókuszpont jelöli, mi maradjon látható, ha a képet körbe kell vágni. Videó: MP4 vagy WebM, legfeljebb 200 MB; hosszabb videót inkább YouTube-ra tölts fel, és a címét add meg.',
   },
   defaultSort: '-updatedAt',
   hooks: collectionRevalidation('media'),
