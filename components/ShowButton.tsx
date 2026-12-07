@@ -10,7 +10,7 @@ import { ArrowRight } from './icons';
 
 /**
  * A show's button wherever it is listed. Booked on the site: "Jegyek" to its checkout, or (free)
- * "Regisztráció" opening the booking dialog; nothing once it is closed. Otherwise its external link
+ * "Regisztráció" opening the booking dialog (a seated free show: its seat page); nothing once it is closed. Otherwise its external link
  * (Tixa, a registration form), if it has one. A sold-out show only says "Teltház".
  */
 export default function ShowButton({
@@ -28,13 +28,16 @@ export default function ShowButton({
   if (show.soldOut) return <span className={`${className} pointer-events-none opacity-60`}>{ui.shows.soldOut}</span>;
   if (b) {
     if (b.state === 'closed') return null;
-    if (b.price > 0)
+    // paid, or seated (free too): the seat / checkout page
+    if (b.price > 0 || b.seated) {
+      const text = b.price > 0 ? ui.shows.ticket : ui.shows.registration;
       return (
-        <Link href={showCheckoutPath(b.code)} aria-label={label(ui.shows.ticket)} className={className}>
-          {ui.shows.ticket}
+        <Link href={showCheckoutPath(b.code)} aria-label={label(text)} className={className}>
+          {text}
           <ArrowRight />
         </Link>
       );
+    }
     return (
       <SignupDialog
         label={ui.shows.registration}

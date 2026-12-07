@@ -2,12 +2,16 @@ import { notFound } from 'next/navigation';
 
 import AccountShell from '@/components/account/AccountShell';
 import { accountMetadata } from '@/components/account/meta';
+import AlreadyHave from '@/components/payments/AlreadyHave';
 import CheckoutForm from '@/components/payments/CheckoutForm';
 import CheckoutNotice from '@/components/payments/CheckoutNotice';
 import CheckoutSummary from '@/components/payments/CheckoutSummary';
+import UnfinishedOrder from '@/components/payments/UnfinishedOrder';
 import { ticketText } from '@/components/ShowButton';
+import SeatedCheckout from '@/components/seating/SeatedCheckout';
 import { showState } from '@/lib/applications/rules';
-import { seatsTaken, showByCode, showFacts, ticketPrice } from '@/lib/applications/shows';
+import { seatingOf, seatState } from '@/lib/applications/seats';
+import { ownTicketCount, seatsTaken, showByCode, showFacts, ticketPrice } from '@/lib/applications/shows';
 import { getCurrentUser, payloadClient } from '@/lib/auth';
 import { getUi } from '@/lib/data';
 import { showDateLine } from '@/lib/dates';
@@ -15,8 +19,10 @@ import { fill } from '@/lib/format';
 import { showCheckoutAction } from '@/lib/payments/actions';
 import { showCheckoutPath } from '@/lib/payments/links';
 import { checkoutMe } from '@/lib/payments/me';
+import { resultUrl } from '@/lib/payments/orders';
 import { paymentProvider } from '@/lib/payments/providers';
 import { billingSettings } from '@/lib/payments/settings';
+import { unfinishedOrder } from '@/lib/payments/unfinished';
 
 /** The seats left show only below this many. */
 const FEW_SEATS = 10;
@@ -44,16 +50,50 @@ export default async function ShowCheckoutPage({ params }: Props) {
   const state = showState(showFacts(s, taken.get(s.id) ?? 0), new Date());
   const price = ticketPrice(s);
   const venue = typeof s.venue === 'object' ? s.venue : null;
+  const loginHref = `/belepes?vissza=${encodeURIComponent(showCheckoutPath(s.code ?? ''))}`;
+  // a seated show: the map and the seats taken; back with an order not yet paid, that is offered first
+  const seating = seatingOf(s);
+  const seats = seating ? await seatState(payload, s) : null;
+  const found = price > 0 ? await unfinishedOrder(payload, s, viewer) : null;
+  // tickets bought before: more may be bought (friends come along) — only a warning
+  const have = viewer ? (await ownTicketCount(payload, s.id, viewer.id)) > 0 : false;
+  const unfinished = found && {
+    // "Már fizettem": the order page, watching for the payment (as back from the provider)
+    href: `${resultUrl(found.token)}&vissza=1&figyel=1`,
+    seats: found.seats,
+    lines: found.lines,
+    seatIds: found.seatIds,
+  };
 
   return (
     <AccountShell eyebrow={ui.showBooking.title} heading={`*${production.title}*`} wide>
-      {!billing.online ? (
+      {have && <AlreadyHave text={ui.showBooking.alreadyHave} link={ui.common.account} />}
+      {!billing.online && price > 0 ? (
         <CheckoutNotice text={ui.checkout.paused} back={back} />
       ) : state.state === 'full' ? (
         <CheckoutNotice text={ui.sessions.full} back={back} />
-      ) : state.state === 'closed' || price === 0 ? (
-        // a free show is booked from its button (no checkout)
+      ) : state.state === 'closed' || (price === 0 && !seating) ? (
+        // a free show is booked from its button (no checkout) — a seated one here, on its map
         <CheckoutNotice text={ui.showBooking.closed} back={back} />
+      ) : seating && seats ? (
+        <SeatedCheckout
+          code={s.code ?? ''}
+          map={seating.map}
+          unavailable={seats.unavailable}
+          unfinished={unfinished}
+          max={Math.min(state.left, billing.showDefaults.maxPerBooking)}
+          price={price}
+          title={showDateLine(String(s.date).slice(0, 10), s.time)}
+          lines={venue ? [venue.name] : []}
+          action={showCheckoutAction}
+          loginHref={loginHref}
+          provider={paymentProvider().brand}
+          policy={[ui.showBooking.noRefund]}
+          me={checkoutMe(viewer)}
+          free={price === 0 ? { title: production.title, badge: ui.showBooking.free } : undefined}
+        />
+      ) : unfinished ? (
+        <UnfinishedOrder code={s.code ?? ''} order={unfinished} />
       ) : (
         <CheckoutForm
           kind="show"
@@ -65,7 +105,7 @@ export default async function ShowCheckoutPage({ params }: Props) {
             label: ui.showBooking.seats,
             loginAfter: ui.showBooking.checkoutLoginAfter,
           }}
-          loginHref={`/belepes?vissza=${encodeURIComponent(showCheckoutPath(s.code ?? ''))}`}
+          loginHref={loginHref}
           provider={paymentProvider().brand}
           summary={
             <CheckoutSummary

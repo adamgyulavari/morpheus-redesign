@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import AccountShell from '@/components/account/AccountShell';
 import { Card } from '@/components/account/Card';
 import { accountMetadata } from '@/components/account/meta';
+import SeatSpot from '@/components/seating/SeatSpot';
 import TicketRedeem from '@/components/TicketRedeem';
 import { ticketByCode, ticketSvg } from '@/lib/applications/tickets';
 import { getCurrentUser, payloadClient } from '@/lib/auth';
@@ -63,6 +64,12 @@ export default async function TicketPage({ params }: Props) {
           <dd>{t.name}</dd>
           <dt className="text-muted">{b.ticket}</dt>
           <dd>{fill(b.ticketOf, { n: String(t.n), of: String(t.of) })}</dd>
+          {t.seat && (
+            <>
+              <dt className="text-muted">{ui.seating.ticketSeat}</dt>
+              <dd className="text-[18px] font-semibold">{t.seat.label}</dd>
+            </>
+          )}
         </dl>
         {staff && t.state === 'valid' ? (
           <TicketRedeem
@@ -79,6 +86,11 @@ export default async function TicketPage({ params }: Props) {
               <p className="text-center text-[15px] text-ink2">{b.ticketShow}</p>
             </div>
           )
+        )}
+        {t.seat?.id && (
+          <div className="mx-auto w-[220px] max-w-full">
+            <SeatSpot map={t.seat.map} seat={t.seat.id} label={t.seat.label} stage={ui.seating.stage} />
+          </div>
         )}
       </Card>
     </AccountShell>

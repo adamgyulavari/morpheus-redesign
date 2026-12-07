@@ -13,10 +13,17 @@ import { uiTexts } from '@/payload/ui-texts';
 import { checkout, checkoutCourse, checkoutShow, retryPayment } from './checkout';
 import { cancelOrder, orderStatus } from './order-page';
 import { resultUrl } from './orders';
-
 import { groupByCode, sessionByCode } from './target';
+import { rememberedApplication, rememberOrder } from './unfinished';
 
-export type CheckoutState = { error?: string; values?: Record<string, string> };
+export type CheckoutState = {
+  error?: string;
+  values?: Record<string, string>;
+  /** A seated show: some chosen seats went meanwhile — back to the map (the details stay). */
+  seatsGone?: boolean;
+  /** A show: an order of theirs not yet paid — the form asks whether to change it (`csere`). */
+  unfinished?: boolean;
+};
 
 const MAX_PER_IP = 10;
 const MAX_PER_EMAIL = 5;
@@ -97,8 +104,18 @@ export async function showCheckoutAction(_: CheckoutState, form: FormData): Prom
   if (!c.input) return { error: c.error, values };
   const show = await showByCode(c.payload, str(form, 'eloadas'));
   if (!show) return { error: c.ui.signupErrors.noShow, values };
-  const r = await checkoutShow(c.payload, c.viewer, { ...c.input, showId: show.id, seats: Number(values.jegyek) || 0 });
-  if (!r.ok) return { error: r.reason, values };
+  const seatIds = str(form, 'helyek').split(',').filter(Boolean);
+  const r = await checkoutShow(c.payload, c.viewer, {
+    ...c.input,
+    showId: show.id,
+    seats: Number(values.jegyek) || 0,
+    seatIds,
+    replace: form.get('csere') === 'on',
+    started: c.viewer ? null : await rememberedApplication(c.payload),
+  });
+  if (!r.ok) return { error: r.reason, values, seatsGone: 'seatsGone' in r, unfinished: 'unfinished' in r };
+  // back on the show's page later, it offers this order (pay, or wait for it, or change it)
+  await rememberOrder(r.token);
   redirect(r.checkoutUrl ?? resultUrl(r.token));
 }
 

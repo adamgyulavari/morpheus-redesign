@@ -90,3 +90,39 @@ export async function cancelOrder(payload: Payload, token: string): Promise<Resu
   });
   return done ? { ok: true } : { ok: false, reason: t.orderClosed };
 }
+
+/**
+ * Of a person's held show bookings, the ones that may still be paid: within their hold, or with a
+ * payment the provider still has open or is processing (asked now — our record of an abandoned
+ * payment page stays "open" long after the provider let it go). A booking paid meanwhile drops out
+ * (it is no longer held). The rest can't be paid any more: a new order may replace them unasked.
+ */
+export async function stillPayable(payload: Payload, applicationIds: readonly number[], now = new Date()) {
+  const live: number[] = [];
+  for (const id of applicationIds) {
+    const a = await payload.findByID({ collection: 'applications', id, depth: 0, disableErrors: true });
+    if (a?.status !== 'held') continue;
+    if (a.holdUntil && new Date(a.holdUntil) > now) {
+      live.push(id);
+      continue;
+    }
+    const order = (
+      await payload.find({
+        collection: 'orders',
+        where: { and: [{ application: { equals: id } }, { status: { equals: 'pending' } }] },
+        sort: '-createdAt',
+        depth: 0,
+        limit: 1,
+      })
+    ).docs[0];
+    let payment = order ? await latestPayment(payload, order) : undefined;
+    if (!order || (payment?.status !== 'open' && payment?.status !== 'pending')) continue;
+    await applyPaymentUpdate(payload, payment.providerPaymentId, 'return', now).catch((err) =>
+      payload.logger.error({ err, msg: 'payment status refresh failed' }),
+    );
+    payment = await latestPayment(payload, order);
+    const after = await payload.findByID({ collection: 'applications', id, depth: 0, disableErrors: true });
+    if (after?.status === 'held' && (payment?.status === 'open' || payment?.status === 'pending')) live.push(id);
+  }
+  return live;
+}

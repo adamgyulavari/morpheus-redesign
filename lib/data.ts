@@ -179,6 +179,7 @@ async function bookingsOf(p: Payload, docs: P.Show[]): Promise<Map<number, NonNu
           state: state.state,
           left: state.state === 'open' ? state.left : 0,
           maxPerBooking: showDefaults.maxPerBooking,
+          seated: d.booking?.seating === 'seated',
         },
       ];
     }),

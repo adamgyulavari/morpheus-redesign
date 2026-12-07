@@ -9,26 +9,42 @@ import type { Payload } from 'payload';
 import { say } from '@/lib/messages';
 import { billingSettings } from '@/lib/payments/settings';
 import { errorMessage } from '@/lib/rooms/server';
+import { prepare, seatLabel } from '@/lib/seating';
 import { relId } from '@/payload/rel';
 import { uiTexts } from '@/payload/ui-texts';
-import type { Application, User } from '@/payload-types';
+import type { Application, Show, User } from '@/payload-types';
 
 import { APPLICATION_KINDS } from './labels';
+import { seatsMissing } from './late-seats';
 import { sendShowRegistered, sendStaffNew } from './notify';
 import { canBookShow, takesPlace } from './rules';
+import { blockedIds, checkSeats, seatingOf, seatLines, seatOwners, seatsRefused } from './seats';
 import { type ApplicantInput, applicantFor, type Result, validateInput } from './server';
 import { applicationSettings } from './settings';
 import { seatsTaken, showFacts, showIcs, showInfo, showStart, ticketPrice } from './shows';
 import { ticketImages, ticketPath } from './tickets';
 
-export type ShowBookingInput = ApplicantInput & { showId: number; seats: number };
+export type ShowBookingInput = ApplicantInput & {
+  showId: number;
+  seats: number;
+  /** A seated show: the seats chosen on the map (claimed when the booking is saved). */
+  seatIds?: string[];
+};
+
+/** A seated show: the chosen seats, if they are the right number and still free (an error otherwise). */
+async function chosenSeats(payload: Payload, show: Show, input: ShowBookingInput, choose: string, gone: string) {
+  const ids = [...new Set(input.seatIds ?? [])];
+  if (ids.length !== input.seats) return { error: choose };
+  const check = await checkSeats(payload, show, ids);
+  return check.ok ? { ids } : { error: gone };
+}
 
 export async function bookFreeShow(
   payload: Payload,
   viewer: User | null,
   input: ShowBookingInput,
   now = new Date(),
-): Promise<Result<{ applicationId: number }>> {
+): Promise<Result<{ applicationId: number }> | { ok: false; reason: string; seatsGone: boolean }> {
   const ui = await uiTexts(payload);
   const invalid = validateInput({ ...input, kind: 'show' }, viewer, ui.signupErrors);
   if (invalid) return { ok: false, reason: invalid };
@@ -39,6 +55,8 @@ export async function bookFreeShow(
   const taken = (await seatsTaken(payload, [s.id])).get(s.id) ?? 0;
   const verdict = canBookShow(showFacts(s, taken), input.seats, maxPerBooking, now);
   if (!verdict.ok) return { ok: false, reason: say(ui.signupRules, verdict) };
+  const seated = seatingOf(s) ? await chosenSeats(payload, s, input, ui.seating.choose, ui.seating.gone) : null;
+  if (seated?.error) return { ok: false, reason: seated.error, seatsGone: seated.error === ui.seating.gone };
 
   const { applicant, created } = await applicantFor(payload, viewer, input);
   let booking: Application;
@@ -54,18 +72,27 @@ export async function bookFreeShow(
         email: applicant.email,
         phone: applicant.phone,
       },
+      context: seated ? { seatIds: seated.ids } : undefined,
     });
   } catch (err) {
+    if (seatsRefused(err)) return { ok: false, reason: ui.seating.gone, seatsGone: true };
     return { ok: false, reason: errorMessage(err) };
   }
 
-  const info = showInfo(s, input.seats);
+  const info = {
+    ...showInfo(s, input.seats),
+    seatLines: await seatLines(
+      payload,
+      s,
+      (booking.tickets ?? []).map((t) => t.seat),
+    ),
+  };
   await sendShowRegistered(
     payload,
     applicant,
     info,
     { created, loggedIn: Boolean(viewer) },
-    await ticketImages(booking),
+    await ticketImages(payload, booking, s),
     showIcs(booking.id, s, info),
   );
   await sendStaffNew(payload, await applicationSettings(payload), booking.id, APPLICATION_KINDS.show, applicant, info);
@@ -89,18 +116,13 @@ export async function giveComplimentaryTickets(
   if (showStart(show) <= now) return { ok: false, reason: 'Ez az előadás már elkezdődött.' };
 
   const { applicant, created } = await applicantFor(payload, null, input);
-  const { totalDocs: alreadyBooked } = await payload.count({
-    collection: 'applications',
-    where: {
-      and: [
-        { user: { equals: applicant.userId } },
-        { show: { equals: show.id } },
-        { status: { in: ['held', 'registered'] } },
-      ],
-    },
-  });
-  if (alreadyBooked)
-    return { ok: false, reason: `${applicant.name} már foglalt erre az előadásra: a meglévő foglalását nyisd meg.` };
+  // (someone who already has tickets may get more: a booking of its own)
+  // a seated show: the seats staff chose on the map
+  const gone = 'Közben elkelt néhány kiválasztott szék: válassz újakat.';
+  const seated = seatingOf(show)
+    ? await chosenSeats(payload, show, input, 'Válaszd ki a székeket a rajzon.', gone)
+    : null;
+  if (seated?.error) return { ok: false, reason: seated.error };
 
   let booking: Application;
   try {
@@ -116,17 +138,25 @@ export async function giveComplimentaryTickets(
         phone: applicant.phone,
         complimentary: true,
       },
+      context: seated ? { seatIds: seated.ids } : undefined,
     });
   } catch (err) {
-    return { ok: false, reason: errorMessage(err) };
+    return { ok: false, reason: seatsRefused(err) ? gone : errorMessage(err) };
   }
-  const info = showInfo(show, input.seats);
+  const info = {
+    ...showInfo(show, input.seats),
+    seatLines: await seatLines(
+      payload,
+      show,
+      (booking.tickets ?? []).map((t) => t.seat),
+    ),
+  };
   await sendShowRegistered(
     payload,
     applicant,
     info,
     { created, loggedIn: false },
-    await ticketImages(booking),
+    await ticketImages(payload, booking, show),
     showIcs(booking.id, show, info),
     'ticketComplimentary',
   );
@@ -169,6 +199,14 @@ export async function showTicketList(payload: Payload, showId: number, now = new
   );
   const tickets = bookings.flatMap((booking) => booking.tickets ?? []);
   const info = showInfo(show);
+  // a seated show: the map with who sits where, blocked seats, each ticket's seat in words
+  const seating = seatingOf(show);
+  const texts = seating ? (await uiTexts(payload)).seating : null;
+  const prepared = seating ? prepare(seating.map) : null;
+  const seatText = (id: string | null | undefined) => {
+    const seat = id && prepared ? prepared.byId.get(id) : undefined;
+    return seat && texts ? seatLabel(seat, texts) : undefined;
+  };
   return {
     id: show.id,
     title: info.title,
@@ -191,7 +229,20 @@ export async function showTicketList(payload: Payload, showId: number, now = new
       tickets: (booking.tickets ?? []).map((ticket) => ({
         href: ticketPath(ticket.code),
         used: Boolean(ticket.usedAt),
+        seat: ticket.seat ?? undefined,
+        seatText: seatText(ticket.seat),
       })),
+      /** Paid late, some seats went: tickets still without a seat (the person chooses them). */
+      missing: seating ? seatsMissing(booking) : 0,
     })),
+    seating:
+      seating && texts
+        ? {
+            map: seating.map,
+            texts: { seat: texts.seat, row: texts.row },
+            blocked: (show.booking?.blocked ?? []).map((b) => ({ seats: blockedIds(b.seats), note: b.note ?? '' })),
+            owners: await seatOwners(payload, show.id),
+          }
+        : null,
   };
 }

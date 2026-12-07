@@ -1,0 +1,2792 @@
+{
+  "version": 1,
+  "width": 650,
+  "height": 913,
+  "seatSize": 22,
+  "sections": [
+    {
+      "id": "bal-szarny",
+      "name": "Bal szárny",
+      "level": "floor"
+    },
+    {
+      "id": "nezoter",
+      "name": "Nézőtér",
+      "level": "floor"
+    },
+    {
+      "id": "jobb-szarny",
+      "name": "Jobb szárny",
+      "level": "floor"
+    },
+    {
+      "id": "erkely",
+      "name": "Erkély",
+      "level": "balcony"
+    }
+  ],
+  "seats": [
+    {
+      "id": "nezoter-1-b1",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "B1",
+      "x": 149,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-b2",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "B2",
+      "x": 175,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-b3",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "B3",
+      "x": 201,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-b4",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "B4",
+      "x": 227,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-b5",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "B5",
+      "x": 253,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-b6",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "B6",
+      "x": 279,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-b7",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "B7",
+      "x": 305,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-j6",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "J6",
+      "x": 331,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-j5",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "J5",
+      "x": 357,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-j4",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "J4",
+      "x": 383,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-j3",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "J3",
+      "x": 409,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-j2",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "J2",
+      "x": 435,
+      "y": 97
+    },
+    {
+      "id": "nezoter-1-j1",
+      "section": "nezoter",
+      "row": "1",
+      "seat": "J1",
+      "x": 461,
+      "y": 97
+    },
+    {
+      "id": "nezoter-2-b1",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "B1",
+      "x": 136,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-b2",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "B2",
+      "x": 162,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-b3",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "B3",
+      "x": 188,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-b4",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "B4",
+      "x": 214,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-b5",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "B5",
+      "x": 240,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-b6",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "B6",
+      "x": 266,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-b7",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "B7",
+      "x": 292,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-j7",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "J7",
+      "x": 318,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-j6",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "J6",
+      "x": 344,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-j5",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "J5",
+      "x": 370,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-j4",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "J4",
+      "x": 396,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-j3",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "J3",
+      "x": 422,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-j2",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "J2",
+      "x": 448,
+      "y": 127
+    },
+    {
+      "id": "nezoter-2-j1",
+      "section": "nezoter",
+      "row": "2",
+      "seat": "J1",
+      "x": 474,
+      "y": 127
+    },
+    {
+      "id": "nezoter-3-b1",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "B1",
+      "x": 149,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-b2",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "B2",
+      "x": 175,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-b3",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "B3",
+      "x": 201,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-b4",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "B4",
+      "x": 227,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-b5",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "B5",
+      "x": 253,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-b6",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "B6",
+      "x": 279,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-b7",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "B7",
+      "x": 305,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-j6",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "J6",
+      "x": 331,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-j5",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "J5",
+      "x": 357,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-j4",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "J4",
+      "x": 383,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-j3",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "J3",
+      "x": 409,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-j2",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "J2",
+      "x": 435,
+      "y": 157
+    },
+    {
+      "id": "nezoter-3-j1",
+      "section": "nezoter",
+      "row": "3",
+      "seat": "J1",
+      "x": 461,
+      "y": 157
+    },
+    {
+      "id": "nezoter-4-b1",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "B1",
+      "x": 136,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-b2",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "B2",
+      "x": 162,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-b3",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "B3",
+      "x": 188,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-b4",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "B4",
+      "x": 214,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-b5",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "B5",
+      "x": 240,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-b6",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "B6",
+      "x": 266,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-b7",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "B7",
+      "x": 292,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-j7",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "J7",
+      "x": 318,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-j6",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "J6",
+      "x": 344,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-j5",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "J5",
+      "x": 370,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-j4",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "J4",
+      "x": 396,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-j3",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "J3",
+      "x": 422,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-j2",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "J2",
+      "x": 448,
+      "y": 187
+    },
+    {
+      "id": "nezoter-4-j1",
+      "section": "nezoter",
+      "row": "4",
+      "seat": "J1",
+      "x": 474,
+      "y": 187
+    },
+    {
+      "id": "nezoter-5-b1",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "B1",
+      "x": 123,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-b2",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "B2",
+      "x": 149,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-b3",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "B3",
+      "x": 175,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-b4",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "B4",
+      "x": 201,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-b5",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "B5",
+      "x": 227,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-b6",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "B6",
+      "x": 253,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-b7",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "B7",
+      "x": 279,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-b8",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "B8",
+      "x": 305,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-j7",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "J7",
+      "x": 331,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-j6",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "J6",
+      "x": 357,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-j5",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "J5",
+      "x": 383,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-j4",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "J4",
+      "x": 409,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-j3",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "J3",
+      "x": 435,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-j2",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "J2",
+      "x": 461,
+      "y": 217
+    },
+    {
+      "id": "nezoter-5-j1",
+      "section": "nezoter",
+      "row": "5",
+      "seat": "J1",
+      "x": 487,
+      "y": 217
+    },
+    {
+      "id": "nezoter-6-b1",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "B1",
+      "x": 123,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-b2",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "B2",
+      "x": 149,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-b3",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "B3",
+      "x": 175,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-b4",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "B4",
+      "x": 201,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-b5",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "B5",
+      "x": 227,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-b6",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "B6",
+      "x": 253,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-b7",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "B7",
+      "x": 279,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-j7",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "J7",
+      "x": 305,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-j6",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "J6",
+      "x": 331,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-j5",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "J5",
+      "x": 357,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-j4",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "J4",
+      "x": 383,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-j3",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "J3",
+      "x": 409,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-j2",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "J2",
+      "x": 435,
+      "y": 247
+    },
+    {
+      "id": "nezoter-6-j1",
+      "section": "nezoter",
+      "row": "6",
+      "seat": "J1",
+      "x": 461,
+      "y": 247
+    },
+    {
+      "id": "nezoter-7-b1",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "B1",
+      "x": 123,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-b2",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "B2",
+      "x": 149,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-b3",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "B3",
+      "x": 175,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-b4",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "B4",
+      "x": 201,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-b5",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "B5",
+      "x": 227,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-b6",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "B6",
+      "x": 253,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-b7",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "B7",
+      "x": 279,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-b8",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "B8",
+      "x": 305,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-j7",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "J7",
+      "x": 331,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-j6",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "J6",
+      "x": 357,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-j5",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "J5",
+      "x": 383,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-j4",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "J4",
+      "x": 409,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-j3",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "J3",
+      "x": 435,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-j2",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "J2",
+      "x": 461,
+      "y": 277
+    },
+    {
+      "id": "nezoter-7-j1",
+      "section": "nezoter",
+      "row": "7",
+      "seat": "J1",
+      "x": 487,
+      "y": 277
+    },
+    {
+      "id": "nezoter-8-b1",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "B1",
+      "x": 136,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-b2",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "B2",
+      "x": 162,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-b3",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "B3",
+      "x": 188,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-b4",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "B4",
+      "x": 214,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-b5",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "B5",
+      "x": 240,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-b6",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "B6",
+      "x": 266,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-b7",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "B7",
+      "x": 292,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-j7",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "J7",
+      "x": 318,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-j6",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "J6",
+      "x": 344,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-j5",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "J5",
+      "x": 370,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-j4",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "J4",
+      "x": 396,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-j3",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "J3",
+      "x": 422,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-j2",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "J2",
+      "x": 448,
+      "y": 307
+    },
+    {
+      "id": "nezoter-8-j1",
+      "section": "nezoter",
+      "row": "8",
+      "seat": "J1",
+      "x": 474,
+      "y": 307
+    },
+    {
+      "id": "nezoter-9-b1",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "B1",
+      "x": 123,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-b2",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "B2",
+      "x": 149,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-b3",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "B3",
+      "x": 175,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-b4",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "B4",
+      "x": 201,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-b5",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "B5",
+      "x": 227,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-b6",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "B6",
+      "x": 253,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-b7",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "B7",
+      "x": 279,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-b8",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "B8",
+      "x": 305,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-j7",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "J7",
+      "x": 331,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-j6",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "J6",
+      "x": 357,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-j5",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "J5",
+      "x": 383,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-j4",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "J4",
+      "x": 409,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-j3",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "J3",
+      "x": 435,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-j2",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "J2",
+      "x": 461,
+      "y": 337
+    },
+    {
+      "id": "nezoter-9-j1",
+      "section": "nezoter",
+      "row": "9",
+      "seat": "J1",
+      "x": 487,
+      "y": 337
+    },
+    {
+      "id": "nezoter-r10-b1",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "B1",
+      "x": 123,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-b2",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "B2",
+      "x": 149,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-b3",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "B3",
+      "x": 175,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-b4",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "B4",
+      "x": 201,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-b5",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "B5",
+      "x": 227,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-b6",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "B6",
+      "x": 253,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-b7",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "B7",
+      "x": 279,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-b8",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "B8",
+      "x": 305,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-j7",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "J7",
+      "x": 331,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-j6",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "J6",
+      "x": 357,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-j5",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "J5",
+      "x": 383,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-j4",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "J4",
+      "x": 409,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-j3",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "J3",
+      "x": 435,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-j2",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "J2",
+      "x": 461,
+      "y": 367
+    },
+    {
+      "id": "nezoter-r10-j1",
+      "section": "nezoter",
+      "row": "-",
+      "seat": "J1",
+      "x": 487,
+      "y": 367
+    },
+    {
+      "id": "nezoter-10-b1",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "B1",
+      "x": 123,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-b2",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "B2",
+      "x": 149,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-b3",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "B3",
+      "x": 175,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-b4",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "B4",
+      "x": 201,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-b5",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "B5",
+      "x": 227,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-b6",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "B6",
+      "x": 253,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-b7",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "B7",
+      "x": 279,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-b8",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "B8",
+      "x": 305,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-j7",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "J7",
+      "x": 331,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-j6",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "J6",
+      "x": 357,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-j5",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "J5",
+      "x": 383,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-j4",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "J4",
+      "x": 409,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-j3",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "J3",
+      "x": 435,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-j2",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "J2",
+      "x": 461,
+      "y": 397
+    },
+    {
+      "id": "nezoter-10-j1",
+      "section": "nezoter",
+      "row": "10",
+      "seat": "J1",
+      "x": 487,
+      "y": 397
+    },
+    {
+      "id": "nezoter-11-b1",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "B1",
+      "x": 136,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-b2",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "B2",
+      "x": 162,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-b3",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "B3",
+      "x": 188,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-b4",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "B4",
+      "x": 214,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-b5",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "B5",
+      "x": 240,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-b6",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "B6",
+      "x": 266,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-b7",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "B7",
+      "x": 292,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-j7",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "J7",
+      "x": 318,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-j6",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "J6",
+      "x": 344,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-j5",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "J5",
+      "x": 370,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-j4",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "J4",
+      "x": 396,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-j3",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "J3",
+      "x": 422,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-j2",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "J2",
+      "x": 448,
+      "y": 427
+    },
+    {
+      "id": "nezoter-11-j1",
+      "section": "nezoter",
+      "row": "11",
+      "seat": "J1",
+      "x": 474,
+      "y": 427
+    },
+    {
+      "id": "nezoter-12-b1",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "B1",
+      "x": 149,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-b2",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "B2",
+      "x": 175,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-b3",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "B3",
+      "x": 201,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-b4",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "B4",
+      "x": 227,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-b5",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "B5",
+      "x": 253,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-b6",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "B6",
+      "x": 279,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-b7",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "B7",
+      "x": 305,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-j6",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "J6",
+      "x": 331,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-j5",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "J5",
+      "x": 357,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-j4",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "J4",
+      "x": 383,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-j3",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "J3",
+      "x": 409,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-j2",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "J2",
+      "x": 435,
+      "y": 457
+    },
+    {
+      "id": "nezoter-12-j1",
+      "section": "nezoter",
+      "row": "12",
+      "seat": "J1",
+      "x": 461,
+      "y": 457
+    },
+    {
+      "id": "nezoter-13-b1",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "B1",
+      "x": 136,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-b2",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "B2",
+      "x": 162,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-b3",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "B3",
+      "x": 188,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-b4",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "B4",
+      "x": 214,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-b5",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "B5",
+      "x": 240,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-b6",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "B6",
+      "x": 266,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-b7",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "B7",
+      "x": 292,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-j7",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "J7",
+      "x": 318,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-j6",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "J6",
+      "x": 344,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-j5",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "J5",
+      "x": 370,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-j4",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "J4",
+      "x": 396,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-j3",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "J3",
+      "x": 422,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-j2",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "J2",
+      "x": 448,
+      "y": 487
+    },
+    {
+      "id": "nezoter-13-j1",
+      "section": "nezoter",
+      "row": "13",
+      "seat": "J1",
+      "x": 474,
+      "y": 487
+    },
+    {
+      "id": "nezoter-14-b1",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "B1",
+      "x": 123,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-b2",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "B2",
+      "x": 149,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-b3",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "B3",
+      "x": 175,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-b4",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "B4",
+      "x": 201,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-b5",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "B5",
+      "x": 227,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-b6",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "B6",
+      "x": 253,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-b7",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "B7",
+      "x": 279,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-b8",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "B8",
+      "x": 305,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-j7",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "J7",
+      "x": 331,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-j6",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "J6",
+      "x": 357,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-j5",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "J5",
+      "x": 383,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-j4",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "J4",
+      "x": 409,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-j3",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "J3",
+      "x": 435,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-j2",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "J2",
+      "x": 461,
+      "y": 517
+    },
+    {
+      "id": "nezoter-14-j1",
+      "section": "nezoter",
+      "row": "14",
+      "seat": "J1",
+      "x": 487,
+      "y": 517
+    },
+    {
+      "id": "nezoter-15-b1",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "B1",
+      "x": 136,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-b2",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "B2",
+      "x": 162,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-b3",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "B3",
+      "x": 188,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-b4",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "B4",
+      "x": 214,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-b5",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "B5",
+      "x": 240,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-b6",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "B6",
+      "x": 266,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-b7",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "B7",
+      "x": 292,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-j7",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "J7",
+      "x": 318,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-j6",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "J6",
+      "x": 344,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-j5",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "J5",
+      "x": 370,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-j4",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "J4",
+      "x": 396,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-j3",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "J3",
+      "x": 422,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-j2",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "J2",
+      "x": 448,
+      "y": 547
+    },
+    {
+      "id": "nezoter-15-j1",
+      "section": "nezoter",
+      "row": "15",
+      "seat": "J1",
+      "x": 474,
+      "y": 547
+    },
+    {
+      "id": "nezoter-16-b1",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "B1",
+      "x": 123,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-b2",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "B2",
+      "x": 149,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-b3",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "B3",
+      "x": 175,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-b4",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "B4",
+      "x": 201,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-b5",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "B5",
+      "x": 227,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-b6",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "B6",
+      "x": 253,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-b7",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "B7",
+      "x": 279,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-b8",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "B8",
+      "x": 305,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-j7",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "J7",
+      "x": 331,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-j6",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "J6",
+      "x": 357,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-j5",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "J5",
+      "x": 383,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-j4",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "J4",
+      "x": 409,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-j3",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "J3",
+      "x": 435,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-j2",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "J2",
+      "x": 461,
+      "y": 577
+    },
+    {
+      "id": "nezoter-16-j1",
+      "section": "nezoter",
+      "row": "16",
+      "seat": "J1",
+      "x": 487,
+      "y": 577
+    },
+    {
+      "id": "nezoter-17-b1",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "B1",
+      "x": 136,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-b2",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "B2",
+      "x": 162,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-b3",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "B3",
+      "x": 188,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-b4",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "B4",
+      "x": 214,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-b5",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "B5",
+      "x": 240,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-b6",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "B6",
+      "x": 266,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-b7",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "B7",
+      "x": 292,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-j7",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "J7",
+      "x": 318,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-j6",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "J6",
+      "x": 344,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-j5",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "J5",
+      "x": 370,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-j4",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "J4",
+      "x": 396,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-j3",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "J3",
+      "x": 422,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-j2",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "J2",
+      "x": 448,
+      "y": 607
+    },
+    {
+      "id": "nezoter-17-j1",
+      "section": "nezoter",
+      "row": "17",
+      "seat": "J1",
+      "x": 474,
+      "y": 607
+    },
+    {
+      "id": "nezoter-18-b1",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "B1",
+      "x": 123,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-b2",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "B2",
+      "x": 149,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-b3",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "B3",
+      "x": 175,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-b4",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "B4",
+      "x": 201,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-b5",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "B5",
+      "x": 227,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-b6",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "B6",
+      "x": 253,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-b7",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "B7",
+      "x": 279,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-b8",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "B8",
+      "x": 305,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-j7",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "J7",
+      "x": 331,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-j6",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "J6",
+      "x": 357,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-j5",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "J5",
+      "x": 383,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-j4",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "J4",
+      "x": 409,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-j3",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "J3",
+      "x": 435,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-j2",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "J2",
+      "x": 461,
+      "y": 637
+    },
+    {
+      "id": "nezoter-18-j1",
+      "section": "nezoter",
+      "row": "18",
+      "seat": "J1",
+      "x": 487,
+      "y": 637
+    },
+    {
+      "id": "erkely-1-b1",
+      "section": "erkely",
+      "row": "1",
+      "seat": "B1",
+      "x": 143,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-b2",
+      "section": "erkely",
+      "row": "1",
+      "seat": "B2",
+      "x": 169,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-b3",
+      "section": "erkely",
+      "row": "1",
+      "seat": "B3",
+      "x": 195,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-b4",
+      "section": "erkely",
+      "row": "1",
+      "seat": "B4",
+      "x": 221,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-b5",
+      "section": "erkely",
+      "row": "1",
+      "seat": "B5",
+      "x": 247,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-b6",
+      "section": "erkely",
+      "row": "1",
+      "seat": "B6",
+      "x": 273,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-b7",
+      "section": "erkely",
+      "row": "1",
+      "seat": "B7",
+      "x": 299,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-j7",
+      "section": "erkely",
+      "row": "1",
+      "seat": "J7",
+      "x": 325,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-j6",
+      "section": "erkely",
+      "row": "1",
+      "seat": "J6",
+      "x": 351,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-j5",
+      "section": "erkely",
+      "row": "1",
+      "seat": "J5",
+      "x": 377,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-j4",
+      "section": "erkely",
+      "row": "1",
+      "seat": "J4",
+      "x": 403,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-j3",
+      "section": "erkely",
+      "row": "1",
+      "seat": "J3",
+      "x": 429,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-j2",
+      "section": "erkely",
+      "row": "1",
+      "seat": "J2",
+      "x": 455,
+      "y": 776
+    },
+    {
+      "id": "erkely-1-j1",
+      "section": "erkely",
+      "row": "1",
+      "seat": "J1",
+      "x": 481,
+      "y": 776
+    },
+    {
+      "id": "erkely-2-b1",
+      "section": "erkely",
+      "row": "2",
+      "seat": "B1",
+      "x": 130,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-b2",
+      "section": "erkely",
+      "row": "2",
+      "seat": "B2",
+      "x": 156,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-b3",
+      "section": "erkely",
+      "row": "2",
+      "seat": "B3",
+      "x": 182,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-b4",
+      "section": "erkely",
+      "row": "2",
+      "seat": "B4",
+      "x": 208,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-b5",
+      "section": "erkely",
+      "row": "2",
+      "seat": "B5",
+      "x": 234,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-b6",
+      "section": "erkely",
+      "row": "2",
+      "seat": "B6",
+      "x": 260,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-b7",
+      "section": "erkely",
+      "row": "2",
+      "seat": "B7",
+      "x": 286,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-b8",
+      "section": "erkely",
+      "row": "2",
+      "seat": "B8",
+      "x": 312,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-j7",
+      "section": "erkely",
+      "row": "2",
+      "seat": "J7",
+      "x": 338,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-j6",
+      "section": "erkely",
+      "row": "2",
+      "seat": "J6",
+      "x": 364,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-j5",
+      "section": "erkely",
+      "row": "2",
+      "seat": "J5",
+      "x": 390,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-j4",
+      "section": "erkely",
+      "row": "2",
+      "seat": "J4",
+      "x": 416,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-j3",
+      "section": "erkely",
+      "row": "2",
+      "seat": "J3",
+      "x": 442,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-j2",
+      "section": "erkely",
+      "row": "2",
+      "seat": "J2",
+      "x": 468,
+      "y": 806
+    },
+    {
+      "id": "erkely-2-j1",
+      "section": "erkely",
+      "row": "2",
+      "seat": "J1",
+      "x": 494,
+      "y": 806
+    },
+    {
+      "id": "erkely-3-b1",
+      "section": "erkely",
+      "row": "3",
+      "seat": "B1",
+      "x": 143,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-b2",
+      "section": "erkely",
+      "row": "3",
+      "seat": "B2",
+      "x": 169,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-b3",
+      "section": "erkely",
+      "row": "3",
+      "seat": "B3",
+      "x": 195,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-b4",
+      "section": "erkely",
+      "row": "3",
+      "seat": "B4",
+      "x": 221,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-b5",
+      "section": "erkely",
+      "row": "3",
+      "seat": "B5",
+      "x": 247,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-b6",
+      "section": "erkely",
+      "row": "3",
+      "seat": "B6",
+      "x": 273,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-b7",
+      "section": "erkely",
+      "row": "3",
+      "seat": "B7",
+      "x": 299,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-j7",
+      "section": "erkely",
+      "row": "3",
+      "seat": "J7",
+      "x": 325,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-j6",
+      "section": "erkely",
+      "row": "3",
+      "seat": "J6",
+      "x": 351,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-j5",
+      "section": "erkely",
+      "row": "3",
+      "seat": "J5",
+      "x": 377,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-j4",
+      "section": "erkely",
+      "row": "3",
+      "seat": "J4",
+      "x": 403,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-j3",
+      "section": "erkely",
+      "row": "3",
+      "seat": "J3",
+      "x": 429,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-j2",
+      "section": "erkely",
+      "row": "3",
+      "seat": "J2",
+      "x": 455,
+      "y": 836
+    },
+    {
+      "id": "erkely-3-j1",
+      "section": "erkely",
+      "row": "3",
+      "seat": "J1",
+      "x": 481,
+      "y": 836
+    },
+    {
+      "id": "bal-szarny-1-1",
+      "section": "bal-szarny",
+      "row": "1",
+      "seat": "1",
+      "x": 35,
+      "y": 304
+    },
+    {
+      "id": "bal-szarny-2-2",
+      "section": "bal-szarny",
+      "row": "2",
+      "seat": "2",
+      "x": 35,
+      "y": 334
+    },
+    {
+      "id": "bal-szarny-3-3",
+      "section": "bal-szarny",
+      "row": "3",
+      "seat": "3",
+      "x": 35,
+      "y": 364
+    },
+    {
+      "id": "bal-szarny-4-4",
+      "section": "bal-szarny",
+      "row": "4",
+      "seat": "4",
+      "x": 35,
+      "y": 394
+    },
+    {
+      "id": "bal-szarny-5-5",
+      "section": "bal-szarny",
+      "row": "5",
+      "seat": "5",
+      "x": 35,
+      "y": 424
+    },
+    {
+      "id": "bal-szarny-6-6",
+      "section": "bal-szarny",
+      "row": "6",
+      "seat": "6",
+      "x": 35,
+      "y": 454
+    },
+    {
+      "id": "bal-szarny-7-7",
+      "section": "bal-szarny",
+      "row": "7",
+      "seat": "7",
+      "x": 35,
+      "y": 484
+    },
+    {
+      "id": "bal-szarny-8-8",
+      "section": "bal-szarny",
+      "row": "8",
+      "seat": "8",
+      "x": 35,
+      "y": 514
+    },
+    {
+      "id": "bal-szarny-9-9",
+      "section": "bal-szarny",
+      "row": "9",
+      "seat": "9",
+      "x": 35,
+      "y": 544
+    },
+    {
+      "id": "bal-szarny-10-10",
+      "section": "bal-szarny",
+      "row": "10",
+      "seat": "10",
+      "x": 35,
+      "y": 574
+    },
+    {
+      "id": "bal-szarny-11-11",
+      "section": "bal-szarny",
+      "row": "11",
+      "seat": "11",
+      "x": 35,
+      "y": 604
+    },
+    {
+      "id": "bal-szarny-12-12",
+      "section": "bal-szarny",
+      "row": "12",
+      "seat": "12",
+      "x": 35,
+      "y": 634
+    },
+    {
+      "id": "bal-szarny-13-13",
+      "section": "bal-szarny",
+      "row": "13",
+      "seat": "13",
+      "x": 35,
+      "y": 664
+    },
+    {
+      "id": "bal-szarny-14-14",
+      "section": "bal-szarny",
+      "row": "14",
+      "seat": "14",
+      "x": 35,
+      "y": 694
+    },
+    {
+      "id": "bal-szarny-15-15",
+      "section": "bal-szarny",
+      "row": "15",
+      "seat": "15",
+      "x": 35,
+      "y": 724
+    },
+    {
+      "id": "jobb-szarny-1-1",
+      "section": "jobb-szarny",
+      "row": "1",
+      "seat": "1",
+      "x": 566,
+      "y": 304
+    },
+    {
+      "id": "jobb-szarny-2-2",
+      "section": "jobb-szarny",
+      "row": "2",
+      "seat": "2",
+      "x": 566,
+      "y": 334
+    },
+    {
+      "id": "jobb-szarny-3-3",
+      "section": "jobb-szarny",
+      "row": "3",
+      "seat": "3",
+      "x": 566,
+      "y": 364
+    },
+    {
+      "id": "jobb-szarny-4-4",
+      "section": "jobb-szarny",
+      "row": "4",
+      "seat": "4",
+      "x": 566,
+      "y": 394
+    },
+    {
+      "id": "jobb-szarny-5-5",
+      "section": "jobb-szarny",
+      "row": "5",
+      "seat": "5",
+      "x": 566,
+      "y": 424
+    },
+    {
+      "id": "jobb-szarny-6-6",
+      "section": "jobb-szarny",
+      "row": "6",
+      "seat": "6",
+      "x": 566,
+      "y": 454
+    },
+    {
+      "id": "jobb-szarny-7-7",
+      "section": "jobb-szarny",
+      "row": "7",
+      "seat": "7",
+      "x": 566,
+      "y": 484
+    },
+    {
+      "id": "jobb-szarny-8-8",
+      "section": "jobb-szarny",
+      "row": "8",
+      "seat": "8",
+      "x": 566,
+      "y": 514
+    },
+    {
+      "id": "jobb-szarny-9-9",
+      "section": "jobb-szarny",
+      "row": "9",
+      "seat": "9",
+      "x": 566,
+      "y": 544
+    },
+    {
+      "id": "jobb-szarny-10-10",
+      "section": "jobb-szarny",
+      "row": "10",
+      "seat": "10",
+      "x": 566,
+      "y": 574
+    },
+    {
+      "id": "jobb-szarny-11-11",
+      "section": "jobb-szarny",
+      "row": "11",
+      "seat": "11",
+      "x": 566,
+      "y": 604
+    },
+    {
+      "id": "jobb-szarny-12-12",
+      "section": "jobb-szarny",
+      "row": "12",
+      "seat": "12",
+      "x": 566,
+      "y": 634
+    },
+    {
+      "id": "jobb-szarny-13-13",
+      "section": "jobb-szarny",
+      "row": "13",
+      "seat": "13",
+      "x": 566,
+      "y": 664
+    },
+    {
+      "id": "jobb-szarny-14-14",
+      "section": "jobb-szarny",
+      "row": "14",
+      "seat": "14",
+      "x": 566,
+      "y": 694
+    },
+    {
+      "id": "jobb-szarny-15-15",
+      "section": "jobb-szarny",
+      "row": "15",
+      "seat": "15",
+      "x": 566,
+      "y": 724
+    }
+  ],
+  "shapes": [
+    {
+      "kind": "stage",
+      "label": "Színpad",
+      "x": 162,
+      "y": 25,
+      "w": 300,
+      "h": 50
+    }
+  ]
+}

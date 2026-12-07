@@ -1,0 +1,3309 @@
+{
+  "version": 1,
+  "width": 684,
+  "height": 1091,
+  "seatSize": 22,
+  "sections": [
+    {
+      "id": "foldszint-bal-oldal",
+      "name": "Földszint bal oldal",
+      "level": "floor"
+    },
+    {
+      "id": "foldszint-jobb-oldal",
+      "name": "Földszint jobb oldal",
+      "level": "floor"
+    },
+    {
+      "id": "erkely-bal-oldal",
+      "name": "Erkély bal oldal",
+      "level": "balcony"
+    },
+    {
+      "id": "erkely-kozep",
+      "name": "Erkély közép",
+      "level": "balcony"
+    },
+    {
+      "id": "erkely-jobb-oldal",
+      "name": "Erkély jobb oldal",
+      "level": "balcony"
+    }
+  ],
+  "seats": [
+    {
+      "id": "erkely-kozep-1-7",
+      "section": "erkely-kozep",
+      "row": "1",
+      "seat": "7",
+      "x": 254,
+      "y": 886
+    },
+    {
+      "id": "erkely-kozep-1-6",
+      "section": "erkely-kozep",
+      "row": "1",
+      "seat": "6",
+      "x": 280,
+      "y": 886
+    },
+    {
+      "id": "erkely-kozep-1-5",
+      "section": "erkely-kozep",
+      "row": "1",
+      "seat": "5",
+      "x": 306,
+      "y": 886
+    },
+    {
+      "id": "erkely-kozep-1-4",
+      "section": "erkely-kozep",
+      "row": "1",
+      "seat": "4",
+      "x": 332,
+      "y": 886
+    },
+    {
+      "id": "erkely-kozep-1-3",
+      "section": "erkely-kozep",
+      "row": "1",
+      "seat": "3",
+      "x": 358,
+      "y": 886
+    },
+    {
+      "id": "erkely-kozep-1-2",
+      "section": "erkely-kozep",
+      "row": "1",
+      "seat": "2",
+      "x": 384,
+      "y": 886
+    },
+    {
+      "id": "erkely-kozep-1-1",
+      "section": "erkely-kozep",
+      "row": "1",
+      "seat": "1",
+      "x": 410,
+      "y": 886
+    },
+    {
+      "id": "erkely-kozep-2-7",
+      "section": "erkely-kozep",
+      "row": "2",
+      "seat": "7",
+      "x": 254,
+      "y": 916
+    },
+    {
+      "id": "erkely-kozep-2-6",
+      "section": "erkely-kozep",
+      "row": "2",
+      "seat": "6",
+      "x": 280,
+      "y": 916
+    },
+    {
+      "id": "erkely-kozep-2-5",
+      "section": "erkely-kozep",
+      "row": "2",
+      "seat": "5",
+      "x": 306,
+      "y": 916
+    },
+    {
+      "id": "erkely-kozep-2-4",
+      "section": "erkely-kozep",
+      "row": "2",
+      "seat": "4",
+      "x": 332,
+      "y": 916
+    },
+    {
+      "id": "erkely-kozep-2-3",
+      "section": "erkely-kozep",
+      "row": "2",
+      "seat": "3",
+      "x": 358,
+      "y": 916
+    },
+    {
+      "id": "erkely-kozep-2-2",
+      "section": "erkely-kozep",
+      "row": "2",
+      "seat": "2",
+      "x": 384,
+      "y": 916
+    },
+    {
+      "id": "erkely-kozep-2-1",
+      "section": "erkely-kozep",
+      "row": "2",
+      "seat": "1",
+      "x": 410,
+      "y": 916
+    },
+    {
+      "id": "erkely-kozep-3-7",
+      "section": "erkely-kozep",
+      "row": "3",
+      "seat": "7",
+      "x": 254,
+      "y": 946
+    },
+    {
+      "id": "erkely-kozep-3-6",
+      "section": "erkely-kozep",
+      "row": "3",
+      "seat": "6",
+      "x": 280,
+      "y": 946
+    },
+    {
+      "id": "erkely-kozep-3-5",
+      "section": "erkely-kozep",
+      "row": "3",
+      "seat": "5",
+      "x": 306,
+      "y": 946
+    },
+    {
+      "id": "erkely-kozep-3-4",
+      "section": "erkely-kozep",
+      "row": "3",
+      "seat": "4",
+      "x": 332,
+      "y": 946
+    },
+    {
+      "id": "erkely-kozep-3-3",
+      "section": "erkely-kozep",
+      "row": "3",
+      "seat": "3",
+      "x": 358,
+      "y": 946
+    },
+    {
+      "id": "erkely-kozep-3-2",
+      "section": "erkely-kozep",
+      "row": "3",
+      "seat": "2",
+      "x": 384,
+      "y": 946
+    },
+    {
+      "id": "erkely-kozep-3-1",
+      "section": "erkely-kozep",
+      "row": "3",
+      "seat": "1",
+      "x": 410,
+      "y": 946
+    },
+    {
+      "id": "erkely-jobb-oldal-1-1",
+      "section": "erkely-jobb-oldal",
+      "row": "1",
+      "seat": "1",
+      "x": 517,
+      "y": 886
+    },
+    {
+      "id": "erkely-jobb-oldal-1-2",
+      "section": "erkely-jobb-oldal",
+      "row": "1",
+      "seat": "2",
+      "x": 543,
+      "y": 886
+    },
+    {
+      "id": "erkely-jobb-oldal-1-3",
+      "section": "erkely-jobb-oldal",
+      "row": "1",
+      "seat": "3",
+      "x": 569,
+      "y": 886
+    },
+    {
+      "id": "erkely-jobb-oldal-1-4",
+      "section": "erkely-jobb-oldal",
+      "row": "1",
+      "seat": "4",
+      "x": 595,
+      "y": 886
+    },
+    {
+      "id": "erkely-jobb-oldal-1-5",
+      "section": "erkely-jobb-oldal",
+      "row": "1",
+      "seat": "5",
+      "x": 621,
+      "y": 886
+    },
+    {
+      "id": "erkely-jobb-oldal-2-1",
+      "section": "erkely-jobb-oldal",
+      "row": "2",
+      "seat": "1",
+      "x": 517,
+      "y": 916
+    },
+    {
+      "id": "erkely-jobb-oldal-2-2",
+      "section": "erkely-jobb-oldal",
+      "row": "2",
+      "seat": "2",
+      "x": 543,
+      "y": 916
+    },
+    {
+      "id": "erkely-jobb-oldal-2-3",
+      "section": "erkely-jobb-oldal",
+      "row": "2",
+      "seat": "3",
+      "x": 569,
+      "y": 916
+    },
+    {
+      "id": "erkely-jobb-oldal-2-4",
+      "section": "erkely-jobb-oldal",
+      "row": "2",
+      "seat": "4",
+      "x": 595,
+      "y": 916
+    },
+    {
+      "id": "erkely-jobb-oldal-2-5",
+      "section": "erkely-jobb-oldal",
+      "row": "2",
+      "seat": "5",
+      "x": 621,
+      "y": 916
+    },
+    {
+      "id": "erkely-jobb-oldal-3-1",
+      "section": "erkely-jobb-oldal",
+      "row": "3",
+      "seat": "1",
+      "x": 517,
+      "y": 946
+    },
+    {
+      "id": "erkely-jobb-oldal-3-2",
+      "section": "erkely-jobb-oldal",
+      "row": "3",
+      "seat": "2",
+      "x": 543,
+      "y": 946
+    },
+    {
+      "id": "erkely-jobb-oldal-3-3",
+      "section": "erkely-jobb-oldal",
+      "row": "3",
+      "seat": "3",
+      "x": 569,
+      "y": 946
+    },
+    {
+      "id": "erkely-jobb-oldal-3-4",
+      "section": "erkely-jobb-oldal",
+      "row": "3",
+      "seat": "4",
+      "x": 595,
+      "y": 946
+    },
+    {
+      "id": "erkely-jobb-oldal-3-5",
+      "section": "erkely-jobb-oldal",
+      "row": "3",
+      "seat": "5",
+      "x": 621,
+      "y": 946
+    },
+    {
+      "id": "erkely-jobb-oldal-4-1",
+      "section": "erkely-jobb-oldal",
+      "row": "4",
+      "seat": "1",
+      "x": 517,
+      "y": 976
+    },
+    {
+      "id": "erkely-jobb-oldal-4-2",
+      "section": "erkely-jobb-oldal",
+      "row": "4",
+      "seat": "2",
+      "x": 543,
+      "y": 976
+    },
+    {
+      "id": "erkely-jobb-oldal-4-3",
+      "section": "erkely-jobb-oldal",
+      "row": "4",
+      "seat": "3",
+      "x": 569,
+      "y": 976
+    },
+    {
+      "id": "erkely-jobb-oldal-4-4",
+      "section": "erkely-jobb-oldal",
+      "row": "4",
+      "seat": "4",
+      "x": 595,
+      "y": 976
+    },
+    {
+      "id": "erkely-jobb-oldal-5-1",
+      "section": "erkely-jobb-oldal",
+      "row": "5",
+      "seat": "1",
+      "x": 517,
+      "y": 1006
+    },
+    {
+      "id": "erkely-jobb-oldal-5-2",
+      "section": "erkely-jobb-oldal",
+      "row": "5",
+      "seat": "2",
+      "x": 543,
+      "y": 1006
+    },
+    {
+      "id": "erkely-jobb-oldal-5-3",
+      "section": "erkely-jobb-oldal",
+      "row": "5",
+      "seat": "3",
+      "x": 569,
+      "y": 1006
+    },
+    {
+      "id": "erkely-jobb-oldal-5-4",
+      "section": "erkely-jobb-oldal",
+      "row": "5",
+      "seat": "4",
+      "x": 595,
+      "y": 1006
+    },
+    {
+      "id": "erkely-bal-oldal-1-5",
+      "section": "erkely-bal-oldal",
+      "row": "1",
+      "seat": "5",
+      "x": 35,
+      "y": 886
+    },
+    {
+      "id": "erkely-bal-oldal-1-4",
+      "section": "erkely-bal-oldal",
+      "row": "1",
+      "seat": "4",
+      "x": 61,
+      "y": 886
+    },
+    {
+      "id": "erkely-bal-oldal-1-3",
+      "section": "erkely-bal-oldal",
+      "row": "1",
+      "seat": "3",
+      "x": 87,
+      "y": 886
+    },
+    {
+      "id": "erkely-bal-oldal-1-2",
+      "section": "erkely-bal-oldal",
+      "row": "1",
+      "seat": "2",
+      "x": 113,
+      "y": 886
+    },
+    {
+      "id": "erkely-bal-oldal-1-1",
+      "section": "erkely-bal-oldal",
+      "row": "1",
+      "seat": "1",
+      "x": 139,
+      "y": 886
+    },
+    {
+      "id": "erkely-bal-oldal-2-5",
+      "section": "erkely-bal-oldal",
+      "row": "2",
+      "seat": "5",
+      "x": 35,
+      "y": 916
+    },
+    {
+      "id": "erkely-bal-oldal-2-4",
+      "section": "erkely-bal-oldal",
+      "row": "2",
+      "seat": "4",
+      "x": 61,
+      "y": 916
+    },
+    {
+      "id": "erkely-bal-oldal-2-3",
+      "section": "erkely-bal-oldal",
+      "row": "2",
+      "seat": "3",
+      "x": 87,
+      "y": 916
+    },
+    {
+      "id": "erkely-bal-oldal-2-2",
+      "section": "erkely-bal-oldal",
+      "row": "2",
+      "seat": "2",
+      "x": 113,
+      "y": 916
+    },
+    {
+      "id": "erkely-bal-oldal-2-1",
+      "section": "erkely-bal-oldal",
+      "row": "2",
+      "seat": "1",
+      "x": 139,
+      "y": 916
+    },
+    {
+      "id": "erkely-bal-oldal-3-5",
+      "section": "erkely-bal-oldal",
+      "row": "3",
+      "seat": "5",
+      "x": 35,
+      "y": 946
+    },
+    {
+      "id": "erkely-bal-oldal-3-4",
+      "section": "erkely-bal-oldal",
+      "row": "3",
+      "seat": "4",
+      "x": 61,
+      "y": 946
+    },
+    {
+      "id": "erkely-bal-oldal-3-3",
+      "section": "erkely-bal-oldal",
+      "row": "3",
+      "seat": "3",
+      "x": 87,
+      "y": 946
+    },
+    {
+      "id": "erkely-bal-oldal-3-2",
+      "section": "erkely-bal-oldal",
+      "row": "3",
+      "seat": "2",
+      "x": 113,
+      "y": 946
+    },
+    {
+      "id": "erkely-bal-oldal-3-1",
+      "section": "erkely-bal-oldal",
+      "row": "3",
+      "seat": "1",
+      "x": 139,
+      "y": 946
+    },
+    {
+      "id": "erkely-bal-oldal-4-4",
+      "section": "erkely-bal-oldal",
+      "row": "4",
+      "seat": "4",
+      "x": 61,
+      "y": 976
+    },
+    {
+      "id": "erkely-bal-oldal-4-3",
+      "section": "erkely-bal-oldal",
+      "row": "4",
+      "seat": "3",
+      "x": 87,
+      "y": 976
+    },
+    {
+      "id": "erkely-bal-oldal-4-2",
+      "section": "erkely-bal-oldal",
+      "row": "4",
+      "seat": "2",
+      "x": 113,
+      "y": 976
+    },
+    {
+      "id": "erkely-bal-oldal-4-1",
+      "section": "erkely-bal-oldal",
+      "row": "4",
+      "seat": "1",
+      "x": 139,
+      "y": 976
+    },
+    {
+      "id": "erkely-bal-oldal-5-4",
+      "section": "erkely-bal-oldal",
+      "row": "5",
+      "seat": "4",
+      "x": 61,
+      "y": 1006
+    },
+    {
+      "id": "erkely-bal-oldal-5-3",
+      "section": "erkely-bal-oldal",
+      "row": "5",
+      "seat": "3",
+      "x": 87,
+      "y": 1006
+    },
+    {
+      "id": "erkely-bal-oldal-5-2",
+      "section": "erkely-bal-oldal",
+      "row": "5",
+      "seat": "2",
+      "x": 113,
+      "y": 1006
+    },
+    {
+      "id": "erkely-bal-oldal-5-1",
+      "section": "erkely-bal-oldal",
+      "row": "5",
+      "seat": "1",
+      "x": 139,
+      "y": 1006
+    },
+    {
+      "id": "foldszint-bal-oldal-1-10",
+      "section": "foldszint-bal-oldal",
+      "row": "1",
+      "seat": "10",
+      "x": 68,
+      "y": 183
+    },
+    {
+      "id": "foldszint-bal-oldal-1-9",
+      "section": "foldszint-bal-oldal",
+      "row": "1",
+      "seat": "9",
+      "x": 94,
+      "y": 183
+    },
+    {
+      "id": "foldszint-bal-oldal-1-8",
+      "section": "foldszint-bal-oldal",
+      "row": "1",
+      "seat": "8",
+      "x": 120,
+      "y": 183
+    },
+    {
+      "id": "foldszint-bal-oldal-1-7",
+      "section": "foldszint-bal-oldal",
+      "row": "1",
+      "seat": "7",
+      "x": 146,
+      "y": 183
+    },
+    {
+      "id": "foldszint-bal-oldal-1-6",
+      "section": "foldszint-bal-oldal",
+      "row": "1",
+      "seat": "6",
+      "x": 172,
+      "y": 183
+    },
+    {
+      "id": "foldszint-bal-oldal-1-5",
+      "section": "foldszint-bal-oldal",
+      "row": "1",
+      "seat": "5",
+      "x": 198,
+      "y": 183
+    },
+    {
+      "id": "foldszint-bal-oldal-1-4",
+      "section": "foldszint-bal-oldal",
+      "row": "1",
+      "seat": "4",
+      "x": 224,
+      "y": 183
+    },
+    {
+      "id": "foldszint-bal-oldal-1-3",
+      "section": "foldszint-bal-oldal",
+      "row": "1",
+      "seat": "3",
+      "x": 250,
+      "y": 183
+    },
+    {
+      "id": "foldszint-bal-oldal-1-2",
+      "section": "foldszint-bal-oldal",
+      "row": "1",
+      "seat": "2",
+      "x": 276,
+      "y": 183
+    },
+    {
+      "id": "foldszint-bal-oldal-1-1",
+      "section": "foldszint-bal-oldal",
+      "row": "1",
+      "seat": "1",
+      "x": 302,
+      "y": 183
+    },
+    {
+      "id": "foldszint-bal-oldal-2-10",
+      "section": "foldszint-bal-oldal",
+      "row": "2",
+      "seat": "10",
+      "x": 68,
+      "y": 213
+    },
+    {
+      "id": "foldszint-bal-oldal-2-9",
+      "section": "foldszint-bal-oldal",
+      "row": "2",
+      "seat": "9",
+      "x": 94,
+      "y": 213
+    },
+    {
+      "id": "foldszint-bal-oldal-2-8",
+      "section": "foldszint-bal-oldal",
+      "row": "2",
+      "seat": "8",
+      "x": 120,
+      "y": 213
+    },
+    {
+      "id": "foldszint-bal-oldal-2-7",
+      "section": "foldszint-bal-oldal",
+      "row": "2",
+      "seat": "7",
+      "x": 146,
+      "y": 213
+    },
+    {
+      "id": "foldszint-bal-oldal-2-6",
+      "section": "foldszint-bal-oldal",
+      "row": "2",
+      "seat": "6",
+      "x": 172,
+      "y": 213
+    },
+    {
+      "id": "foldszint-bal-oldal-2-5",
+      "section": "foldszint-bal-oldal",
+      "row": "2",
+      "seat": "5",
+      "x": 198,
+      "y": 213
+    },
+    {
+      "id": "foldszint-bal-oldal-2-4",
+      "section": "foldszint-bal-oldal",
+      "row": "2",
+      "seat": "4",
+      "x": 224,
+      "y": 213
+    },
+    {
+      "id": "foldszint-bal-oldal-2-3",
+      "section": "foldszint-bal-oldal",
+      "row": "2",
+      "seat": "3",
+      "x": 250,
+      "y": 213
+    },
+    {
+      "id": "foldszint-bal-oldal-2-2",
+      "section": "foldszint-bal-oldal",
+      "row": "2",
+      "seat": "2",
+      "x": 276,
+      "y": 213
+    },
+    {
+      "id": "foldszint-bal-oldal-2-1",
+      "section": "foldszint-bal-oldal",
+      "row": "2",
+      "seat": "1",
+      "x": 302,
+      "y": 213
+    },
+    {
+      "id": "foldszint-bal-oldal-3-10",
+      "section": "foldszint-bal-oldal",
+      "row": "3",
+      "seat": "10",
+      "x": 68,
+      "y": 243
+    },
+    {
+      "id": "foldszint-bal-oldal-3-9",
+      "section": "foldszint-bal-oldal",
+      "row": "3",
+      "seat": "9",
+      "x": 94,
+      "y": 243
+    },
+    {
+      "id": "foldszint-bal-oldal-3-8",
+      "section": "foldszint-bal-oldal",
+      "row": "3",
+      "seat": "8",
+      "x": 120,
+      "y": 243
+    },
+    {
+      "id": "foldszint-bal-oldal-3-7",
+      "section": "foldszint-bal-oldal",
+      "row": "3",
+      "seat": "7",
+      "x": 146,
+      "y": 243
+    },
+    {
+      "id": "foldszint-bal-oldal-3-6",
+      "section": "foldszint-bal-oldal",
+      "row": "3",
+      "seat": "6",
+      "x": 172,
+      "y": 243
+    },
+    {
+      "id": "foldszint-bal-oldal-3-5",
+      "section": "foldszint-bal-oldal",
+      "row": "3",
+      "seat": "5",
+      "x": 198,
+      "y": 243
+    },
+    {
+      "id": "foldszint-bal-oldal-3-4",
+      "section": "foldszint-bal-oldal",
+      "row": "3",
+      "seat": "4",
+      "x": 224,
+      "y": 243
+    },
+    {
+      "id": "foldszint-bal-oldal-3-3",
+      "section": "foldszint-bal-oldal",
+      "row": "3",
+      "seat": "3",
+      "x": 250,
+      "y": 243
+    },
+    {
+      "id": "foldszint-bal-oldal-3-2",
+      "section": "foldszint-bal-oldal",
+      "row": "3",
+      "seat": "2",
+      "x": 276,
+      "y": 243
+    },
+    {
+      "id": "foldszint-bal-oldal-3-1",
+      "section": "foldszint-bal-oldal",
+      "row": "3",
+      "seat": "1",
+      "x": 302,
+      "y": 243
+    },
+    {
+      "id": "foldszint-bal-oldal-4-10",
+      "section": "foldszint-bal-oldal",
+      "row": "4",
+      "seat": "10",
+      "x": 68,
+      "y": 273
+    },
+    {
+      "id": "foldszint-bal-oldal-4-9",
+      "section": "foldszint-bal-oldal",
+      "row": "4",
+      "seat": "9",
+      "x": 94,
+      "y": 273
+    },
+    {
+      "id": "foldszint-bal-oldal-4-8",
+      "section": "foldszint-bal-oldal",
+      "row": "4",
+      "seat": "8",
+      "x": 120,
+      "y": 273
+    },
+    {
+      "id": "foldszint-bal-oldal-4-7",
+      "section": "foldszint-bal-oldal",
+      "row": "4",
+      "seat": "7",
+      "x": 146,
+      "y": 273
+    },
+    {
+      "id": "foldszint-bal-oldal-4-6",
+      "section": "foldszint-bal-oldal",
+      "row": "4",
+      "seat": "6",
+      "x": 172,
+      "y": 273
+    },
+    {
+      "id": "foldszint-bal-oldal-4-5",
+      "section": "foldszint-bal-oldal",
+      "row": "4",
+      "seat": "5",
+      "x": 198,
+      "y": 273
+    },
+    {
+      "id": "foldszint-bal-oldal-4-4",
+      "section": "foldszint-bal-oldal",
+      "row": "4",
+      "seat": "4",
+      "x": 224,
+      "y": 273
+    },
+    {
+      "id": "foldszint-bal-oldal-4-3",
+      "section": "foldszint-bal-oldal",
+      "row": "4",
+      "seat": "3",
+      "x": 250,
+      "y": 273
+    },
+    {
+      "id": "foldszint-bal-oldal-4-2",
+      "section": "foldszint-bal-oldal",
+      "row": "4",
+      "seat": "2",
+      "x": 276,
+      "y": 273
+    },
+    {
+      "id": "foldszint-bal-oldal-4-1",
+      "section": "foldszint-bal-oldal",
+      "row": "4",
+      "seat": "1",
+      "x": 302,
+      "y": 273
+    },
+    {
+      "id": "foldszint-bal-oldal-5-10",
+      "section": "foldszint-bal-oldal",
+      "row": "5",
+      "seat": "10",
+      "x": 68,
+      "y": 303
+    },
+    {
+      "id": "foldszint-bal-oldal-5-9",
+      "section": "foldszint-bal-oldal",
+      "row": "5",
+      "seat": "9",
+      "x": 94,
+      "y": 303
+    },
+    {
+      "id": "foldszint-bal-oldal-5-8",
+      "section": "foldszint-bal-oldal",
+      "row": "5",
+      "seat": "8",
+      "x": 120,
+      "y": 303
+    },
+    {
+      "id": "foldszint-bal-oldal-5-7",
+      "section": "foldszint-bal-oldal",
+      "row": "5",
+      "seat": "7",
+      "x": 146,
+      "y": 303
+    },
+    {
+      "id": "foldszint-bal-oldal-5-6",
+      "section": "foldszint-bal-oldal",
+      "row": "5",
+      "seat": "6",
+      "x": 172,
+      "y": 303
+    },
+    {
+      "id": "foldszint-bal-oldal-5-5",
+      "section": "foldszint-bal-oldal",
+      "row": "5",
+      "seat": "5",
+      "x": 198,
+      "y": 303
+    },
+    {
+      "id": "foldszint-bal-oldal-5-4",
+      "section": "foldszint-bal-oldal",
+      "row": "5",
+      "seat": "4",
+      "x": 224,
+      "y": 303
+    },
+    {
+      "id": "foldszint-bal-oldal-5-3",
+      "section": "foldszint-bal-oldal",
+      "row": "5",
+      "seat": "3",
+      "x": 250,
+      "y": 303
+    },
+    {
+      "id": "foldszint-bal-oldal-5-2",
+      "section": "foldszint-bal-oldal",
+      "row": "5",
+      "seat": "2",
+      "x": 276,
+      "y": 303
+    },
+    {
+      "id": "foldszint-bal-oldal-5-1",
+      "section": "foldszint-bal-oldal",
+      "row": "5",
+      "seat": "1",
+      "x": 302,
+      "y": 303
+    },
+    {
+      "id": "foldszint-bal-oldal-6-10",
+      "section": "foldszint-bal-oldal",
+      "row": "6",
+      "seat": "10",
+      "x": 68,
+      "y": 333
+    },
+    {
+      "id": "foldszint-bal-oldal-6-9",
+      "section": "foldszint-bal-oldal",
+      "row": "6",
+      "seat": "9",
+      "x": 94,
+      "y": 333
+    },
+    {
+      "id": "foldszint-bal-oldal-6-8",
+      "section": "foldszint-bal-oldal",
+      "row": "6",
+      "seat": "8",
+      "x": 120,
+      "y": 333
+    },
+    {
+      "id": "foldszint-bal-oldal-6-7",
+      "section": "foldszint-bal-oldal",
+      "row": "6",
+      "seat": "7",
+      "x": 146,
+      "y": 333
+    },
+    {
+      "id": "foldszint-bal-oldal-6-6",
+      "section": "foldszint-bal-oldal",
+      "row": "6",
+      "seat": "6",
+      "x": 172,
+      "y": 333
+    },
+    {
+      "id": "foldszint-bal-oldal-6-5",
+      "section": "foldszint-bal-oldal",
+      "row": "6",
+      "seat": "5",
+      "x": 198,
+      "y": 333
+    },
+    {
+      "id": "foldszint-bal-oldal-6-4",
+      "section": "foldszint-bal-oldal",
+      "row": "6",
+      "seat": "4",
+      "x": 224,
+      "y": 333
+    },
+    {
+      "id": "foldszint-bal-oldal-6-3",
+      "section": "foldszint-bal-oldal",
+      "row": "6",
+      "seat": "3",
+      "x": 250,
+      "y": 333
+    },
+    {
+      "id": "foldszint-bal-oldal-6-2",
+      "section": "foldszint-bal-oldal",
+      "row": "6",
+      "seat": "2",
+      "x": 276,
+      "y": 333
+    },
+    {
+      "id": "foldszint-bal-oldal-6-1",
+      "section": "foldszint-bal-oldal",
+      "row": "6",
+      "seat": "1",
+      "x": 302,
+      "y": 333
+    },
+    {
+      "id": "foldszint-bal-oldal-7-10",
+      "section": "foldszint-bal-oldal",
+      "row": "7",
+      "seat": "10",
+      "x": 68,
+      "y": 363
+    },
+    {
+      "id": "foldszint-bal-oldal-7-9",
+      "section": "foldszint-bal-oldal",
+      "row": "7",
+      "seat": "9",
+      "x": 94,
+      "y": 363
+    },
+    {
+      "id": "foldszint-bal-oldal-7-8",
+      "section": "foldszint-bal-oldal",
+      "row": "7",
+      "seat": "8",
+      "x": 120,
+      "y": 363
+    },
+    {
+      "id": "foldszint-bal-oldal-7-7",
+      "section": "foldszint-bal-oldal",
+      "row": "7",
+      "seat": "7",
+      "x": 146,
+      "y": 363
+    },
+    {
+      "id": "foldszint-bal-oldal-7-6",
+      "section": "foldszint-bal-oldal",
+      "row": "7",
+      "seat": "6",
+      "x": 172,
+      "y": 363
+    },
+    {
+      "id": "foldszint-bal-oldal-7-5",
+      "section": "foldszint-bal-oldal",
+      "row": "7",
+      "seat": "5",
+      "x": 198,
+      "y": 363
+    },
+    {
+      "id": "foldszint-bal-oldal-7-4",
+      "section": "foldszint-bal-oldal",
+      "row": "7",
+      "seat": "4",
+      "x": 224,
+      "y": 363
+    },
+    {
+      "id": "foldszint-bal-oldal-7-3",
+      "section": "foldszint-bal-oldal",
+      "row": "7",
+      "seat": "3",
+      "x": 250,
+      "y": 363
+    },
+    {
+      "id": "foldszint-bal-oldal-7-2",
+      "section": "foldszint-bal-oldal",
+      "row": "7",
+      "seat": "2",
+      "x": 276,
+      "y": 363
+    },
+    {
+      "id": "foldszint-bal-oldal-7-1",
+      "section": "foldszint-bal-oldal",
+      "row": "7",
+      "seat": "1",
+      "x": 302,
+      "y": 363
+    },
+    {
+      "id": "foldszint-bal-oldal-8-10",
+      "section": "foldszint-bal-oldal",
+      "row": "8",
+      "seat": "10",
+      "x": 68,
+      "y": 393
+    },
+    {
+      "id": "foldszint-bal-oldal-8-9",
+      "section": "foldszint-bal-oldal",
+      "row": "8",
+      "seat": "9",
+      "x": 94,
+      "y": 393
+    },
+    {
+      "id": "foldszint-bal-oldal-8-8",
+      "section": "foldszint-bal-oldal",
+      "row": "8",
+      "seat": "8",
+      "x": 120,
+      "y": 393
+    },
+    {
+      "id": "foldszint-bal-oldal-8-7",
+      "section": "foldszint-bal-oldal",
+      "row": "8",
+      "seat": "7",
+      "x": 146,
+      "y": 393
+    },
+    {
+      "id": "foldszint-bal-oldal-8-6",
+      "section": "foldszint-bal-oldal",
+      "row": "8",
+      "seat": "6",
+      "x": 172,
+      "y": 393
+    },
+    {
+      "id": "foldszint-bal-oldal-8-5",
+      "section": "foldszint-bal-oldal",
+      "row": "8",
+      "seat": "5",
+      "x": 198,
+      "y": 393
+    },
+    {
+      "id": "foldszint-bal-oldal-8-4",
+      "section": "foldszint-bal-oldal",
+      "row": "8",
+      "seat": "4",
+      "x": 224,
+      "y": 393
+    },
+    {
+      "id": "foldszint-bal-oldal-8-3",
+      "section": "foldszint-bal-oldal",
+      "row": "8",
+      "seat": "3",
+      "x": 250,
+      "y": 393
+    },
+    {
+      "id": "foldszint-bal-oldal-8-2",
+      "section": "foldszint-bal-oldal",
+      "row": "8",
+      "seat": "2",
+      "x": 276,
+      "y": 393
+    },
+    {
+      "id": "foldszint-bal-oldal-8-1",
+      "section": "foldszint-bal-oldal",
+      "row": "8",
+      "seat": "1",
+      "x": 302,
+      "y": 393
+    },
+    {
+      "id": "foldszint-bal-oldal-9-10",
+      "section": "foldszint-bal-oldal",
+      "row": "9",
+      "seat": "10",
+      "x": 68,
+      "y": 423
+    },
+    {
+      "id": "foldszint-bal-oldal-9-9",
+      "section": "foldszint-bal-oldal",
+      "row": "9",
+      "seat": "9",
+      "x": 94,
+      "y": 423
+    },
+    {
+      "id": "foldszint-bal-oldal-9-8",
+      "section": "foldszint-bal-oldal",
+      "row": "9",
+      "seat": "8",
+      "x": 120,
+      "y": 423
+    },
+    {
+      "id": "foldszint-bal-oldal-9-7",
+      "section": "foldszint-bal-oldal",
+      "row": "9",
+      "seat": "7",
+      "x": 146,
+      "y": 423
+    },
+    {
+      "id": "foldszint-bal-oldal-9-6",
+      "section": "foldszint-bal-oldal",
+      "row": "9",
+      "seat": "6",
+      "x": 172,
+      "y": 423
+    },
+    {
+      "id": "foldszint-bal-oldal-9-5",
+      "section": "foldszint-bal-oldal",
+      "row": "9",
+      "seat": "5",
+      "x": 198,
+      "y": 423
+    },
+    {
+      "id": "foldszint-bal-oldal-9-4",
+      "section": "foldszint-bal-oldal",
+      "row": "9",
+      "seat": "4",
+      "x": 224,
+      "y": 423
+    },
+    {
+      "id": "foldszint-bal-oldal-9-3",
+      "section": "foldszint-bal-oldal",
+      "row": "9",
+      "seat": "3",
+      "x": 250,
+      "y": 423
+    },
+    {
+      "id": "foldszint-bal-oldal-9-2",
+      "section": "foldszint-bal-oldal",
+      "row": "9",
+      "seat": "2",
+      "x": 276,
+      "y": 423
+    },
+    {
+      "id": "foldszint-bal-oldal-9-1",
+      "section": "foldszint-bal-oldal",
+      "row": "9",
+      "seat": "1",
+      "x": 302,
+      "y": 423
+    },
+    {
+      "id": "foldszint-bal-oldal-10-10",
+      "section": "foldszint-bal-oldal",
+      "row": "10",
+      "seat": "10",
+      "x": 68,
+      "y": 453
+    },
+    {
+      "id": "foldszint-bal-oldal-10-9",
+      "section": "foldszint-bal-oldal",
+      "row": "10",
+      "seat": "9",
+      "x": 94,
+      "y": 453
+    },
+    {
+      "id": "foldszint-bal-oldal-10-8",
+      "section": "foldszint-bal-oldal",
+      "row": "10",
+      "seat": "8",
+      "x": 120,
+      "y": 453
+    },
+    {
+      "id": "foldszint-bal-oldal-10-7",
+      "section": "foldszint-bal-oldal",
+      "row": "10",
+      "seat": "7",
+      "x": 146,
+      "y": 453
+    },
+    {
+      "id": "foldszint-bal-oldal-10-6",
+      "section": "foldszint-bal-oldal",
+      "row": "10",
+      "seat": "6",
+      "x": 172,
+      "y": 453
+    },
+    {
+      "id": "foldszint-bal-oldal-10-5",
+      "section": "foldszint-bal-oldal",
+      "row": "10",
+      "seat": "5",
+      "x": 198,
+      "y": 453
+    },
+    {
+      "id": "foldszint-bal-oldal-10-4",
+      "section": "foldszint-bal-oldal",
+      "row": "10",
+      "seat": "4",
+      "x": 224,
+      "y": 453
+    },
+    {
+      "id": "foldszint-bal-oldal-10-3",
+      "section": "foldszint-bal-oldal",
+      "row": "10",
+      "seat": "3",
+      "x": 250,
+      "y": 453
+    },
+    {
+      "id": "foldszint-bal-oldal-10-2",
+      "section": "foldszint-bal-oldal",
+      "row": "10",
+      "seat": "2",
+      "x": 276,
+      "y": 453
+    },
+    {
+      "id": "foldszint-bal-oldal-10-1",
+      "section": "foldszint-bal-oldal",
+      "row": "10",
+      "seat": "1",
+      "x": 302,
+      "y": 453
+    },
+    {
+      "id": "foldszint-bal-oldal-11-10",
+      "section": "foldszint-bal-oldal",
+      "row": "11",
+      "seat": "10",
+      "x": 68,
+      "y": 483
+    },
+    {
+      "id": "foldszint-bal-oldal-11-9",
+      "section": "foldszint-bal-oldal",
+      "row": "11",
+      "seat": "9",
+      "x": 94,
+      "y": 483
+    },
+    {
+      "id": "foldszint-bal-oldal-11-8",
+      "section": "foldszint-bal-oldal",
+      "row": "11",
+      "seat": "8",
+      "x": 120,
+      "y": 483
+    },
+    {
+      "id": "foldszint-bal-oldal-11-7",
+      "section": "foldszint-bal-oldal",
+      "row": "11",
+      "seat": "7",
+      "x": 146,
+      "y": 483
+    },
+    {
+      "id": "foldszint-bal-oldal-11-6",
+      "section": "foldszint-bal-oldal",
+      "row": "11",
+      "seat": "6",
+      "x": 172,
+      "y": 483
+    },
+    {
+      "id": "foldszint-bal-oldal-11-5",
+      "section": "foldszint-bal-oldal",
+      "row": "11",
+      "seat": "5",
+      "x": 198,
+      "y": 483
+    },
+    {
+      "id": "foldszint-bal-oldal-11-4",
+      "section": "foldszint-bal-oldal",
+      "row": "11",
+      "seat": "4",
+      "x": 224,
+      "y": 483
+    },
+    {
+      "id": "foldszint-bal-oldal-11-3",
+      "section": "foldszint-bal-oldal",
+      "row": "11",
+      "seat": "3",
+      "x": 250,
+      "y": 483
+    },
+    {
+      "id": "foldszint-bal-oldal-11-2",
+      "section": "foldszint-bal-oldal",
+      "row": "11",
+      "seat": "2",
+      "x": 276,
+      "y": 483
+    },
+    {
+      "id": "foldszint-bal-oldal-11-1",
+      "section": "foldszint-bal-oldal",
+      "row": "11",
+      "seat": "1",
+      "x": 302,
+      "y": 483
+    },
+    {
+      "id": "foldszint-bal-oldal-12-10",
+      "section": "foldszint-bal-oldal",
+      "row": "12",
+      "seat": "10",
+      "x": 68,
+      "y": 513
+    },
+    {
+      "id": "foldszint-bal-oldal-12-9",
+      "section": "foldszint-bal-oldal",
+      "row": "12",
+      "seat": "9",
+      "x": 94,
+      "y": 513
+    },
+    {
+      "id": "foldszint-bal-oldal-12-8",
+      "section": "foldszint-bal-oldal",
+      "row": "12",
+      "seat": "8",
+      "x": 120,
+      "y": 513
+    },
+    {
+      "id": "foldszint-bal-oldal-12-7",
+      "section": "foldszint-bal-oldal",
+      "row": "12",
+      "seat": "7",
+      "x": 146,
+      "y": 513
+    },
+    {
+      "id": "foldszint-bal-oldal-12-6",
+      "section": "foldszint-bal-oldal",
+      "row": "12",
+      "seat": "6",
+      "x": 172,
+      "y": 513
+    },
+    {
+      "id": "foldszint-bal-oldal-12-5",
+      "section": "foldszint-bal-oldal",
+      "row": "12",
+      "seat": "5",
+      "x": 198,
+      "y": 513
+    },
+    {
+      "id": "foldszint-bal-oldal-12-4",
+      "section": "foldszint-bal-oldal",
+      "row": "12",
+      "seat": "4",
+      "x": 224,
+      "y": 513
+    },
+    {
+      "id": "foldszint-bal-oldal-12-3",
+      "section": "foldszint-bal-oldal",
+      "row": "12",
+      "seat": "3",
+      "x": 250,
+      "y": 513
+    },
+    {
+      "id": "foldszint-bal-oldal-12-2",
+      "section": "foldszint-bal-oldal",
+      "row": "12",
+      "seat": "2",
+      "x": 276,
+      "y": 513
+    },
+    {
+      "id": "foldszint-bal-oldal-12-1",
+      "section": "foldszint-bal-oldal",
+      "row": "12",
+      "seat": "1",
+      "x": 302,
+      "y": 513
+    },
+    {
+      "id": "foldszint-bal-oldal-13-10",
+      "section": "foldszint-bal-oldal",
+      "row": "13",
+      "seat": "10",
+      "x": 68,
+      "y": 543
+    },
+    {
+      "id": "foldszint-bal-oldal-13-9",
+      "section": "foldszint-bal-oldal",
+      "row": "13",
+      "seat": "9",
+      "x": 94,
+      "y": 543
+    },
+    {
+      "id": "foldszint-bal-oldal-13-8",
+      "section": "foldszint-bal-oldal",
+      "row": "13",
+      "seat": "8",
+      "x": 120,
+      "y": 543
+    },
+    {
+      "id": "foldszint-bal-oldal-13-7",
+      "section": "foldszint-bal-oldal",
+      "row": "13",
+      "seat": "7",
+      "x": 146,
+      "y": 543
+    },
+    {
+      "id": "foldszint-bal-oldal-13-6",
+      "section": "foldszint-bal-oldal",
+      "row": "13",
+      "seat": "6",
+      "x": 172,
+      "y": 543
+    },
+    {
+      "id": "foldszint-bal-oldal-13-5",
+      "section": "foldszint-bal-oldal",
+      "row": "13",
+      "seat": "5",
+      "x": 198,
+      "y": 543
+    },
+    {
+      "id": "foldszint-bal-oldal-13-4",
+      "section": "foldszint-bal-oldal",
+      "row": "13",
+      "seat": "4",
+      "x": 224,
+      "y": 543
+    },
+    {
+      "id": "foldszint-bal-oldal-13-3",
+      "section": "foldszint-bal-oldal",
+      "row": "13",
+      "seat": "3",
+      "x": 250,
+      "y": 543
+    },
+    {
+      "id": "foldszint-bal-oldal-13-2",
+      "section": "foldszint-bal-oldal",
+      "row": "13",
+      "seat": "2",
+      "x": 276,
+      "y": 543
+    },
+    {
+      "id": "foldszint-bal-oldal-13-1",
+      "section": "foldszint-bal-oldal",
+      "row": "13",
+      "seat": "1",
+      "x": 302,
+      "y": 543
+    },
+    {
+      "id": "foldszint-bal-oldal-14-10",
+      "section": "foldszint-bal-oldal",
+      "row": "14",
+      "seat": "10",
+      "x": 68,
+      "y": 573
+    },
+    {
+      "id": "foldszint-bal-oldal-14-9",
+      "section": "foldszint-bal-oldal",
+      "row": "14",
+      "seat": "9",
+      "x": 94,
+      "y": 573
+    },
+    {
+      "id": "foldszint-bal-oldal-14-8",
+      "section": "foldszint-bal-oldal",
+      "row": "14",
+      "seat": "8",
+      "x": 120,
+      "y": 573
+    },
+    {
+      "id": "foldszint-bal-oldal-14-7",
+      "section": "foldszint-bal-oldal",
+      "row": "14",
+      "seat": "7",
+      "x": 146,
+      "y": 573
+    },
+    {
+      "id": "foldszint-bal-oldal-14-6",
+      "section": "foldszint-bal-oldal",
+      "row": "14",
+      "seat": "6",
+      "x": 172,
+      "y": 573
+    },
+    {
+      "id": "foldszint-bal-oldal-14-5",
+      "section": "foldszint-bal-oldal",
+      "row": "14",
+      "seat": "5",
+      "x": 198,
+      "y": 573
+    },
+    {
+      "id": "foldszint-bal-oldal-14-4",
+      "section": "foldszint-bal-oldal",
+      "row": "14",
+      "seat": "4",
+      "x": 224,
+      "y": 573
+    },
+    {
+      "id": "foldszint-bal-oldal-14-3",
+      "section": "foldszint-bal-oldal",
+      "row": "14",
+      "seat": "3",
+      "x": 250,
+      "y": 573
+    },
+    {
+      "id": "foldszint-bal-oldal-14-2",
+      "section": "foldszint-bal-oldal",
+      "row": "14",
+      "seat": "2",
+      "x": 276,
+      "y": 573
+    },
+    {
+      "id": "foldszint-bal-oldal-14-1",
+      "section": "foldszint-bal-oldal",
+      "row": "14",
+      "seat": "1",
+      "x": 302,
+      "y": 573
+    },
+    {
+      "id": "foldszint-bal-oldal-15-10",
+      "section": "foldszint-bal-oldal",
+      "row": "15",
+      "seat": "10",
+      "x": 68,
+      "y": 603
+    },
+    {
+      "id": "foldszint-bal-oldal-15-9",
+      "section": "foldszint-bal-oldal",
+      "row": "15",
+      "seat": "9",
+      "x": 94,
+      "y": 603
+    },
+    {
+      "id": "foldszint-bal-oldal-15-8",
+      "section": "foldszint-bal-oldal",
+      "row": "15",
+      "seat": "8",
+      "x": 120,
+      "y": 603
+    },
+    {
+      "id": "foldszint-bal-oldal-15-7",
+      "section": "foldszint-bal-oldal",
+      "row": "15",
+      "seat": "7",
+      "x": 146,
+      "y": 603
+    },
+    {
+      "id": "foldszint-bal-oldal-15-6",
+      "section": "foldszint-bal-oldal",
+      "row": "15",
+      "seat": "6",
+      "x": 172,
+      "y": 603
+    },
+    {
+      "id": "foldszint-bal-oldal-15-5",
+      "section": "foldszint-bal-oldal",
+      "row": "15",
+      "seat": "5",
+      "x": 198,
+      "y": 603
+    },
+    {
+      "id": "foldszint-bal-oldal-15-4",
+      "section": "foldszint-bal-oldal",
+      "row": "15",
+      "seat": "4",
+      "x": 224,
+      "y": 603
+    },
+    {
+      "id": "foldszint-bal-oldal-15-3",
+      "section": "foldszint-bal-oldal",
+      "row": "15",
+      "seat": "3",
+      "x": 250,
+      "y": 603
+    },
+    {
+      "id": "foldszint-bal-oldal-15-2",
+      "section": "foldszint-bal-oldal",
+      "row": "15",
+      "seat": "2",
+      "x": 276,
+      "y": 603
+    },
+    {
+      "id": "foldszint-bal-oldal-15-1",
+      "section": "foldszint-bal-oldal",
+      "row": "15",
+      "seat": "1",
+      "x": 302,
+      "y": 603
+    },
+    {
+      "id": "foldszint-bal-oldal-16-10",
+      "section": "foldszint-bal-oldal",
+      "row": "16",
+      "seat": "10",
+      "x": 68,
+      "y": 633
+    },
+    {
+      "id": "foldszint-bal-oldal-16-9",
+      "section": "foldszint-bal-oldal",
+      "row": "16",
+      "seat": "9",
+      "x": 94,
+      "y": 633
+    },
+    {
+      "id": "foldszint-bal-oldal-16-8",
+      "section": "foldszint-bal-oldal",
+      "row": "16",
+      "seat": "8",
+      "x": 120,
+      "y": 633
+    },
+    {
+      "id": "foldszint-bal-oldal-16-7",
+      "section": "foldszint-bal-oldal",
+      "row": "16",
+      "seat": "7",
+      "x": 146,
+      "y": 633
+    },
+    {
+      "id": "foldszint-bal-oldal-16-6",
+      "section": "foldszint-bal-oldal",
+      "row": "16",
+      "seat": "6",
+      "x": 172,
+      "y": 633
+    },
+    {
+      "id": "foldszint-bal-oldal-16-5",
+      "section": "foldszint-bal-oldal",
+      "row": "16",
+      "seat": "5",
+      "x": 198,
+      "y": 633
+    },
+    {
+      "id": "foldszint-bal-oldal-16-4",
+      "section": "foldszint-bal-oldal",
+      "row": "16",
+      "seat": "4",
+      "x": 224,
+      "y": 633
+    },
+    {
+      "id": "foldszint-bal-oldal-16-3",
+      "section": "foldszint-bal-oldal",
+      "row": "16",
+      "seat": "3",
+      "x": 250,
+      "y": 633
+    },
+    {
+      "id": "foldszint-bal-oldal-16-2",
+      "section": "foldszint-bal-oldal",
+      "row": "16",
+      "seat": "2",
+      "x": 276,
+      "y": 633
+    },
+    {
+      "id": "foldszint-bal-oldal-16-1",
+      "section": "foldszint-bal-oldal",
+      "row": "16",
+      "seat": "1",
+      "x": 302,
+      "y": 633
+    },
+    {
+      "id": "foldszint-bal-oldal-17-10",
+      "section": "foldszint-bal-oldal",
+      "row": "17",
+      "seat": "10",
+      "x": 68,
+      "y": 663
+    },
+    {
+      "id": "foldszint-bal-oldal-17-9",
+      "section": "foldszint-bal-oldal",
+      "row": "17",
+      "seat": "9",
+      "x": 94,
+      "y": 663
+    },
+    {
+      "id": "foldszint-bal-oldal-17-8",
+      "section": "foldszint-bal-oldal",
+      "row": "17",
+      "seat": "8",
+      "x": 120,
+      "y": 663
+    },
+    {
+      "id": "foldszint-bal-oldal-17-7",
+      "section": "foldszint-bal-oldal",
+      "row": "17",
+      "seat": "7",
+      "x": 146,
+      "y": 663
+    },
+    {
+      "id": "foldszint-bal-oldal-17-6",
+      "section": "foldszint-bal-oldal",
+      "row": "17",
+      "seat": "6",
+      "x": 172,
+      "y": 663
+    },
+    {
+      "id": "foldszint-bal-oldal-17-5",
+      "section": "foldszint-bal-oldal",
+      "row": "17",
+      "seat": "5",
+      "x": 198,
+      "y": 663
+    },
+    {
+      "id": "foldszint-bal-oldal-17-4",
+      "section": "foldszint-bal-oldal",
+      "row": "17",
+      "seat": "4",
+      "x": 224,
+      "y": 663
+    },
+    {
+      "id": "foldszint-bal-oldal-17-3",
+      "section": "foldszint-bal-oldal",
+      "row": "17",
+      "seat": "3",
+      "x": 250,
+      "y": 663
+    },
+    {
+      "id": "foldszint-bal-oldal-17-2",
+      "section": "foldszint-bal-oldal",
+      "row": "17",
+      "seat": "2",
+      "x": 276,
+      "y": 663
+    },
+    {
+      "id": "foldszint-bal-oldal-17-1",
+      "section": "foldszint-bal-oldal",
+      "row": "17",
+      "seat": "1",
+      "x": 302,
+      "y": 663
+    },
+    {
+      "id": "foldszint-jobb-oldal-1-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "1",
+      "seat": "1",
+      "x": 377,
+      "y": 183
+    },
+    {
+      "id": "foldszint-jobb-oldal-1-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "1",
+      "seat": "2",
+      "x": 403,
+      "y": 183
+    },
+    {
+      "id": "foldszint-jobb-oldal-1-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "1",
+      "seat": "3",
+      "x": 429,
+      "y": 183
+    },
+    {
+      "id": "foldszint-jobb-oldal-1-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "1",
+      "seat": "4",
+      "x": 455,
+      "y": 183
+    },
+    {
+      "id": "foldszint-jobb-oldal-1-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "1",
+      "seat": "5",
+      "x": 481,
+      "y": 183
+    },
+    {
+      "id": "foldszint-jobb-oldal-1-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "1",
+      "seat": "6",
+      "x": 507,
+      "y": 183
+    },
+    {
+      "id": "foldszint-jobb-oldal-1-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "1",
+      "seat": "7",
+      "x": 533,
+      "y": 183
+    },
+    {
+      "id": "foldszint-jobb-oldal-1-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "1",
+      "seat": "8",
+      "x": 559,
+      "y": 183
+    },
+    {
+      "id": "foldszint-jobb-oldal-1-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "1",
+      "seat": "9",
+      "x": 585,
+      "y": 183
+    },
+    {
+      "id": "foldszint-jobb-oldal-1-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "1",
+      "seat": "10",
+      "x": 611,
+      "y": 183
+    },
+    {
+      "id": "foldszint-jobb-oldal-2-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "2",
+      "seat": "1",
+      "x": 377,
+      "y": 213
+    },
+    {
+      "id": "foldszint-jobb-oldal-2-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "2",
+      "seat": "2",
+      "x": 403,
+      "y": 213
+    },
+    {
+      "id": "foldszint-jobb-oldal-2-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "2",
+      "seat": "3",
+      "x": 429,
+      "y": 213
+    },
+    {
+      "id": "foldszint-jobb-oldal-2-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "2",
+      "seat": "4",
+      "x": 455,
+      "y": 213
+    },
+    {
+      "id": "foldszint-jobb-oldal-2-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "2",
+      "seat": "5",
+      "x": 481,
+      "y": 213
+    },
+    {
+      "id": "foldszint-jobb-oldal-2-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "2",
+      "seat": "6",
+      "x": 507,
+      "y": 213
+    },
+    {
+      "id": "foldszint-jobb-oldal-2-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "2",
+      "seat": "7",
+      "x": 533,
+      "y": 213
+    },
+    {
+      "id": "foldszint-jobb-oldal-2-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "2",
+      "seat": "8",
+      "x": 559,
+      "y": 213
+    },
+    {
+      "id": "foldszint-jobb-oldal-2-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "2",
+      "seat": "9",
+      "x": 585,
+      "y": 213
+    },
+    {
+      "id": "foldszint-jobb-oldal-2-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "2",
+      "seat": "10",
+      "x": 611,
+      "y": 213
+    },
+    {
+      "id": "foldszint-jobb-oldal-3-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "3",
+      "seat": "1",
+      "x": 377,
+      "y": 243
+    },
+    {
+      "id": "foldszint-jobb-oldal-3-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "3",
+      "seat": "2",
+      "x": 403,
+      "y": 243
+    },
+    {
+      "id": "foldszint-jobb-oldal-3-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "3",
+      "seat": "3",
+      "x": 429,
+      "y": 243
+    },
+    {
+      "id": "foldszint-jobb-oldal-3-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "3",
+      "seat": "4",
+      "x": 455,
+      "y": 243
+    },
+    {
+      "id": "foldszint-jobb-oldal-3-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "3",
+      "seat": "5",
+      "x": 481,
+      "y": 243
+    },
+    {
+      "id": "foldszint-jobb-oldal-3-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "3",
+      "seat": "6",
+      "x": 507,
+      "y": 243
+    },
+    {
+      "id": "foldszint-jobb-oldal-3-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "3",
+      "seat": "7",
+      "x": 533,
+      "y": 243
+    },
+    {
+      "id": "foldszint-jobb-oldal-3-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "3",
+      "seat": "8",
+      "x": 559,
+      "y": 243
+    },
+    {
+      "id": "foldszint-jobb-oldal-3-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "3",
+      "seat": "9",
+      "x": 585,
+      "y": 243
+    },
+    {
+      "id": "foldszint-jobb-oldal-3-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "3",
+      "seat": "10",
+      "x": 611,
+      "y": 243
+    },
+    {
+      "id": "foldszint-jobb-oldal-4-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "4",
+      "seat": "1",
+      "x": 377,
+      "y": 273
+    },
+    {
+      "id": "foldszint-jobb-oldal-4-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "4",
+      "seat": "2",
+      "x": 403,
+      "y": 273
+    },
+    {
+      "id": "foldszint-jobb-oldal-4-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "4",
+      "seat": "3",
+      "x": 429,
+      "y": 273
+    },
+    {
+      "id": "foldszint-jobb-oldal-4-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "4",
+      "seat": "4",
+      "x": 455,
+      "y": 273
+    },
+    {
+      "id": "foldszint-jobb-oldal-4-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "4",
+      "seat": "5",
+      "x": 481,
+      "y": 273
+    },
+    {
+      "id": "foldszint-jobb-oldal-4-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "4",
+      "seat": "6",
+      "x": 507,
+      "y": 273
+    },
+    {
+      "id": "foldszint-jobb-oldal-4-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "4",
+      "seat": "7",
+      "x": 533,
+      "y": 273
+    },
+    {
+      "id": "foldszint-jobb-oldal-4-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "4",
+      "seat": "8",
+      "x": 559,
+      "y": 273
+    },
+    {
+      "id": "foldszint-jobb-oldal-4-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "4",
+      "seat": "9",
+      "x": 585,
+      "y": 273
+    },
+    {
+      "id": "foldszint-jobb-oldal-4-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "4",
+      "seat": "10",
+      "x": 611,
+      "y": 273
+    },
+    {
+      "id": "foldszint-jobb-oldal-5-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "5",
+      "seat": "1",
+      "x": 377,
+      "y": 303
+    },
+    {
+      "id": "foldszint-jobb-oldal-5-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "5",
+      "seat": "2",
+      "x": 403,
+      "y": 303
+    },
+    {
+      "id": "foldszint-jobb-oldal-5-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "5",
+      "seat": "3",
+      "x": 429,
+      "y": 303
+    },
+    {
+      "id": "foldszint-jobb-oldal-5-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "5",
+      "seat": "4",
+      "x": 455,
+      "y": 303
+    },
+    {
+      "id": "foldszint-jobb-oldal-5-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "5",
+      "seat": "5",
+      "x": 481,
+      "y": 303
+    },
+    {
+      "id": "foldszint-jobb-oldal-5-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "5",
+      "seat": "6",
+      "x": 507,
+      "y": 303
+    },
+    {
+      "id": "foldszint-jobb-oldal-5-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "5",
+      "seat": "7",
+      "x": 533,
+      "y": 303
+    },
+    {
+      "id": "foldszint-jobb-oldal-5-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "5",
+      "seat": "8",
+      "x": 559,
+      "y": 303
+    },
+    {
+      "id": "foldszint-jobb-oldal-5-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "5",
+      "seat": "9",
+      "x": 585,
+      "y": 303
+    },
+    {
+      "id": "foldszint-jobb-oldal-5-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "5",
+      "seat": "10",
+      "x": 611,
+      "y": 303
+    },
+    {
+      "id": "foldszint-jobb-oldal-6-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "6",
+      "seat": "1",
+      "x": 377,
+      "y": 333
+    },
+    {
+      "id": "foldszint-jobb-oldal-6-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "6",
+      "seat": "2",
+      "x": 403,
+      "y": 333
+    },
+    {
+      "id": "foldszint-jobb-oldal-6-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "6",
+      "seat": "3",
+      "x": 429,
+      "y": 333
+    },
+    {
+      "id": "foldszint-jobb-oldal-6-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "6",
+      "seat": "4",
+      "x": 455,
+      "y": 333
+    },
+    {
+      "id": "foldszint-jobb-oldal-6-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "6",
+      "seat": "5",
+      "x": 481,
+      "y": 333
+    },
+    {
+      "id": "foldszint-jobb-oldal-6-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "6",
+      "seat": "6",
+      "x": 507,
+      "y": 333
+    },
+    {
+      "id": "foldszint-jobb-oldal-6-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "6",
+      "seat": "7",
+      "x": 533,
+      "y": 333
+    },
+    {
+      "id": "foldszint-jobb-oldal-6-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "6",
+      "seat": "8",
+      "x": 559,
+      "y": 333
+    },
+    {
+      "id": "foldszint-jobb-oldal-6-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "6",
+      "seat": "9",
+      "x": 585,
+      "y": 333
+    },
+    {
+      "id": "foldszint-jobb-oldal-6-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "6",
+      "seat": "10",
+      "x": 611,
+      "y": 333
+    },
+    {
+      "id": "foldszint-jobb-oldal-7-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "7",
+      "seat": "1",
+      "x": 377,
+      "y": 363
+    },
+    {
+      "id": "foldszint-jobb-oldal-7-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "7",
+      "seat": "2",
+      "x": 403,
+      "y": 363
+    },
+    {
+      "id": "foldszint-jobb-oldal-7-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "7",
+      "seat": "3",
+      "x": 429,
+      "y": 363
+    },
+    {
+      "id": "foldszint-jobb-oldal-7-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "7",
+      "seat": "4",
+      "x": 455,
+      "y": 363
+    },
+    {
+      "id": "foldszint-jobb-oldal-7-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "7",
+      "seat": "5",
+      "x": 481,
+      "y": 363
+    },
+    {
+      "id": "foldszint-jobb-oldal-7-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "7",
+      "seat": "6",
+      "x": 507,
+      "y": 363
+    },
+    {
+      "id": "foldszint-jobb-oldal-7-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "7",
+      "seat": "7",
+      "x": 533,
+      "y": 363
+    },
+    {
+      "id": "foldszint-jobb-oldal-7-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "7",
+      "seat": "8",
+      "x": 559,
+      "y": 363
+    },
+    {
+      "id": "foldszint-jobb-oldal-7-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "7",
+      "seat": "9",
+      "x": 585,
+      "y": 363
+    },
+    {
+      "id": "foldszint-jobb-oldal-7-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "7",
+      "seat": "10",
+      "x": 611,
+      "y": 363
+    },
+    {
+      "id": "foldszint-jobb-oldal-8-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "8",
+      "seat": "1",
+      "x": 377,
+      "y": 393
+    },
+    {
+      "id": "foldszint-jobb-oldal-8-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "8",
+      "seat": "2",
+      "x": 403,
+      "y": 393
+    },
+    {
+      "id": "foldszint-jobb-oldal-8-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "8",
+      "seat": "3",
+      "x": 429,
+      "y": 393
+    },
+    {
+      "id": "foldszint-jobb-oldal-8-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "8",
+      "seat": "4",
+      "x": 455,
+      "y": 393
+    },
+    {
+      "id": "foldszint-jobb-oldal-8-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "8",
+      "seat": "5",
+      "x": 481,
+      "y": 393
+    },
+    {
+      "id": "foldszint-jobb-oldal-8-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "8",
+      "seat": "6",
+      "x": 507,
+      "y": 393
+    },
+    {
+      "id": "foldszint-jobb-oldal-8-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "8",
+      "seat": "7",
+      "x": 533,
+      "y": 393
+    },
+    {
+      "id": "foldszint-jobb-oldal-8-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "8",
+      "seat": "8",
+      "x": 559,
+      "y": 393
+    },
+    {
+      "id": "foldszint-jobb-oldal-8-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "8",
+      "seat": "9",
+      "x": 585,
+      "y": 393
+    },
+    {
+      "id": "foldszint-jobb-oldal-8-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "8",
+      "seat": "10",
+      "x": 611,
+      "y": 393
+    },
+    {
+      "id": "foldszint-jobb-oldal-9-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "9",
+      "seat": "1",
+      "x": 377,
+      "y": 423
+    },
+    {
+      "id": "foldszint-jobb-oldal-9-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "9",
+      "seat": "2",
+      "x": 403,
+      "y": 423
+    },
+    {
+      "id": "foldszint-jobb-oldal-9-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "9",
+      "seat": "3",
+      "x": 429,
+      "y": 423
+    },
+    {
+      "id": "foldszint-jobb-oldal-9-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "9",
+      "seat": "4",
+      "x": 455,
+      "y": 423
+    },
+    {
+      "id": "foldszint-jobb-oldal-9-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "9",
+      "seat": "5",
+      "x": 481,
+      "y": 423
+    },
+    {
+      "id": "foldszint-jobb-oldal-9-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "9",
+      "seat": "6",
+      "x": 507,
+      "y": 423
+    },
+    {
+      "id": "foldszint-jobb-oldal-9-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "9",
+      "seat": "7",
+      "x": 533,
+      "y": 423
+    },
+    {
+      "id": "foldszint-jobb-oldal-9-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "9",
+      "seat": "8",
+      "x": 559,
+      "y": 423
+    },
+    {
+      "id": "foldszint-jobb-oldal-9-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "9",
+      "seat": "9",
+      "x": 585,
+      "y": 423
+    },
+    {
+      "id": "foldszint-jobb-oldal-9-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "9",
+      "seat": "10",
+      "x": 611,
+      "y": 423
+    },
+    {
+      "id": "foldszint-jobb-oldal-10-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "10",
+      "seat": "1",
+      "x": 377,
+      "y": 453
+    },
+    {
+      "id": "foldszint-jobb-oldal-10-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "10",
+      "seat": "2",
+      "x": 403,
+      "y": 453
+    },
+    {
+      "id": "foldszint-jobb-oldal-10-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "10",
+      "seat": "3",
+      "x": 429,
+      "y": 453
+    },
+    {
+      "id": "foldszint-jobb-oldal-10-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "10",
+      "seat": "4",
+      "x": 455,
+      "y": 453
+    },
+    {
+      "id": "foldszint-jobb-oldal-10-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "10",
+      "seat": "5",
+      "x": 481,
+      "y": 453
+    },
+    {
+      "id": "foldszint-jobb-oldal-10-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "10",
+      "seat": "6",
+      "x": 507,
+      "y": 453
+    },
+    {
+      "id": "foldszint-jobb-oldal-10-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "10",
+      "seat": "7",
+      "x": 533,
+      "y": 453
+    },
+    {
+      "id": "foldszint-jobb-oldal-10-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "10",
+      "seat": "8",
+      "x": 559,
+      "y": 453
+    },
+    {
+      "id": "foldszint-jobb-oldal-10-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "10",
+      "seat": "9",
+      "x": 585,
+      "y": 453
+    },
+    {
+      "id": "foldszint-jobb-oldal-10-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "10",
+      "seat": "10",
+      "x": 611,
+      "y": 453
+    },
+    {
+      "id": "foldszint-jobb-oldal-11-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "11",
+      "seat": "1",
+      "x": 377,
+      "y": 483
+    },
+    {
+      "id": "foldszint-jobb-oldal-11-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "11",
+      "seat": "2",
+      "x": 403,
+      "y": 483
+    },
+    {
+      "id": "foldszint-jobb-oldal-11-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "11",
+      "seat": "3",
+      "x": 429,
+      "y": 483
+    },
+    {
+      "id": "foldszint-jobb-oldal-11-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "11",
+      "seat": "4",
+      "x": 455,
+      "y": 483
+    },
+    {
+      "id": "foldszint-jobb-oldal-11-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "11",
+      "seat": "5",
+      "x": 481,
+      "y": 483
+    },
+    {
+      "id": "foldszint-jobb-oldal-11-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "11",
+      "seat": "6",
+      "x": 507,
+      "y": 483
+    },
+    {
+      "id": "foldszint-jobb-oldal-11-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "11",
+      "seat": "7",
+      "x": 533,
+      "y": 483
+    },
+    {
+      "id": "foldszint-jobb-oldal-11-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "11",
+      "seat": "8",
+      "x": 559,
+      "y": 483
+    },
+    {
+      "id": "foldszint-jobb-oldal-11-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "11",
+      "seat": "9",
+      "x": 585,
+      "y": 483
+    },
+    {
+      "id": "foldszint-jobb-oldal-11-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "11",
+      "seat": "10",
+      "x": 611,
+      "y": 483
+    },
+    {
+      "id": "foldszint-jobb-oldal-12-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "12",
+      "seat": "1",
+      "x": 377,
+      "y": 513
+    },
+    {
+      "id": "foldszint-jobb-oldal-12-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "12",
+      "seat": "2",
+      "x": 403,
+      "y": 513
+    },
+    {
+      "id": "foldszint-jobb-oldal-12-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "12",
+      "seat": "3",
+      "x": 429,
+      "y": 513
+    },
+    {
+      "id": "foldszint-jobb-oldal-12-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "12",
+      "seat": "4",
+      "x": 455,
+      "y": 513
+    },
+    {
+      "id": "foldszint-jobb-oldal-12-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "12",
+      "seat": "5",
+      "x": 481,
+      "y": 513
+    },
+    {
+      "id": "foldszint-jobb-oldal-12-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "12",
+      "seat": "6",
+      "x": 507,
+      "y": 513
+    },
+    {
+      "id": "foldszint-jobb-oldal-12-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "12",
+      "seat": "7",
+      "x": 533,
+      "y": 513
+    },
+    {
+      "id": "foldszint-jobb-oldal-12-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "12",
+      "seat": "8",
+      "x": 559,
+      "y": 513
+    },
+    {
+      "id": "foldszint-jobb-oldal-12-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "12",
+      "seat": "9",
+      "x": 585,
+      "y": 513
+    },
+    {
+      "id": "foldszint-jobb-oldal-12-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "12",
+      "seat": "10",
+      "x": 611,
+      "y": 513
+    },
+    {
+      "id": "foldszint-jobb-oldal-13-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "13",
+      "seat": "1",
+      "x": 377,
+      "y": 543
+    },
+    {
+      "id": "foldszint-jobb-oldal-13-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "13",
+      "seat": "2",
+      "x": 403,
+      "y": 543
+    },
+    {
+      "id": "foldszint-jobb-oldal-13-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "13",
+      "seat": "3",
+      "x": 429,
+      "y": 543
+    },
+    {
+      "id": "foldszint-jobb-oldal-13-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "13",
+      "seat": "4",
+      "x": 455,
+      "y": 543
+    },
+    {
+      "id": "foldszint-jobb-oldal-13-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "13",
+      "seat": "5",
+      "x": 481,
+      "y": 543
+    },
+    {
+      "id": "foldszint-jobb-oldal-13-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "13",
+      "seat": "6",
+      "x": 507,
+      "y": 543
+    },
+    {
+      "id": "foldszint-jobb-oldal-13-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "13",
+      "seat": "7",
+      "x": 533,
+      "y": 543
+    },
+    {
+      "id": "foldszint-jobb-oldal-13-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "13",
+      "seat": "8",
+      "x": 559,
+      "y": 543
+    },
+    {
+      "id": "foldszint-jobb-oldal-13-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "13",
+      "seat": "9",
+      "x": 585,
+      "y": 543
+    },
+    {
+      "id": "foldszint-jobb-oldal-13-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "13",
+      "seat": "10",
+      "x": 611,
+      "y": 543
+    },
+    {
+      "id": "foldszint-jobb-oldal-14-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "14",
+      "seat": "1",
+      "x": 377,
+      "y": 573
+    },
+    {
+      "id": "foldszint-jobb-oldal-14-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "14",
+      "seat": "2",
+      "x": 403,
+      "y": 573
+    },
+    {
+      "id": "foldszint-jobb-oldal-14-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "14",
+      "seat": "3",
+      "x": 429,
+      "y": 573
+    },
+    {
+      "id": "foldszint-jobb-oldal-14-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "14",
+      "seat": "4",
+      "x": 455,
+      "y": 573
+    },
+    {
+      "id": "foldszint-jobb-oldal-14-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "14",
+      "seat": "5",
+      "x": 481,
+      "y": 573
+    },
+    {
+      "id": "foldszint-jobb-oldal-14-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "14",
+      "seat": "6",
+      "x": 507,
+      "y": 573
+    },
+    {
+      "id": "foldszint-jobb-oldal-14-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "14",
+      "seat": "7",
+      "x": 533,
+      "y": 573
+    },
+    {
+      "id": "foldszint-jobb-oldal-14-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "14",
+      "seat": "8",
+      "x": 559,
+      "y": 573
+    },
+    {
+      "id": "foldszint-jobb-oldal-14-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "14",
+      "seat": "9",
+      "x": 585,
+      "y": 573
+    },
+    {
+      "id": "foldszint-jobb-oldal-14-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "14",
+      "seat": "10",
+      "x": 611,
+      "y": 573
+    },
+    {
+      "id": "foldszint-jobb-oldal-15-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "15",
+      "seat": "1",
+      "x": 377,
+      "y": 603
+    },
+    {
+      "id": "foldszint-jobb-oldal-15-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "15",
+      "seat": "2",
+      "x": 403,
+      "y": 603
+    },
+    {
+      "id": "foldszint-jobb-oldal-15-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "15",
+      "seat": "3",
+      "x": 429,
+      "y": 603
+    },
+    {
+      "id": "foldszint-jobb-oldal-15-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "15",
+      "seat": "4",
+      "x": 455,
+      "y": 603
+    },
+    {
+      "id": "foldszint-jobb-oldal-15-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "15",
+      "seat": "5",
+      "x": 481,
+      "y": 603
+    },
+    {
+      "id": "foldszint-jobb-oldal-15-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "15",
+      "seat": "6",
+      "x": 507,
+      "y": 603
+    },
+    {
+      "id": "foldszint-jobb-oldal-15-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "15",
+      "seat": "7",
+      "x": 533,
+      "y": 603
+    },
+    {
+      "id": "foldszint-jobb-oldal-15-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "15",
+      "seat": "8",
+      "x": 559,
+      "y": 603
+    },
+    {
+      "id": "foldszint-jobb-oldal-15-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "15",
+      "seat": "9",
+      "x": 585,
+      "y": 603
+    },
+    {
+      "id": "foldszint-jobb-oldal-15-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "15",
+      "seat": "10",
+      "x": 611,
+      "y": 603
+    },
+    {
+      "id": "foldszint-jobb-oldal-16-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "16",
+      "seat": "1",
+      "x": 377,
+      "y": 633
+    },
+    {
+      "id": "foldszint-jobb-oldal-16-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "16",
+      "seat": "2",
+      "x": 403,
+      "y": 633
+    },
+    {
+      "id": "foldszint-jobb-oldal-16-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "16",
+      "seat": "3",
+      "x": 429,
+      "y": 633
+    },
+    {
+      "id": "foldszint-jobb-oldal-16-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "16",
+      "seat": "4",
+      "x": 455,
+      "y": 633
+    },
+    {
+      "id": "foldszint-jobb-oldal-16-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "16",
+      "seat": "5",
+      "x": 481,
+      "y": 633
+    },
+    {
+      "id": "foldszint-jobb-oldal-16-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "16",
+      "seat": "6",
+      "x": 507,
+      "y": 633
+    },
+    {
+      "id": "foldszint-jobb-oldal-16-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "16",
+      "seat": "7",
+      "x": 533,
+      "y": 633
+    },
+    {
+      "id": "foldszint-jobb-oldal-16-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "16",
+      "seat": "8",
+      "x": 559,
+      "y": 633
+    },
+    {
+      "id": "foldszint-jobb-oldal-16-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "16",
+      "seat": "9",
+      "x": 585,
+      "y": 633
+    },
+    {
+      "id": "foldszint-jobb-oldal-16-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "16",
+      "seat": "10",
+      "x": 611,
+      "y": 633
+    },
+    {
+      "id": "foldszint-jobb-oldal-17-1",
+      "section": "foldszint-jobb-oldal",
+      "row": "17",
+      "seat": "1",
+      "x": 377,
+      "y": 663
+    },
+    {
+      "id": "foldszint-jobb-oldal-17-2",
+      "section": "foldszint-jobb-oldal",
+      "row": "17",
+      "seat": "2",
+      "x": 403,
+      "y": 663
+    },
+    {
+      "id": "foldszint-jobb-oldal-17-3",
+      "section": "foldszint-jobb-oldal",
+      "row": "17",
+      "seat": "3",
+      "x": 429,
+      "y": 663
+    },
+    {
+      "id": "foldszint-jobb-oldal-17-4",
+      "section": "foldszint-jobb-oldal",
+      "row": "17",
+      "seat": "4",
+      "x": 455,
+      "y": 663
+    },
+    {
+      "id": "foldszint-jobb-oldal-17-5",
+      "section": "foldszint-jobb-oldal",
+      "row": "17",
+      "seat": "5",
+      "x": 481,
+      "y": 663
+    },
+    {
+      "id": "foldszint-jobb-oldal-17-6",
+      "section": "foldszint-jobb-oldal",
+      "row": "17",
+      "seat": "6",
+      "x": 507,
+      "y": 663
+    },
+    {
+      "id": "foldszint-jobb-oldal-17-7",
+      "section": "foldszint-jobb-oldal",
+      "row": "17",
+      "seat": "7",
+      "x": 533,
+      "y": 663
+    },
+    {
+      "id": "foldszint-jobb-oldal-17-8",
+      "section": "foldszint-jobb-oldal",
+      "row": "17",
+      "seat": "8",
+      "x": 559,
+      "y": 663
+    },
+    {
+      "id": "foldszint-jobb-oldal-17-9",
+      "section": "foldszint-jobb-oldal",
+      "row": "17",
+      "seat": "9",
+      "x": 585,
+      "y": 663
+    },
+    {
+      "id": "foldszint-jobb-oldal-17-10",
+      "section": "foldszint-jobb-oldal",
+      "row": "17",
+      "seat": "10",
+      "x": 611,
+      "y": 663
+    }
+  ],
+  "shapes": [
+    {
+      "kind": "stage",
+      "label": "Színpad",
+      "x": 142,
+      "y": 25,
+      "w": 400,
+      "h": 120
+    },
+    {
+      "kind": "entrance",
+      "label": "Bejárat",
+      "x": 300,
+      "y": 792,
+      "w": 100,
+      "h": 50
+    }
+  ]
+}

@@ -13,6 +13,8 @@ import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1e
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FillMonthLink as FillMonthLink_4ce0b4c0b98a51629edb8cbcabe61672 } from '@/payload/admin/FillMonthLink'
 import { GroupImport as GroupImport_904bbb8d4b6c03d83f536a714b0ff0dd } from '@/payload/admin/GroupImport'
+import { ShowStatusBanner as ShowStatusBanner_3a84ff842c5a9b1edfa26dc53201e131 } from '@/payload/admin/ShowStatus'
+import { ShowStatusCell as ShowStatusCell_3a84ff842c5a9b1edfa26dc53201e131 } from '@/payload/admin/ShowStatus'
 import { LabelCell as LabelCell_21f9fa68161440d369c1130479826003 } from '@/payload/admin/ShowCells'
 import { TicketsCell as TicketsCell_21f9fa68161440d369c1130479826003 } from '@/payload/admin/ShowCells'
 import { BookingDefaults as BookingDefaults_6b0724eccb3891323bd3e1c4aa49db40 } from '@/payload/admin/BookingDefaults'
@@ -59,6 +61,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/payload/admin/FillMonthLink#FillMonthLink": FillMonthLink_4ce0b4c0b98a51629edb8cbcabe61672,
   "@/payload/admin/GroupImport#GroupImport": GroupImport_904bbb8d4b6c03d83f536a714b0ff0dd,
+  "@/payload/admin/ShowStatus#ShowStatusBanner": ShowStatusBanner_3a84ff842c5a9b1edfa26dc53201e131,
+  "@/payload/admin/ShowStatus#ShowStatusCell": ShowStatusCell_3a84ff842c5a9b1edfa26dc53201e131,
   "@/payload/admin/ShowCells#LabelCell": LabelCell_21f9fa68161440d369c1130479826003,
   "@/payload/admin/ShowCells#TicketsCell": TicketsCell_21f9fa68161440d369c1130479826003,
   "@/payload/admin/BookingDefaults#BookingDefaults": BookingDefaults_6b0724eccb3891323bd3e1c4aa49db40,

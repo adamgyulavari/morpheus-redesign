@@ -1,5 +1,5 @@
 /**
- * Money back. Every refund — ours (a late or a duplicate payment, staff's "Visszatérítés") or one
+ * Money back. Every refund — ours (a late payment whose place is gone, staff's "Visszatérítés") or one
  * made in the provider's dashboard — is a row on the payment, so the provider's refunded total
  * minus our rows is what was refunded elsewhere. Ours are written before the provider is asked:
  * its answer (the webhook) can arrive first and must not take it for a dashboard refund.
@@ -138,32 +138,20 @@ async function freeSeats(payload: Payload, applicationId: number | null): Promis
   return true;
 }
 
-/** A late or duplicate payment goes back in full; the person (late) and staff are told. */
-export async function refundAutomatically(
-  payload: Payload,
-  orderId: number,
-  paymentId: number,
-  amount: number,
-  why: 'late' | 'duplicate',
-) {
+/** A late payment whose place is gone (full) goes back in full; the person and staff are told. */
+export async function refundAutomatically(payload: Payload, orderId: number, paymentId: number, amount: number) {
   const settings = await applicationSettings(payload);
   const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 1 });
-  const done = await refundPayment(
-    payload,
-    paymentId,
-    amount,
-    why === 'late' ? 'késve érkezett, a hely betelt' : 'kétszer fizetve',
-  );
+  const done = await refundPayment(payload, paymentId, amount, 'késve érkezett, a hely betelt');
   if (!done.ok) {
     await sendStaffAlert(payload, settings, 'az automatikus visszatérítés nem sikerült', [
       `A rendelés #${orderId} egyik fizetését (${formatHuf(amount)}) vissza kellett volna utalni, de nem sikerült: ${done.reason} Kérjük, intézd kézzel.`,
     ]);
     return;
   }
-  // a duplicate: the order stays paid by its other payment
-  if (why === 'late') await markOrderRefunded(payload, orderId, true);
+  await markOrderRefunded(payload, orderId, true);
   const application = typeof order.application === 'object' ? order.application : null;
-  if (why === 'late' && application)
+  if (application)
     await sendLateRefund(
       payload,
       applicantOf(application),
@@ -171,9 +159,7 @@ export async function refundAutomatically(
       amount,
     );
   await sendStaffAlert(payload, settings, 'automatikus visszatérítés', [
-    why === 'late'
-      ? `A rendelés #${orderId} (${order.label}) fizetése a foglalási idő lejárta után érkezett, és a hely már betelt: ${formatHuf(amount)}-ot automatikusan visszautaltunk, a jelentkezőt értesítettük.`
-      : `A rendelés #${orderId} (${order.label}) kétszer lett kifizetve: a második fizetést (${formatHuf(amount)}) automatikusan visszautaltuk.`,
+    `A rendelés #${orderId} (${order.label}) fizetése a foglalási idő lejárta után érkezett, és a hely már betelt: ${formatHuf(amount)}-ot automatikusan visszautaltunk, a jelentkezőt értesítettük.`,
   ]);
 }
 

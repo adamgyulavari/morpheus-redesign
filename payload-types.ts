@@ -92,6 +92,7 @@ export interface Config {
     roomBookings: RoomBooking;
     applications: Application;
     uiTexts: UiText;
+    seatReservations: SeatReservation;
     loginTokens: LoginToken;
     mockPayments: MockPayment;
     redirects: Redirect;
@@ -146,6 +147,7 @@ export interface Config {
     roomBookings: RoomBookingsSelect<false> | RoomBookingsSelect<true>;
     applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
     uiTexts: UiTextsSelect<false> | UiTextsSelect<true>;
+    seatReservations: SeatReservationsSelect<false> | SeatReservationsSelect<true>;
     loginTokens: LoginTokensSelect<false> | LoginTokensSelect<true>;
     mockPayments: MockPaymentsSelect<false> | MockPaymentsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -472,6 +474,7 @@ export interface Application {
   tickets?:
     | {
         code: string;
+        seat?: string | null;
         usedAt?: string | null;
         usedBy?: (number | null) | User;
         id?: string | null;
@@ -988,17 +991,48 @@ export interface Show {
   soldOut?: boolean | null;
   booking?: {
     /**
+     * Számozott helyeknél a néző a nézőtér rajzán választ széket; ehhez a helyszínnek legyen nézőtere. Az időpont mentéskor átveszi a helyszín nézőterét, amíg nincs eladott jegye (a helyszín későbbi módosítása az időpont újramentésével jön át); az első eladott jegy után a sajátját tartja. Ha már van foglalás, az ültetés módja nem változtatható.
+     */
+    seating: 'general' | 'seated';
+    /**
      * Az alapár a Fizetési beállításokból. 0: ingyenes, regisztrációval.
      */
     price?: number | null;
     /**
-     * Az alapérték a Fizetési beállításokból.
+     * Az alapérték a Fizetési beállításokból. Számozott helyeknél automatikus: a nézőtér székei, a zárolt nélkül.
      */
     seats?: number | null;
     /**
-     * Kikapcsolva a foglalás szünetel (az időpont látszik, a gomb nem).
+     * Bekapcsolva nyílik meg a jegyvásárlás (új időpontnál szándékosan kell bekapcsolni). Kikapcsolva a foglalás szünetel: az időpont látszik, a gomb nem.
      */
     open?: boolean | null;
+    seatMap?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * Az előadás Jegyek oldalán, a nézőtér rajzán állítható (székekre kattintva).
+     */
+    blocked?:
+      | {
+          seats:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          note?: string | null;
+          id?: string | null;
+        }[]
+      | null;
   };
   code?: string | null;
   /**
@@ -1039,6 +1073,18 @@ export interface Venue {
    * Listákban ez jelenik meg, pl. „Frankel Leó út 6.”
    */
   shortName: string;
+  /**
+   * Számozott helyes előadásokhoz. Ha van, az előadás-időpontnál választható az „Ültetés: számozott helyek”. A módosítást a még jegy nélküli időpontok akkor veszik át, amikor újra mented őket; a már eladott jegyű időpontok a saját nézőterüket tartják.
+   */
+  seatMap?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   importId?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2835,6 +2881,19 @@ export interface UiText {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seatReservations".
+ */
+export interface SeatReservation {
+  id: number;
+  show: number | Show;
+  seat: string;
+  application?: (number | null) | Application;
+  expiresAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "loginTokens".
  */
 export interface LoginToken {
@@ -3362,6 +3421,10 @@ export interface PayloadLockedDocument {
         value: number | UiText;
       } | null)
     | ({
+        relationTo: 'seatReservations';
+        value: number | SeatReservation;
+      } | null)
+    | ({
         relationTo: 'loginTokens';
         value: number | LoginToken;
       } | null)
@@ -3502,9 +3565,18 @@ export interface ShowsSelect<T extends boolean = true> {
   booking?:
     | T
     | {
+        seating?: T;
         price?: T;
         seats?: T;
         open?: T;
+        seatMap?: T;
+        blocked?:
+          | T
+          | {
+              seats?: T;
+              note?: T;
+              id?: T;
+            };
       };
   code?: T;
   info?:
@@ -4966,6 +5038,7 @@ export interface LegalPagesSelect<T extends boolean = true> {
 export interface VenuesSelect<T extends boolean = true> {
   name?: T;
   shortName?: T;
+  seatMap?: T;
   importId?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -5091,6 +5164,7 @@ export interface ApplicationsSelect<T extends boolean = true> {
     | T
     | {
         code?: T;
+        seat?: T;
         usedAt?: T;
         usedBy?: T;
         id?: T;
@@ -5120,6 +5194,18 @@ export interface ApplicationsSelect<T extends boolean = true> {
 export interface UiTextsSelect<T extends boolean = true> {
   lang?: T;
   texts?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seatReservations_select".
+ */
+export interface SeatReservationsSelect<T extends boolean = true> {
+  show?: T;
+  seat?: T;
+  application?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

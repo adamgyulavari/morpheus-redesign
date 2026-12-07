@@ -11,6 +11,7 @@ import { errorMessage } from '@/lib/rooms/server';
 import { userIsStaffOrAdmin } from '@/payload/access';
 import type { User } from '@/payload-types';
 import { type ImportResult, importGroups, parseImportFile, planGroups } from './group-import';
+import { changeBlocked } from './seats';
 import {
   type ApplicantInput,
   addParticipant,
@@ -47,13 +48,45 @@ export async function addParticipantAction(sessionId: number, input: ApplicantIn
   );
 }
 
-/** Előadások → Jegyek: Tiszteletjegy. */
-export async function giveComplimentaryAction(showId: number, input: ApplicantInput, seats: number): Promise<Result> {
+/** Előadások → Jegyek: Tiszteletjegy (a seated show: the seats chosen on the map). */
+export async function giveComplimentaryAction(
+  showId: number,
+  input: ApplicantInput,
+  seats: number,
+  seatIds?: string[],
+): Promise<Result> {
   if (!(await staff())) return denied;
+  const seated = Array.isArray(seatIds) && seatIds.length > 0;
   return done(
-    await giveComplimentaryTickets(await payloadClient(), { ...input, showId, seats }),
+    await giveComplimentaryTickets(await payloadClient(), {
+      ...input,
+      showId,
+      seats: seated ? seatIds.length : seats,
+      seatIds: seated ? seatIds : undefined,
+    }),
     'Tiszteletjegy kiadva; a jegyek e-mailben elmentek.',
   );
+}
+
+/** Előadások → Jegyek, the map: seats blocked (not for sale) or let go. */
+export async function blockSeatsAction(showId: number, seats: string[], note: string): Promise<Result> {
+  if (!(await staff())) return denied;
+  try {
+    await changeBlocked(await payloadClient(), showId, { block: seats, note });
+    return { ok: true, message: `${seats.length} szék zárolva.` };
+  } catch (err) {
+    return { ok: false, reason: errorMessage(err) };
+  }
+}
+
+export async function unblockSeatsAction(showId: number, seats: string[]): Promise<Result> {
+  if (!(await staff())) return denied;
+  try {
+    await changeBlocked(await payloadClient(), showId, { unblock: seats });
+    return { ok: true, message: `${seats.length} szék újra eladható.` };
+  } catch (err) {
+    return { ok: false, reason: errorMessage(err) };
+  }
 }
 
 export async function messageParticipantsAction(sessionId: number, subject: string, message: string): Promise<Result> {

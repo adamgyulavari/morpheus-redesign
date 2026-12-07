@@ -4,8 +4,9 @@
  * to place it. Staff get a notice; then the invoice. Safe to run again (a job retry).
  */
 import type { Payload } from 'payload';
-
+import { seatsMissing } from '@/lib/applications/late-seats';
 import { pricedAt, sendAccepted } from '@/lib/applications/notify';
+import { seatingOf, seatLines } from '@/lib/applications/seats';
 import {
   applicantOf,
   countText,
@@ -24,6 +25,7 @@ import { issueInvoice } from '@/lib/invoicing/service';
 import { icsFile } from '@/lib/rooms/ics';
 import { emailTexts } from '@/payload/email-texts';
 import { relId } from '@/payload/rel';
+import { uiTexts } from '@/payload/ui-texts';
 import type { Order, Session } from '@/payload-types';
 
 import { sendOrderPaid, sendStaffPaid } from './notify';
@@ -49,11 +51,22 @@ export async function afterPaid(payload: Payload, orderId: number) {
     await sendStaffPaid(payload, settings, applicant, info, money, countText(taken, s));
   } else if (order.kind === 'show') {
     const s = await payload.findByID({ collection: 'shows', id: relId(application.show) ?? 0, depth: 1 });
-    const info = showInfo(s, application.seats ?? 1);
+    const info = {
+      ...showInfo(s, application.seats ?? 1),
+      seatLines: await seatLines(
+        payload,
+        s,
+        (application.tickets ?? []).map((t) => t.seat),
+      ),
+    };
+    // paid late and some seats went meanwhile: the e-mail says so and its button leads to the map
+    const late = seatingOf(s) && seatsMissing(application) > 0;
     await sendOrderPaid(payload, applicant, info, money, {
       loggedIn: false,
-      tickets: await ticketImages(application),
+      tickets: await ticketImages(payload, application, s),
       ics: showIcs(application.id, s, info),
+      first: late ? (await uiTexts(payload)).seating.lateEmail : undefined,
+      path: late ? `/fiokom/jegyek/${application.uid}/helyek` : undefined,
     });
     const taken = (await seatsTaken(payload, [s.id])).get(s.id) ?? 0;
     await sendStaffPaid(payload, settings, applicant, info, money, `${taken} / ${s.booking?.seats ?? 0} jegy`);
