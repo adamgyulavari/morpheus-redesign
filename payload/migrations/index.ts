@@ -57,6 +57,7 @@ import * as migration_20261109_173500_sold_out_text from './20261109_173500_sold
 import * as migration_20261110_180248_complimentary_tickets from './20261110_180248_complimentary_tickets';
 import * as migration_20261113_105953_student_workshop_price from './20261113_105953_student_workshop_price';
 import * as migration_20261206_140000_ticket_texts from './20261206_140000_ticket_texts';
+import * as migration_20261207_210000_invite_video_youtube from './20261207_210000_invite_video_youtube';
 
 export const migrations = [
   {
@@ -353,5 +354,10 @@ export const migrations = [
     up: migration_20261206_140000_ticket_texts.up,
     down: migration_20261206_140000_ticket_texts.down,
     name: '20261206_140000_ticket_texts',
+  },
+  {
+    up: migration_20261207_210000_invite_video_youtube.up,
+    down: migration_20261207_210000_invite_video_youtube.down,
+    name: '20261207_210000_invite_video_youtube',
   },
 ];
