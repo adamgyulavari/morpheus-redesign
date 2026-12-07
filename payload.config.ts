@@ -21,6 +21,7 @@ import { Invoices, MockPayments, Orders, Payments } from './payload/collections/
 import { LegalPages, Productions, Shows } from './payload/collections/productions';
 import { RoomBookings } from './payload/collections/RoomBookings';
 import { Rooms, StudentLinks } from './payload/collections/Rooms';
+import { SeatReservations } from './payload/collections/SeatReservations';
 import { Sessions } from './payload/collections/Sessions';
 import {
   ContactPeople,
@@ -145,6 +146,7 @@ export default buildConfig({
     ContactPeople,
     CourseGroups,
     Applications,
+    SeatReservations,
     StudentLinks,
     Sessions,
     RoomBookings,

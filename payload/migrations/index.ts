@@ -56,7 +56,9 @@ import * as migration_20261109_173425_show_sold_out from './20261109_173425_show
 import * as migration_20261109_173500_sold_out_text from './20261109_173500_sold_out_text';
 import * as migration_20261110_180248_complimentary_tickets from './20261110_180248_complimentary_tickets';
 import * as migration_20261113_105953_student_workshop_price from './20261113_105953_student_workshop_price';
+import * as migration_20261206_115541_seating from './20261206_115541_seating';
 import * as migration_20261206_140000_ticket_texts from './20261206_140000_ticket_texts';
+import * as migration_20261206_160000_show_bookings_repeat from './20261206_160000_show_bookings_repeat';
 import * as migration_20261207_210000_invite_video_youtube from './20261207_210000_invite_video_youtube';
 
 export const migrations = [
@@ -343,7 +345,7 @@ export const migrations = [
   {
     up: migration_20261110_180248_complimentary_tickets.up,
     down: migration_20261110_180248_complimentary_tickets.down,
-    name: '20261110_180248_complimentary_tickets'
+    name: '20261110_180248_complimentary_tickets',
   },
   {
     up: migration_20261113_105953_student_workshop_price.up,
@@ -351,9 +353,19 @@ export const migrations = [
     name: '20261113_105953_student_workshop_price',
   },
   {
+    up: migration_20261206_115541_seating.up,
+    down: migration_20261206_115541_seating.down,
+    name: '20261206_115541_seating',
+  },
+  {
     up: migration_20261206_140000_ticket_texts.up,
     down: migration_20261206_140000_ticket_texts.down,
     name: '20261206_140000_ticket_texts',
+  },
+  {
+    up: migration_20261206_160000_show_bookings_repeat.up,
+    down: migration_20261206_160000_show_bookings_repeat.down,
+    name: '20261206_160000_show_bookings_repeat',
   },
   {
     up: migration_20261207_210000_invite_video_youtube.up,

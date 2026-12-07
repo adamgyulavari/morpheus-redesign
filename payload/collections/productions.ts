@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 
 import { type CollectionConfig, type PayloadRequest, slugField, ValidationError } from 'payload';
 
+import { forgetShowSeats } from '@/lib/applications/seats';
 import { billingSettings } from '@/lib/payments/settings';
 import { placeShow, releaseShow } from '@/lib/rooms/show-rooms';
 import { slugify } from '@/lib/slugify';
@@ -20,6 +21,7 @@ import { date, fullRichText, image, importId, paragraphsRichText, relationship, 
 import { previewPath } from '../preview';
 import { collectionRevalidation } from '../revalidate';
 import { notifyField, notifyFromForm } from './placement';
+import { freezeSeating } from './show-seating';
 
 const slug = () =>
   slugField({
@@ -288,7 +290,7 @@ export const Shows: CollectionConfig = {
   access: contentAccess,
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['date', 'time', 'production', 'venue', 'label', 'tickets'],
+    defaultColumns: ['date', 'time', 'production', 'venue', 'label', 'status', 'tickets'],
     description:
       'Az előadások időpontjai. Elöl a legkésőbbi; a múltbeli időpontok másnap automatikusan eltűnnek az oldalról. A Facebook-eseményekből a „Szinkronizálás a Facebookról” gombbal jönnek.',
     components: { beforeListTable: ['@/payload/admin/FacebookSync#FacebookSync'] },
@@ -307,6 +309,7 @@ export const Shows: CollectionConfig = {
         return data;
       },
     ],
+    beforeDelete: [async ({ id, req }) => forgetShowSeats(req, Number(id))],
     beforeChange: [
       async ({ data, originalDoc, req }) => {
         if (data.bookingMode !== 'internal') return data;
@@ -317,6 +320,7 @@ export const Shows: CollectionConfig = {
               .findByID({ collection: 'productions', id, depth: 0, draft: true, req, select: { detailPage: true } })
               .catch(() => null)
           : null;
+        await freezeSeating(req, data, originalDoc);
         if (!production?.detailPage)
           throw new ValidationError({
             errors: [
@@ -354,6 +358,18 @@ export const Shows: CollectionConfig = {
       index: true,
       hooks: { beforeDuplicate: [() => null] },
       admin: { position: 'sidebar', readOnly: true, description: 'A szinkron tölti ki.' },
+    },
+    {
+      // not on the site / not bookable yet: a banner at the top of the form, a badge in the list
+      name: 'status',
+      label: 'Állapot',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '@/payload/admin/ShowStatus#ShowStatusBanner',
+          Cell: '@/payload/admin/ShowStatus#ShowStatusCell',
+        },
+      },
     },
     {
       name: 'hidden',
@@ -435,6 +451,21 @@ export const Shows: CollectionConfig = {
           admin: { components: { Field: '@/payload/admin/BookingDefaults#BookingDefaults' } },
         },
         {
+          name: 'seating',
+          label: 'Ültetés',
+          type: 'select',
+          required: true,
+          defaultValue: 'general',
+          options: [
+            { label: 'Szabad ülés (csak a jegyek száma)', value: 'general' },
+            { label: 'Számozott helyek (a helyszín nézőteréről)', value: 'seated' },
+          ],
+          admin: {
+            description:
+              'Számozott helyeknél a néző a nézőtér rajzán választ széket; ehhez a helyszínnek legyen nézőtere. Az időpont mentéskor átveszi a helyszín nézőterét, amíg nincs eladott jegye (a helyszín későbbi módosítása az időpont újramentésével jön át); az első eladott jegy után a sajátját tartja. Ha már van foglalás, az ültetés módja nem változtatható.',
+          },
+        },
+        {
           type: 'row',
           fields: [
             {
@@ -453,7 +484,11 @@ export const Shows: CollectionConfig = {
               min: 1,
               defaultValue: showDefault('seats'),
               validate: requiredWhenInternal,
-              admin: { description: 'Az alapérték a Fizetési beállításokból.' },
+              admin: {
+                description:
+                  'Az alapérték a Fizetési beállításokból. Számozott helyeknél automatikus: a nézőtér székei, a zárolt nélkül.',
+                condition: (_, s) => s?.seating !== 'seated',
+              },
             },
           ],
         },
@@ -461,8 +496,33 @@ export const Shows: CollectionConfig = {
           name: 'open',
           label: 'Foglalható',
           type: 'checkbox',
-          defaultValue: true,
-          admin: { description: 'Kikapcsolva a foglalás szünetel (az időpont látszik, a gomb nem).' },
+          // a new date isn't on sale until staff say so (after checking price, seats, seating)
+          defaultValue: false,
+          admin: {
+            description:
+              'Bekapcsolva nyílik meg a jegyvásárlás (új időpontnál szándékosan kell bekapcsolni). Kikapcsolva a foglalás szünetel: az időpont látszik, a gomb nem.',
+          },
+        },
+        {
+          // the venue's seat map, frozen at the first ticket (lib/applications/seats.ts)
+          name: 'seatMap',
+          type: 'json',
+          admin: { hidden: true },
+        },
+        {
+          // seats not for sale: technical desk, camera, the house's own guests
+          name: 'blocked',
+          label: 'Zárolt helyek',
+          labels: { singular: 'Zárolás', plural: 'Zárolások' },
+          type: 'array',
+          admin: {
+            condition: (_, s) => s?.seating === 'seated',
+            description: 'Az előadás Jegyek oldalán, a nézőtér rajzán állítható (székekre kattintva).',
+          },
+          fields: [
+            { name: 'seats', label: 'Székek', type: 'json', required: true },
+            { name: 'note', label: 'Megjegyzés', type: 'text' },
+          ],
         },
       ],
     },

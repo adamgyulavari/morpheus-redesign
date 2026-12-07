@@ -10,6 +10,7 @@ import {
   SIGNUP_STATUSES,
 } from '@/lib/applications/labels';
 import { ACTIVE_STATUSES, isActive, PLACE_STATUSES, takesPlace } from '@/lib/applications/rules';
+import { claimableSeats, forgetApplicationSeats, readingOrder, seatingOf, syncSeats } from '@/lib/applications/seats';
 import { whenText } from '@/lib/rooms/format';
 import { options } from '@/lib/rooms/labels';
 
@@ -29,12 +30,74 @@ type ApplicationDoc = {
   course?: Rel;
   show?: Rel;
   seats?: number | null;
-  tickets?: { id?: string | null; code: string; usedAt?: string | null; usedBy?: Rel }[] | null;
+  tickets?: { id?: string | null; code: string; seat?: string | null; usedAt?: string | null; usedBy?: Rel }[] | null;
   holdUntil?: string | null;
   name?: string;
 };
 
 const fail = failer('applications');
+
+/** The seats a show booking keeps, worked out before the save and written after it (lib/applications/seats.ts). */
+const SEAT_PLAN = 'seatPlans';
+
+/**
+ * The seat plans from beforeChange to afterChange, one per booking (its id; 'new' while created):
+ * a bulk edit in the admin saves several bookings at once on one request.
+ */
+const seatPlans = (req: PayloadRequest): Record<string, SeatPlan> => {
+  req.context[SEAT_PLAN] ??= {};
+  return req.context[SEAT_PLAN] as Record<string, SeatPlan>;
+};
+const planKey = (id: number | undefined) => (id ? String(id) : 'new');
+type SeatPlan = { showId: number; seats: string[]; until: Date | null };
+const isPlace = (s?: ApplicationStatus | null) => (PLACE_STATUSES as readonly string[]).includes(s ?? '');
+
+/**
+ * A seated show's booking: the seats it keeps. A new one takes the seats chosen on the map
+ * (`context.seatIds`), all of them or none ('taken'); so does a hold renewed. Paid (registered)
+ * it keeps what is still free of its own — after a late payment, perhaps fewer, and the person
+ * chooses the rest (`context.seatIds` again). Closed: none. Null: not seated, or nothing about
+ * the seats changed.
+ */
+async function planSeats(
+  req: PayloadRequest,
+  a: ApplicationDoc,
+  before: ApplicationDoc,
+  { operation, status }: { operation: string; status: ApplicationStatus },
+): Promise<SeatPlan | 'taken' | null> {
+  // req.context, not the hook's `context`: a nested Local API call replaces req.context with a copy
+  const context = req.context;
+  delete seatPlans(req)[planKey(before.id)];
+  const showId = relId(a.show);
+  if (!showId) return null;
+  const chosen = Array.isArray(context.seatIds)
+    ? context.seatIds.filter((id): id is string => typeof id === 'string')
+    : [];
+  const takes = isPlace(status);
+  if (!takes && !isPlace(before.status)) return null;
+  const unchanged =
+    operation === 'update' &&
+    !chosen.length &&
+    before.status === status &&
+    sameTargetOf(before, a) &&
+    (before.holdUntil ?? null) === (a.holdUntil ?? null);
+  if (unchanged) return null;
+  const show = await req.payload.findByID({ collection: 'shows', id: showId, depth: 0, req, disableErrors: true });
+  if (!seatingOf(show)) return null;
+  let plan: SeatPlan = { showId, seats: [], until: null };
+  if (takes && show) {
+    const free = await claimableSeats(req, show, { applicationId: before.id, chosen, reseat: context.reseat === true });
+    const n = Math.max(1, a.seats ?? 1);
+    if ((operation === 'create' || status === 'held') && free.length < n) return 'taken';
+    plan = {
+      showId,
+      seats: readingOrder(show, free.slice(0, n)),
+      until: status === 'held' && a.holdUntil ? new Date(a.holdUntil) : null,
+    };
+  }
+  seatPlans(req)[planKey(before.id)] = plan;
+  return plan;
+}
 
 const sameTargetOf = (a: ApplicationDoc, b: ApplicationDoc) =>
   relId(a.show) === relId(b.show) &&
@@ -143,8 +206,11 @@ export const Applications: CollectionConfig = {
           }
           a.course = data.course ?? a.course;
         }
-        // one active application per person and date / course (the unique indexes are the guarantee)
-        if (isActive(status) && (!isActive(before.status as ApplicationStatus) || !sameTargetOf(before, a))) {
+        // one active application per person and date / course (the unique indexes are the guarantee);
+        // a show: tickets may be bought again and again, only one unpaid order at a time
+        const once = a.kind === 'show' ? status === 'held' : isActive(status);
+        const wasOnce = a.kind === 'show' ? before.status === 'held' : isActive(before.status as ApplicationStatus);
+        if (once && (!wasOnce || !sameTargetOf(before, a))) {
           const target: Where =
             a.kind === 'show'
               ? { show: { equals: relId(a.show) } }
@@ -165,7 +231,7 @@ export const Applications: CollectionConfig = {
               and: [
                 { user: { equals: relId(a.user) } },
                 target,
-                { status: { in: [...ACTIVE_STATUSES] } },
+                { status: a.kind === 'show' ? { equals: 'held' } : { in: [...ACTIVE_STATUSES] } },
                 ...(before.id ? [{ id: { not_equals: before.id } }] : []),
               ],
             },
@@ -175,7 +241,7 @@ export const Applications: CollectionConfig = {
             fail(
               a.kind === 'show' ? 'show' : a.kind === 'workshop' ? 'session' : 'courseGroup',
               a.kind === 'show'
-                ? 'Erre az előadásra már foglaltál jegyet.'
+                ? 'Erre az előadásra már van egy befejezetlen jegyvásárlásod: fejezd be, vagy szakítsd meg.'
                 : a.kind === 'workshop'
                   ? 'Erre az alkalomra már jelentkeztél.'
                   : 'Erre a kurzusra már jelentkeztél.',
@@ -203,6 +269,16 @@ export const Applications: CollectionConfig = {
           );
 
         if (CLOSED.includes(status) && before.status !== status) data.cancelledAt ??= new Date().toISOString();
+        // a seated show: the seats it has (claimed under the show's lock), written after the save
+        const plan = kind === 'show' ? await planSeats(req, a, before, { operation, status }) : null;
+        if (plan === 'taken')
+          fail(
+            'tickets',
+            operation === 'create' && !Array.isArray(req.context.seatIds)
+              ? 'Számozott helyes előadásra az előadás Jegyek oldalán, a térképen adhatsz jegyet.'
+              : 'Közben elkelt a kiválasztott székek egy része. Válassz újakat.',
+            req,
+          );
         // a show booking that holds: a ticket (its code) per seat — the ones it has are kept
         if (kind === 'show' && status === 'registered') {
           const have = a.tickets ?? [];
@@ -214,12 +290,33 @@ export const Applications: CollectionConfig = {
                 code: randomBytes(12).toString('base64url'),
               })),
             ];
+          // each ticket its seat (none: a late payment whose seats went, waiting for new ones)
+          // (a ticket keeps its seat while the booking has it; new seats go to the tickets without one)
+          if (plan && typeof plan === 'object') {
+            const tickets = (data.tickets ?? have) as NonNullable<ApplicationDoc['tickets']>;
+            const kept = tickets.map((t) => (t.seat && plan.seats.includes(t.seat) ? t.seat : null));
+            const rest = plan.seats.filter((id) => !kept.includes(id));
+            data.tickets = tickets.map((t, i) => ({ ...t, seat: kept[i] ?? rest.shift() ?? null }));
+          }
         }
         const target = await targetOf(req, a);
         data.target = target;
         data.displayTitle = `${a.name ?? ''} — ${target}`;
         return data;
       },
+    ],
+    beforeDelete: [async ({ id, req }) => forgetApplicationSeats(req, Number(id))],
+    afterChange: [
+      async ({ doc, req, operation }) => {
+        const plans = seatPlans(req);
+        const key = operation === 'create' ? 'new' : String(doc.id);
+        const plan = plans[key];
+        if (!plan) return doc;
+        delete plans[key];
+        await syncSeats(req, plan.showId, doc.id, plan);
+        return doc;
+      },
+      ...(collectionRevalidation('applications').afterChange ?? []),
     ],
   },
   fields: [
@@ -292,6 +389,9 @@ export const Applications: CollectionConfig = {
           type: 'row',
           fields: [
             { name: 'code', label: 'Kód', type: 'text', required: true, unique: true, index: true },
+            // a seated show's seat (its id in the show's seat map)
+            // (set by the booking's save from the seats it claims — not edited by hand)
+            { name: 'seat', label: 'Szék', type: 'text', admin: { readOnly: true } },
             {
               name: 'usedAt',
               label: 'Felhasználva',

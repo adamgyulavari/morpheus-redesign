@@ -78,7 +78,7 @@ export default function CheckoutForm({
   const [seats, setSeats] = useState(Number(state.values?.jegyek) || 1);
   const due = options ? (chosen?.due ?? 0) : price * (perSeat ? seats : 1);
   const v = (name: string) => state.values?.[name];
-  const { checkout: t, profile, common } = useUi();
+  const { checkout: t, profile, common, showBooking } = useUi();
   const link = (href: string) => (chunk: string) => (
     <Link href={href} className="link font-semibold text-ink" target="_blank">
       {chunk}
@@ -192,6 +192,16 @@ export default function CheckoutForm({
             {tagged(t.terms, { terms: link('/aszf/'), cancel: link('/aszf/#lemondasi-feltetelek') })}
           </Checkbox>
           <Notice error={state.error} />
+          {/* a show: an order of theirs not yet paid — changing it is a deliberate choice */}
+          {state.unfinished && (
+            <label className="flex items-start gap-3 rounded-2xl bg-sand/60 px-4 py-3 text-[15px] font-semibold">
+              <input type="checkbox" name="csere" className="mt-1 h-5 w-5 accent-teal" />
+              <span>
+                {showBooking.unfinishedChange}
+                <span className="block font-normal text-ink2">{showBooking.unfinishedChangeNote}</span>
+              </span>
+            </label>
+          )}
           <Submit block>{due > 0 ? fill(t.pay, { amount: formatHuf(due) }) : common.signup}</Submit>
           {provider.banner && (
             <ProviderBanner banner={provider.banner} label={t.secure} className="flex justify-center lg:hidden" />

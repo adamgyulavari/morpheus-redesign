@@ -16,8 +16,9 @@ import Notice from '@/components/forms/Notice';
 import { HaveAccount, PersonFields, PrivacyCheckbox } from '@/components/forms/PersonFields';
 import Submit from '@/components/forms/Submit';
 import { ArrowRight } from '@/components/icons';
+import AlreadyHave from '@/components/payments/AlreadyHave';
 import { useUi } from '@/components/UiStrings';
-import { bookShowAction, type SignUpState, signUpAction, whoAmI } from '@/lib/applications/actions';
+import { bookShowAction, haveTicketsAction, type SignUpState, signUpAction, whoAmI } from '@/lib/applications/actions';
 import { MIN_MOTIVATION, needsPhone } from '@/lib/applications/rules';
 import { fill } from '@/lib/format';
 
@@ -76,23 +77,65 @@ export default function SignupDialog({
   );
 }
 
-function SignupForm({ target, titleId }: { target: SignupTarget; titleId: string }) {
+/**
+ * The form itself (in the dialog). `seatIds`: a seated free show — the seats chosen on its map go
+ * with it (no count to choose); `inline`: on a page, not in the dialog.
+ */
+export function SignupForm({
+  target,
+  titleId,
+  seatIds,
+  inline = false,
+  onDone,
+  onSeatsGone,
+}: {
+  target: SignupTarget;
+  titleId: string;
+  seatIds?: string[];
+  inline?: boolean;
+  /** Called once the sign-up went through. */
+  onDone?: () => void;
+  /** A seated free show: some chosen seats went meanwhile (the page goes back to the map). */
+  onSeatsGone?: (message?: string) => void;
+}) {
   const show = target.kind === 'show';
   const texts = useUi();
   const ui = texts.showBooking;
   const t = texts.signup;
   const [state, action] = useActionState<SignUpState, FormData>(show ? bookShowAction : signUpAction, {});
   const [me, setMe] = useState<Me | undefined>(undefined);
+  /** A show in the dialog: tickets bought before (on its checkout page the page says it). */
+  const [have, setHave] = useState(false);
   const [motivation, setMotivation] = useState(state.values?.message ?? '');
   useEffect(() => {
     whoAmI().then(setMe, () => setMe(null));
   }, []);
+  useEffect(() => {
+    if (show && !inline && target.showCode) haveTicketsAction(target.showCode).then(setHave, () => {});
+  }, [show, inline, target.showCode]);
+  useEffect(() => {
+    if (state.done) onDone?.();
+  }, [state.done, onDone]);
+  useEffect(() => {
+    if (state.seatsGone) onSeatsGone?.(state.error);
+  }, [state, onSeatsGone]);
   const v = (key: string) => state.values?.[key];
   const professional = target.kind === 'professional';
 
   return (
-    <div className="flex max-h-[88vh] flex-col gap-5 overflow-y-auto px-6 pb-8 pt-6 lg:px-10 lg:pb-10 lg:pt-9">
-      <div className="flex flex-col gap-1.5 pr-10">
+    <div
+      className={
+        inline
+          ? 'flex flex-col gap-5 rounded-3xl border border-line bg-paper p-6 lg:p-10'
+          : 'flex max-h-[88vh] flex-col gap-5 overflow-y-auto px-6 pb-8 pt-6 lg:px-10 lg:pb-10 lg:pt-9'
+      }
+    >
+      {have && (
+        <div className="pr-10">
+          <AlreadyHave text={ui.alreadyHave} link={texts.common.account} />
+        </div>
+      )}
+      <div className={`flex flex-col gap-1.5 ${inline ? '' : 'pr-10'}`}>
         <span className="text-xs font-bold uppercase tracking-[0.16em] text-teal">
           {professional ? t.eyebrowProfessional : show ? texts.shows.registration : t.eyebrow}
         </span>
@@ -135,7 +178,8 @@ function SignupForm({ target, titleId }: { target: SignupTarget; titleId: string
       ) : (
         <RequiredMarks>
           <form action={action} className="flex flex-col gap-4 lg:gap-5">
-            <Notice error={state.error} />
+            {/* seats gone: the message is shown above the map */}
+            <Notice error={state.seatsGone ? undefined : state.error} />
             <input type="hidden" name="kind" value={target.kind} />
             {target.sessionId && <input type="hidden" name="session" value={target.sessionId} />}
             {(target.courseGroupId ??
@@ -166,7 +210,13 @@ function SignupForm({ target, titleId }: { target: SignupTarget; titleId: string
                 </select>
               </Field>
             )}
-            {show && (
+            {seatIds && (
+              <>
+                <input type="hidden" name="jegyek" value={seatIds.length} />
+                <input type="hidden" name="helyek" value={seatIds.join(',')} />
+              </>
+            )}
+            {show && !seatIds && (
               <Field label={ui.seats} required>
                 <select className="field max-w-[140px]" name="jegyek" required defaultValue={v('jegyek') ?? '1'}>
                   <CountOptions max={target.maxSeats ?? 1} />

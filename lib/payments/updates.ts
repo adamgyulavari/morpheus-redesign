@@ -22,7 +22,9 @@ import { atPaidAmount } from './workshop-price';
 type Effect =
   | { type: 'paid'; orderId: number }
   | { type: 'mismatch'; orderId: number; providerPaymentId: string; expected: number; got: number }
-  | { type: 'refund'; why: 'late' | 'duplicate'; orderId: number; paymentId: number; amount: number }
+  | { type: 'refund'; why: 'late'; orderId: number; paymentId: number; amount: number }
+  | { type: 'secondPayment'; orderId: number; label: string; providerPaymentId: string; amount: number }
+  | { type: 'paidAfterChange'; orderId: number; label: string; amount: number }
   | { type: 'refundedOutside'; order: Order; full: boolean; amount: number };
 
 const LOG_KEEP = 30;
@@ -83,7 +85,7 @@ export async function applyPaymentUpdate(
       req,
     });
     if (outside > 0) {
-      // the order follows (a duplicate payment's refund leaves it as it is)
+      // the order follows (a refund of a second payment of a paid order leaves it as it is)
       if (order.status === 'paid' || order.status === 'partially_refunded') {
         const full = truth.amountRefunded >= truth.amount;
         await payload.update({
@@ -111,19 +113,25 @@ export async function applyPaymentUpdate(
       return true;
     }
     if (order.status === 'paid') {
-      // the order was already paid by another payment (two tabs): this one goes back
+      // the order was already paid by another of its payments (hardly ever): nothing automatic —
+      // staff are told and decide (a refund, if any, is theirs)
       effects.push({
-        type: 'refund',
-        why: 'duplicate',
+        type: 'secondPayment',
         orderId: order.id,
-        paymentId: payment.id,
+        label: order.label,
+        providerPaymentId,
         amount: truth.amount,
       });
       return true;
     }
     if (await mayKeepPlace(req, order, now)) {
+      // a show's order given up for another ("Módosítani szeretném") and paid after all: kept (paid is
+      // paid), but staff are told — they may have two bookings now
+      const changed = await changedShowOrder(req, order);
       await confirmOrder(req, await atPaidAmount(req, order, truth.amount));
       effects.push({ type: 'paid', orderId: order.id });
+      if (changed)
+        effects.push({ type: 'paidAfterChange', orderId: order.id, label: order.label, amount: truth.amount });
     } else {
       await releaseHold(req, order, 'A fizetés a foglalási idő után érkezett; a hely közben betelt.');
       effects.push({ type: 'refund', why: 'late', orderId: order.id, paymentId: payment.id, amount: truth.amount });
@@ -145,6 +153,9 @@ async function mayKeepPlace(req: PayloadRequest, order: Order, now: Date): Promi
   const a = await req.payload.findByID({ collection: 'applications', id, depth: 0, req });
   if (a.status === 'held' && a.holdUntil && new Date(a.holdUntil) > now) return true;
   if (a.status !== 'held' && a.status !== 'cancelled') return false;
+  // a show: more tickets may be bought any time, so another booking (or a newer order that replaced
+  // this one) doesn't make it a duplicate — paid is paid: kept while a place is free
+  if (a.kind === 'show') return fits(req, a, a.id);
   const again = await req.payload.count({
     collection: 'applications',
     where: {
@@ -161,6 +172,26 @@ async function mayKeepPlace(req: PayloadRequest, order: Order, now: Date): Promi
   return fits(req, a, a.id);
 }
 
+/** A cancelled show booking whose person has another booking for the show (held or made). */
+async function changedShowOrder(req: PayloadRequest, order: Order): Promise<boolean> {
+  const id = relId(order.application);
+  const a = id ? await req.payload.findByID({ collection: 'applications', id, depth: 0, req }) : null;
+  if (a?.kind !== 'show' || a.status !== 'cancelled' || !relId(a.show)) return false;
+  const { totalDocs } = await req.payload.count({
+    collection: 'applications',
+    where: {
+      and: [
+        { user: { equals: relId(a.user) } },
+        { show: { equals: relId(a.show) } },
+        { status: { in: ['held', 'registered'] } },
+        { id: { not_equals: a.id } },
+      ],
+    },
+    req,
+  });
+  return totalDocs > 0;
+}
+
 async function runEffect(payload: Payload, e: Effect) {
   switch (e.type) {
     case 'paid':
@@ -173,6 +204,16 @@ async function runEffect(payload: Payload, e: Effect) {
     case 'refundedOutside':
       return afterOrderRefund(payload, e.order, { full: e.full, amount: e.amount, where: 'dashboard' });
     case 'refund':
-      return refundAutomatically(payload, e.orderId, e.paymentId, e.amount, e.why);
+      return refundAutomatically(payload, e.orderId, e.paymentId, e.amount);
+    case 'paidAfterChange':
+      return sendStaffAlert(payload, await applicationSettings(payload), 'módosított rendelés mégis kifizetve', [
+        `A rendelés #${e.orderId} (${e.label}) helyett a vásárló újat indított („Módosítani szeretném”), de a régi fizetése is beérkezett (${e.amount} Ft). Mindkét foglalása érvényes.`,
+        'Nem utaltuk vissza automatikusan. Ha nem kéri mindkettőt, a Rendelések között térítsd vissza az egyiket.',
+      ]);
+    case 'secondPayment':
+      return sendStaffAlert(payload, await applicationSettings(payload), 'egy rendelés kétszer kifizetve', [
+        `A rendelés #${e.orderId} (${e.label}) már ki volt fizetve, és most egy másik fizetése is beérkezett (${e.providerPaymentId}, ${e.amount} Ft).`,
+        'Nem utaltuk vissza automatikusan. Nézd meg a Rendelések között; ha valóban kétszer fizetett, a második fizetést a fizetési szolgáltató felületén térítsd vissza.',
+      ]);
   }
 }

@@ -31,7 +31,15 @@ export async function sendOrderPaid(
   a: Applicant,
   t: TargetInfo,
   p: PaidInfo,
-  opts: { loggedIn: boolean; ics?: string; waitingForGroup?: boolean; tickets?: TicketImage[] },
+  opts: {
+    loggedIn: boolean;
+    ics?: string;
+    waitingForGroup?: boolean;
+    tickets?: TicketImage[];
+    /** A paragraph first (a late payment's lost seats), and where the button leads instead of the account. */
+    first?: string;
+    path?: string;
+  },
 ) {
   const texts = await emailTexts(payload);
   const key = t.seats ? 'ticketPaid' : 'orderPaid';
@@ -42,11 +50,13 @@ export async function sendOrderPaid(
     a.email,
     fromTemplate(texts, key, vars, {
       greet: { firstName: a.firstName },
-      after: [opts.waitingForGroup ? tpl.waitingForGroup : undefined, opts.ics ? tpl.calendarNote : undefined].filter(
-        (x): x is string => Boolean(x),
-      ),
+      after: [
+        opts.first,
+        opts.waitingForGroup ? tpl.waitingForGroup : undefined,
+        opts.ics ? tpl.calendarNote : undefined,
+      ].filter((x): x is string => Boolean(x)),
       details: details(texts.common, t, [{ label: texts.common.labelPaid, value: formatHuf(p.amountDue) }]),
-      href: await myAccountLink(payload, a.userId, !opts.loggedIn),
+      href: await myAccountLink(payload, a.userId, !opts.loggedIn, opts.path),
       footnote: opts.loggedIn ? undefined : texts.common.loginLinkNote,
       tickets: opts.tickets,
     }),
