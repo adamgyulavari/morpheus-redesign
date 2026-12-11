@@ -1,13 +1,17 @@
-# On every push to main: lint (Biome) and, in parallel, build the Docker image (no database needed) and
+# On every push to main or production: lint (Biome) and, in parallel, build the Docker image (no database needed) and
 # push it to GitHub Container Registry; when both pass, ask Coolify to deploy it. The container runs pending migrations when it starts.
 #
-# GitHub environment "production": variable COOLIFY_WEBHOOK (the app's deploy webhook URL) and
-# secret COOLIFY_TOKEN (a Coolify API token).
+# main is the test site (image tag "latest"); production is the live site (image tag "production", set
+# on its Coolify app). Release: git push origin main:production
+#
+# GitHub environment "production" (used for both): variable COOLIFY_WEBHOOK (the test site's deploy
+# webhook URL), secret COOLIFY_TOKEN (a Coolify API token). Repository variable
+# COOLIFY_WEBHOOK_PRODUCTION: the live site's deploy webhook URL.
 name: Build and deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, production]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +19,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: deploy
+  group: deploy-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -44,13 +48,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # tags: latest + the commit sha (image names are lowercased by the action)
+      # tags: latest (on the production branch: production) + the commit sha (image names are lowercased by the action)
       - id: meta
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository }}
+          flavor: latest=false
           tags: |
-            type=raw,value=latest
+            type=raw,value=${{ github.ref_name == 'production' && 'production' || 'latest' }}
             type=sha
 
       - uses: docker/build-push-action@v6
@@ -69,11 +74,13 @@ jobs:
     # the secrets/variables below are defined on this GitHub environment
     environment:
       name: production
-      url: https://morpheus.wat.hu
+      url: ${{ github.ref_name == 'production' && 'https://morpheus-szinmuhely.hu' || 'https://morpheus.wat.hu' }}
     steps:
       - name: Trigger Coolify deployment
         run: |
+          if [ -z "$COOLIFY_WEBHOOK" ]; then echo "::error::No Coolify webhook set for ${{ github.ref_name }}"; exit 1; fi
           curl --fail-with-body -sS -X POST "$COOLIFY_WEBHOOK" -H "Authorization: Bearer $COOLIFY_TOKEN"
         env:
-          COOLIFY_WEBHOOK: ${{ vars.COOLIFY_WEBHOOK }}
+          # (not `&& ||`: with the live one unset, that would deploy the test site)
+          COOLIFY_WEBHOOK: ${{ vars[github.ref_name == 'production' && 'COOLIFY_WEBHOOK_PRODUCTION' || 'COOLIFY_WEBHOOK'] }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
