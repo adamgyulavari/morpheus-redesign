@@ -145,6 +145,7 @@ export default function SeatedCheckout({
             price={price}
             onNext={next}
             refresh={refresh}
+            about={[title, ...lines]}
           />
         </div>
       )}
