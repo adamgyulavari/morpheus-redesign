@@ -4,9 +4,8 @@
 # main is the test site (image tag "latest"); production is the live site (image tag "production", set
 # on its Coolify app). Release: git push origin main:production
 #
-# GitHub environment "production" (used for both): variable COOLIFY_WEBHOOK (the test site's deploy
-# webhook URL), secret COOLIFY_TOKEN (a Coolify API token). Repository variable
-# COOLIFY_WEBHOOK_PRODUCTION: the live site's deploy webhook URL.
+# GitHub environments "staging" (main) and "production", each with: variable COOLIFY_WEBHOOK (its app's
+# deploy webhook URL) and secret COOLIFY_TOKEN (a Coolify API token).
 name: Build and deploy
 
 on:
@@ -71,9 +70,9 @@ jobs:
   deploy:
     needs: [lint, build]
     runs-on: ubuntu-latest
-    # the secrets/variables below are defined on this GitHub environment
+    # each environment has its own secrets/variables (below)
     environment:
-      name: production
+      name: ${{ github.ref_name == 'production' && 'production' || 'staging' }}
       url: ${{ github.ref_name == 'production' && 'https://morpheus-szinmuhely.hu' || 'https://morpheus.wat.hu' }}
     steps:
       - name: Trigger Coolify deployment
@@ -81,6 +80,5 @@ jobs:
           if [ -z "$COOLIFY_WEBHOOK" ]; then echo "::error::No Coolify webhook set for ${{ github.ref_name }}"; exit 1; fi
           curl --fail-with-body -sS -X POST "$COOLIFY_WEBHOOK" -H "Authorization: Bearer $COOLIFY_TOKEN"
         env:
-          # (not `&& ||`: with the live one unset, that would deploy the test site)
-          COOLIFY_WEBHOOK: ${{ vars[github.ref_name == 'production' && 'COOLIFY_WEBHOOK_PRODUCTION' || 'COOLIFY_WEBHOOK'] }}
+          COOLIFY_WEBHOOK: ${{ vars.COOLIFY_WEBHOOK }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
