@@ -191,6 +191,7 @@ export interface Config {
       revalidateDates: TaskRevalidateDates;
       workshopCutoff: TaskWorkshopCutoff;
       orderPaid: TaskOrderPaid;
+      paymentLink: TaskPaymentLink;
       inline: {
         input: unknown;
         output: unknown;
@@ -3386,7 +3387,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid';
+        taskSlug: 'inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid' | 'paymentLink';
         taskID: string;
         input?:
           | {
@@ -3419,7 +3420,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid') | null;
+  taskSlug?: ('inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid' | 'paymentLink') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -7208,6 +7209,16 @@ export interface TaskWorkshopCutoff {
  * via the `definition` "TaskOrderPaid".
  */
 export interface TaskOrderPaid {
+  input: {
+    orderId: number;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPaymentLink".
+ */
+export interface TaskPaymentLink {
   input: {
     orderId: number;
   };

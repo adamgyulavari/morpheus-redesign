@@ -10,9 +10,9 @@ import { randomBytes } from 'node:crypto';
 import type { Payload, Where } from 'payload';
 
 import { fits } from '@/lib/applications/capacity';
-import { type Applicant, pricedAt, type TargetInfo } from '@/lib/applications/notify';
+import type { Applicant } from '@/lib/applications/notify';
 import { canBookShow, canSignUpWorkshop } from '@/lib/applications/rules';
-import { checkSeats, seatingOf, seatLines, seatsRefused } from '@/lib/applications/seats';
+import { checkSeats, seatingOf, seatsRefused } from '@/lib/applications/seats';
 import {
   type ApplicantInput,
   applicantFor,
@@ -23,7 +23,6 @@ import {
   takenBy,
   validateInput,
   workshopFacts,
-  workshopInfo,
 } from '@/lib/applications/server';
 import { applicationSettings } from '@/lib/applications/settings';
 import {
@@ -45,7 +44,6 @@ import { uiTexts } from '@/payload/ui-texts';
 import type { Application, Order, User } from '@/payload-types';
 
 import { type Billing, clean, validateBilling } from './billing';
-import { sendPaymentLink } from './notify';
 import { cancelOrder, stillPayable } from './order-page';
 import {
   confirmOrder,
@@ -59,10 +57,11 @@ import {
   type Result,
   resultUrl,
 } from './orders';
+import { queuePaymentLink } from './payment-link';
 import { accountPrice, pricingOf, repriced, showPair, showsPrice, workshopPrice } from './prices';
 import { paymentProvider } from './providers';
 import { billingSettings } from './settings';
-import { courseTarget, targetOf, together } from './target';
+import { courseTarget, targetOf } from './target';
 
 type Started =
   | Result<{ token: string; checkoutUrl: string | null }>
@@ -94,10 +93,9 @@ export async function checkout(
   const verdict = canSignUpWorkshop(workshopFacts(s, taken), now, settings);
   if (!verdict.ok) return { ok: false, reason: say(ui.signupRules, verdict) };
 
-  const { priced, order: price } = await workshopPrice(payload, s, viewer, now);
+  const { order: price } = await workshopPrice(payload, s, viewer, now);
   return order(payload, viewer, input, begun, now, {
     again: { session: { equals: s.id } },
-    info: pricedAt(await workshopInfo(payload, s, settings), price.amount, priced.list),
     application: { kind: 'workshop', session: s.id },
     order: { kind: 'workshop', ...price },
   });
@@ -152,7 +150,6 @@ export async function checkoutCourse(
   const { parts, amount } = dueNow(option);
   return order(payload, viewer, input, begun, now, {
     again: { courseGroup: { equals: group.id } },
-    info: target.info,
     // the collection's hook sets the group's course
     application: { kind: 'beginner', courseGroup: group.id },
     order: {
@@ -245,16 +242,10 @@ export async function checkoutShow(
         ? { ok: false, reason: ui.showBooking.closed }
         : { ok: false, reason: ui.seating.gone, seatsGone: true };
   }
-  // two shows: the e-mail with the payment link names both
-  const info = together([
-    { ...showInfo(s, input.seats), seatLines: seated ? await seatLines(payload, s, ids) : undefined },
-    ...(pair ? [showInfo(pair.show, input.seats)] : []),
-  ]);
   return order(payload, viewer, input, begun, now, {
     // "Módosítani szeretném": their unpaid order is cancelled for this one (its seats are free to take again)
     replaces: input.replace || held.length > mine.length ? { show: { in: shows.map((x) => x.id) } } : undefined,
     context: seated ? { seatIds: ids } : undefined,
-    info,
     application: { kind: 'show', show: s.id, seats: input.seats },
     also: pair ? [{ kind: 'show', show: pair.show.id, seats: input.seats }] : undefined,
     order: {
@@ -297,7 +288,6 @@ type NewOrder = {
   context?: Record<string, unknown>;
   /** Their other unpaid orders this one replaces (a show with another number of tickets). */
   replaces?: Where;
-  info: TargetInfo;
   application: NewApplication;
   /** More applications bought with it in the same order (two shows together), held alike. */
   also?: NewApplication[];
@@ -434,12 +424,8 @@ async function placeOrder(
     await completeWithoutPayment(payload, order.id);
     return { ok: true, token: order.token, checkoutUrl: null };
   }
-  // a backup: the order page, to pay later if the payment page was closed
-  await sendPaymentLink(payload, applicant, d.info, {
-    amount: order.amountDue,
-    holdUntil: holdUntil.toISOString(),
-    href: resultUrl(order.token),
-  });
+  // a backup a few minutes later (unless paid by then): the order page, if the payment page was closed
+  await queuePaymentLink(payload, order.id, now);
   return startPayment(payload, order, applicant.email);
 }
 
