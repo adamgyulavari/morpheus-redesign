@@ -7,6 +7,7 @@ import {
   freeBlocks,
   nearestBlock,
   prepare,
+  resizeBlock,
   type Seat,
   type SeatMap,
   sameSeatsKey,
@@ -185,6 +186,28 @@ describe('choosing seats', () => {
     const ids = blockAround(duna, taken, 2, tapped?.id ?? '');
     expect(ids).toHaveLength(2);
     expect(ids.some((id) => taken.has(id))).toBe(false);
+  });
+  it('one more ticket: the group stays, a seat added beside it', () => {
+    const two = ['4', '5'].map((n) => seat('Földszint jobb oldal', '9', n)?.id ?? '');
+    const ids = resizeBlock(duna, none, 3, two);
+    expect(ids).toEqual(expect.arrayContaining(two));
+    expect(ids.map((id) => duna.byId.get(id)?.row)).toEqual(['9', '9', '9']);
+  });
+  it('one less: a seat let go, the rest kept', () => {
+    const three = ['4', '5', '6'].map((n) => seat('Földszint jobb oldal', '9', n)?.id ?? '');
+    const ids = resizeBlock(duna, none, 2, three);
+    expect(ids.every((id) => three.includes(id))).toBe(true);
+    expect(ids).toHaveLength(2);
+  });
+  it('one more where the row is full: the nearest block, not the best seats', () => {
+    const row = (n: string) => seat('Földszint jobb oldal', '9', n)?.id ?? '';
+    const taken = new Set([row('3'), row('6')]);
+    const ids = resizeBlock(duna, taken, 3, [row('4'), row('5')]);
+    expect(ids).toHaveLength(3);
+    expect(ids.some((id) => taken.has(id))).toBe(false);
+    const rows = ids.map((id) => Number(duna.byId.get(id)?.row));
+    expect(Math.min(...rows)).toBeGreaterThanOrEqual(8);
+    expect(Math.max(...rows)).toBeLessThanOrEqual(10);
   });
   it('nearest to a point: the block under the finger', () => {
     const target = seat('Erkély közép', '2', '4');

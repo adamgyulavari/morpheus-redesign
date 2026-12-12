@@ -221,6 +221,37 @@ export function blockAround(p: PreparedMap, unavailable: ReadonlySet<string>, n:
   return best ? best.map((s) => s.id) : nearestBlock(p, unavailable, n, seat.cx, seat.cy);
 }
 
+/**
+ * The group made bigger or smaller (the ticket count changed), staying where it is: a free block
+ * of `n` that holds all of `ids` (more seats) or lies within them (fewer), as centred on them as
+ * possible; if there is none, the free block nearest to them. `ids` themselves count as free.
+ */
+export function resizeBlock(
+  p: PreparedMap,
+  unavailable: ReadonlySet<string>,
+  n: number,
+  ids: readonly string[],
+): string[] {
+  const g = ids.flatMap((id) => p.byId.get(id) ?? []);
+  if (!g.length) return [];
+  const free = new Set([...unavailable].filter((id) => !ids.includes(id)));
+  const x = (Math.min(...g.map((s) => s.cx)) + Math.max(...g.map((s) => s.cx))) / 2;
+  const y = g.reduce((sum, s) => sum + s.cy, 0) / g.length;
+  const mine = new Set(ids);
+  let best: PlacedSeat[] | null = null;
+  let d = Number.POSITIVE_INFINITY;
+  for (const block of freeBlocks(p, free, n)) {
+    const fits = n >= g.length ? g.every((s) => block.includes(s)) : block.every((s) => mine.has(s.id));
+    if (!fits) continue;
+    const dd = Math.abs(middle(block) - x);
+    if (dd < d) {
+      d = dd;
+      best = block;
+    }
+  }
+  return best ? best.map((s) => s.id) : nearestBlock(p, free, n, x, y);
+}
+
 /** Do the seats sit side by side, in one block? */
 export function together(p: PreparedMap, ids: readonly string[]): boolean {
   if (ids.length < 2) return true;

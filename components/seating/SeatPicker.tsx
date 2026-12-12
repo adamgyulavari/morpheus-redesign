@@ -23,6 +23,7 @@ import {
   type PlacedSeat,
   type PreparedMap,
   prepare,
+  resizeBlock,
   type SeatMap,
   type SeatShape,
   type SeatTheme,
@@ -55,6 +56,8 @@ type Props = {
   refresh?: () => Promise<string[] | null>;
   /** Exactly this many seats, no counter and no prices (tickets already paid for: new seats for them). */
   fixed?: number;
+  /** The show's date and place, under the heading. */
+  about?: string[];
   /** The button's text instead of "Tovább". */
   nextLabel?: string;
 };
@@ -84,6 +87,7 @@ export default function SeatPicker({
   refresh,
   fixed,
   nextLabel,
+  about = [],
 }: Props) {
   const { seating: t } = useUi();
   const p = useMemo(() => prepare(map), [map]);
@@ -121,7 +125,14 @@ export default function SeatPicker({
   const changeCount = (n: number) => {
     setCount(n);
     setError(undefined);
-    setPicked(mode === 'together' || !picked.length ? (wishOptions(p, taken, n)[0]?.seats ?? []) : picked.slice(0, n));
+    // the group stays where it is, a seat more or less (only with nothing chosen yet, the best seats)
+    setPicked(
+      !picked.length
+        ? (wishOptions(p, taken, n)[0]?.seats ?? [])
+        : mode === 'together'
+          ? resizeBlock(p, taken, n, picked)
+          : picked.slice(0, n),
+    );
   };
 
   /** A seat tapped: the group placed around it, or (one by one) the seat taken or let go. */
@@ -197,7 +208,14 @@ export default function SeatPicker({
     <div className="grid items-start gap-6 pb-36 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10 lg:pb-0">
       {/* the choices: first on a phone, beside the map on a wide screen */}
       <div className="flex flex-col gap-5 rounded-3xl border border-line bg-paper p-5 lg:sticky lg:top-28 lg:order-last lg:p-8">
-        <h2 className="font-display text-[28px] leading-tight">{t.heading}</h2>
+        <div className="flex flex-col gap-1">
+          <h2 className="font-display text-[28px] leading-tight">{t.heading}</h2>
+          {about.map((l) => (
+            <span key={l} className="text-[15px] font-semibold text-ink2">
+              {l}
+            </span>
+          ))}
+        </div>
         {fixed === undefined && <Counter count={count} max={max} label={t.count} onChange={changeCount} />}
         {options.length > 0 && (
           <fieldset className="m-0 border-0 p-0">
@@ -614,6 +632,30 @@ function ZoomView({
       window.removeEventListener('keydown', onKey);
     };
   }, []);
+
+  // the seats chosen anew (a wish, the count) and out of sight: the view moves to them
+  const pickedKey = picked.join('|');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on a new choice only
+  useEffect(() => {
+    const el = box.current;
+    const g = p.seats.filter((s) => mine.has(s.id));
+    if (!el || !g.length) return;
+    const x0 = sx(Math.min(...g.map((s) => s.x)));
+    const x1 = sx(Math.max(...g.map((s) => s.x)) + size);
+    const y0 = sy(Math.min(...g.map((s) => s.y)));
+    const y1 = sy(Math.max(...g.map((s) => s.y)) + size);
+    const seen =
+      x0 >= el.scrollLeft &&
+      x1 <= el.scrollLeft + el.clientWidth &&
+      y0 >= el.scrollTop &&
+      y1 <= el.scrollTop + el.clientHeight;
+    if (seen) return;
+    el.scrollTo({
+      left: (x0 + x1) / 2 - el.clientWidth / 2,
+      top: (y0 + y1) / 2 - el.clientHeight / 2,
+      behavior: 'smooth',
+    });
+  }, [pickedKey]);
 
   // rows by height: pinned numbers
   const rows = useMemo(() => {
