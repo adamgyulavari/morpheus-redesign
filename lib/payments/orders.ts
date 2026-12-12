@@ -6,10 +6,11 @@
 import { sql } from '@payloadcms/db-postgres';
 import type { Payload, PayloadRequest } from 'payload';
 
+import { showInfo } from '@/lib/applications/shows';
 import { dbOf } from '@/payload/db';
 import { siteUrl } from '@/payload/email';
 import { relId } from '@/payload/rel';
-import type { Order } from '@/payload-types';
+import type { Application, Order } from '@/payload-types';
 
 export type Result<T = object> = ({ ok: true } & T) | { ok: false; reason: string };
 
@@ -23,13 +24,48 @@ export async function lockOrder(req: PayloadRequest, id: number): Promise<Order>
   return req.payload.findByID({ collection: 'orders', id, depth: 0, req });
 }
 
-/** Order paid, application registered (its hold ends). Inside the order's lock. */
+/**
+ * The order's applications: one, or several bought together (two shows), each pointing at the
+ * order. `order.application` is the first (orders from before have only that).
+ */
+export async function orderApplications(
+  payload: Payload,
+  order: Pick<Order, 'id' | 'application'>,
+  req?: PayloadRequest,
+): Promise<Application[]> {
+  const { docs } = await payload.find({
+    collection: 'applications',
+    where: { order: { equals: order.id } },
+    sort: 'id',
+    depth: 0,
+    limit: 20,
+    pagination: false,
+    overrideAccess: true,
+    req,
+  });
+  const first = relId(order.application);
+  if (!first || docs.some((a) => a.id === first)) return docs;
+  const a = await payload.findByID({ collection: 'applications', id: first, depth: 0, disableErrors: true, req });
+  return a ? [a, ...docs] : docs;
+}
+
+/**
+ * Shows' rows locked (FOR UPDATE) in ascending id order, before their bookings are counted: two
+ * shows bought together lock both the same way, whichever page the buyer came from.
+ */
+export async function lockShows(req: PayloadRequest, ids: readonly (number | null | undefined)[]) {
+  const sorted = [...new Set(ids.filter((id): id is number => typeof id === 'number'))].sort((a, b) => a - b);
+  if (sorted.length < 2) return;
+  const db = await dbOf(req.payload, req);
+  for (const id of sorted) await db.execute(sql`SELECT id FROM shows WHERE id = ${id} FOR UPDATE`);
+}
+
+/** Order paid, its applications registered (their hold ends). Inside the order's lock. */
 export async function confirmOrder(req: PayloadRequest, order: Order) {
-  const applicationId = relId(order.application);
-  if (applicationId)
+  for (const a of await orderApplications(req.payload, order, req))
     await req.payload.update({
       collection: 'applications',
-      id: applicationId,
+      id: a.id,
       data: { status: 'registered', holdUntil: null, cancelReason: null, cancelledAt: null },
       req,
     });
@@ -41,18 +77,16 @@ export async function confirmOrder(req: PayloadRequest, order: Order) {
   });
 }
 
-/** The order's held application lets its place go. */
+/** The order's held applications let their places go. */
 export async function releaseHold(req: PayloadRequest, order: Order, reason: string) {
-  const id = relId(order.application);
-  if (!id) return;
-  const a = await req.payload.findByID({ collection: 'applications', id, depth: 0, req });
-  if (a.status === 'held')
-    await req.payload.update({
-      collection: 'applications',
-      id,
-      data: { status: 'cancelled', cancelReason: reason, holdUntil: null },
-      req,
-    });
+  for (const a of await orderApplications(req.payload, order, req))
+    if (a.status === 'held')
+      await req.payload.update({
+        collection: 'applications',
+        id: a.id,
+        data: { status: 'cancelled', cancelReason: reason, holdUntil: null },
+        req,
+      });
 }
 
 /** An unpaid order whose hold ran out (by its date — nothing marks it). */
@@ -75,4 +109,20 @@ export const FOLLOW_UP_QUEUE = 'payments';
 /** After paying: the `orderPaid` job (after-paid.ts). */
 export async function queueFollowUps(payload: Payload, orderId: number) {
   await payload.jobs.queue({ task: 'orderPaid', input: { orderId }, queue: FOLLOW_UP_QUEUE });
+}
+
+/** Orders' other shows (bought together), by title: changing them gives those up too. */
+export async function otherShowsOf(
+  payload: Payload,
+  orders: Pick<Order, 'id' | 'application'>[],
+  exclude: number[],
+): Promise<string | undefined> {
+  const titles: string[] = [];
+  for (const o of orders)
+    for (const a of await orderApplications(payload, o)) {
+      if (exclude.includes(relId(a.show) ?? 0)) continue;
+      const s = await payload.findByID({ collection: 'shows', id: relId(a.show) ?? 0, depth: 1, disableErrors: true });
+      if (s) titles.push(showInfo(s).title);
+    }
+  return titles.length ? titles.join(', ') : undefined;
 }

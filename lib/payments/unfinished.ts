@@ -9,11 +9,10 @@ import { cookies } from 'next/headers';
 import type { Payload } from 'payload';
 
 import { seatLines, seatsOfApplication } from '@/lib/applications/seats';
-import { relId } from '@/payload/rel';
 import type { Show, User } from '@/payload-types';
 
 import { stillPayable } from './order-page';
-import { orderByToken } from './orders';
+import { orderApplications, orderByToken, otherShowsOf } from './orders';
 
 const COOKIE = 'jegyrendeles';
 
@@ -22,22 +21,29 @@ export async function rememberOrder(token: string) {
   (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 24 * 3600 });
 }
 
-/** The booking of the unpaid order this browser started (from the cookie), if any. */
-export async function rememberedApplication(payload: Payload): Promise<number | null> {
+/** The bookings of the unpaid order this browser started (from the cookie): two shows, both. */
+export async function rememberedApplications(payload: Payload): Promise<number[]> {
   const token = (await cookies()).get(COOKIE)?.value;
   const o = token ? await orderByToken(payload, token) : null;
-  return o?.status === 'pending' ? (relId(o.application) ?? null) : null;
+  return o?.status === 'pending' ? (await orderApplications(payload, o)).map((a) => a.id) : [];
 }
 
-export type Unfinished = { token: string; seats: number; lines: string[]; seatIds: string[] };
+export type Unfinished = {
+  token: string;
+  seats: number;
+  lines: string[];
+  seatIds: string[];
+  /** Bought with another show: its title (changing the order gives that booking up too). */
+  also?: string;
+};
 
 /** The person's unpaid order for this show (held, also lapsed), if any. */
 export async function unfinishedOrder(payload: Payload, show: Show, viewer: User | null): Promise<Unfinished | null> {
   const where = viewer
     ? { user: { equals: viewer.id } }
     : await (async () => {
-        const id = await rememberedApplication(payload);
-        return id ? { id: { equals: id } } : null;
+        const ids = await rememberedApplications(payload);
+        return ids.length ? { id: { in: ids } } : null;
       })();
   if (!where) return null;
   const { docs } = await payload.find({
@@ -57,6 +63,7 @@ export async function unfinishedOrder(payload: Payload, show: Show, viewer: User
   if (!(await stillPayable(payload, [a.id])).length) return null;
   const seatIds = (await seatsOfApplication(payload, a.id)).map((r) => r.seat);
   return {
+    also: await otherShowsOf(payload, [order], [show.id]),
     token: order.token,
     seats: a.seats ?? 1,
     seatIds,

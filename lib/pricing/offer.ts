@@ -7,15 +7,18 @@ import { type Buyer, type CouponRule, type Priced, type PriceLine, priceOrder } 
 
 export type PriceOffer = {
   line: Omit<PriceLine, 'quantity'>;
+  /** The other show, when both may be bought together (as many tickets for it). */
+  pair?: Omit<PriceLine, 'quantity'>;
   coupons: CouponRule[];
   buyer: Buyer;
   /** When the page was made (a coupon's dates are checked against it). */
   now: string;
 };
 
-export const priceFor = (offer: PriceOffer, quantity: number): Priced =>
+/** `quantity` tickets; `both`: as many for the other show too. */
+export const priceFor = (offer: PriceOffer, quantity: number, both = false): Priced =>
   priceOrder({
-    lines: [{ ...offer.line, quantity }],
+    lines: [offer.line, ...(both && offer.pair ? [offer.pair] : [])].map((l) => ({ ...l, quantity })),
     coupons: offer.coupons,
     buyer: offer.buyer,
     now: new Date(offer.now),

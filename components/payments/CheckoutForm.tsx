@@ -7,7 +7,7 @@
  * which option.
  */
 import Link from 'next/link';
-import { type ReactNode, useActionState, useState } from 'react';
+import { type ReactNode, useActionState, useId, useState } from 'react';
 
 import { Card } from '@/components/account/Card';
 import BillingFields from '@/components/forms/BillingFields';
@@ -47,6 +47,8 @@ type Props = {
   discount?: { listPrice: number; note: string };
   /** Tickets: priced here for the count shown (its coupons, e.g. from 10 tickets); `quantity`: a fixed count (seats chosen on the map). */
   offer?: PriceOffer & { quantity?: number };
+  /** Tickets: another show may be bought with it ("Mindkét előadásra kérek jegyet", sent as `mindketto`). */
+  pair?: ShowPair;
   defaultOption?: string;
   loginHref: string;
   /** The order: when (the card's heading), where, the places note (server-rendered). */
@@ -56,6 +58,22 @@ type Props = {
   /** The payment provider as shown ("Biztonságos fizetés: <logo>"). */
   provider: PaymentProvider['brand'];
   me: CheckoutMe;
+};
+
+/** The switch's texts and the count allowed with both (the page's). */
+export type ShowPair = {
+  /** The other show's code: sent as `mindketto` (the server books that one or none). */
+  code: string;
+  badge: string;
+  label: string;
+  /** The other show: its title, then when (and where, if not the same place). */
+  about: string[];
+  seatsNote: string;
+  /** The two shows' titles, for the lines over the price. */
+  titles: [string, string];
+  lineText: string;
+  max: number;
+  tooMany: string;
 };
 
 const heading = 'font-display text-[28px] leading-tight';
@@ -69,6 +87,7 @@ export default function CheckoutForm({
   options,
   discount: fixedDiscount,
   offer,
+  pair,
   defaultOption,
   loginHref,
   summary,
@@ -80,7 +99,9 @@ export default function CheckoutForm({
   const [optionId, setOptionId] = useState(state.values?.opcio ?? defaultOption ?? options?.[0]?.id ?? '');
   const chosen = options?.find((o) => o.id === optionId);
   const [seats, setSeats] = useState(Number(state.values?.jegyek) || 1);
-  const priced = offer ? priceFor(offer, perSeat ? seats : (offer.quantity ?? 1)) : null;
+  const [both, setBoth] = useState(Boolean(pair) && Boolean(state.values?.mindketto));
+  const counting = perSeat && (both && pair ? { ...perSeat, max: pair.max, tooMany: pair.tooMany } : perSeat);
+  const priced = offer ? priceFor(offer, perSeat ? seats : (offer.quantity ?? 1), both) : null;
   const due = options ? (chosen?.due ?? 0) : priced ? priced.total : price * (perSeat ? seats : 1);
   const v = (name: string) => state.values?.[name];
   const { checkout: t, profile, common, showBooking } = useUi();
@@ -89,6 +110,11 @@ export default function CheckoutForm({
     ? { listPrice: priced.list, note: discountNote(priced, (d) => fill(t.discount, d)) }
     : undefined;
   const discount = priced ? ticketDiscount : fixedDiscount;
+  const turn = (on: boolean) => {
+    setBoth(on);
+    // fewer tickets may be left for the other show
+    if (on && pair && seats > pair.max) setSeats(Math.max(1, pair.max));
+  };
   const link = (href: string) => (chunk: string) => (
     <Link href={href} className="link font-semibold text-ink" target="_blank">
       {chunk}
@@ -170,15 +196,45 @@ export default function CheckoutForm({
               ))}
             </fieldset>
           )}
-          {perSeat && (
+          {pair && <PairSwitch pair={pair} on={both} onChange={turn} />}
+          {both && pair && <input type="hidden" name="mindketto" value={pair.code} />}
+          {counting && (
             <CountStepper
               count={seats}
-              max={perSeat.max}
-              label={perSeat.label}
-              tooMany={perSeat.tooMany}
+              max={counting.max}
+              label={
+                both && pair ? (
+                  <span className="flex flex-col">
+                    {counting.label}
+                    <span className="text-[13px] font-normal text-muted">{pair.seatsNote}</span>
+                  </span>
+                ) : (
+                  counting.label
+                )
+              }
+              tooMany={counting.tooMany}
               name="jegyek"
               onChange={setSeats}
             />
+          )}
+          {both && pair && priced && (
+            // what the two shows cost, then the discounts
+            <div className="flex flex-col gap-2 text-[15px]">
+              {priced.lines.map((l, i) => (
+                <div key={l.label} className="flex justify-between gap-3">
+                  <span>{fill(pair.lineText, { title: pair.titles[i] ?? l.label, count: l.quantity })}</span>
+                  <span className="whitespace-nowrap">{formatHuf(l.gross)}</span>
+                </div>
+              ))}
+              {priced.discounts.map((d) => (
+                <div key={d.coupon} className="flex justify-between gap-3 font-semibold text-teal">
+                  <span>
+                    {d.label} −{d.percent}%
+                  </span>
+                  <span className="whitespace-nowrap">−{formatHuf(d.amount)}</span>
+                </div>
+              ))}
+            </div>
           )}
           <div className="flex items-center justify-between gap-4 border-y border-line py-4">
             <span className="text-[16px] font-semibold leading-none">
@@ -187,7 +243,9 @@ export default function CheckoutForm({
             <span className="flex flex-col items-end gap-1.5">
               {discount && <s className="text-[15px] leading-none text-muted">{formatHuf(discount.listPrice)}</s>}
               <span className="font-display text-[32px] leading-none">{formatHuf(due)}</span>
-              {discount && <span className="text-[13px] font-semibold leading-none text-teal">{discount.note}</span>}
+              {discount && !both && (
+                <span className="text-[13px] font-semibold leading-none text-teal">{discount.note}</span>
+              )}
             </span>
           </div>
           <ul className="flex list-disc flex-col gap-1.5 pl-4 text-[13px] leading-snug text-muted">
@@ -206,6 +264,11 @@ export default function CheckoutForm({
               <span>
                 {showBooking.unfinishedChange}
                 <span className="block font-normal text-ink2">{showBooking.unfinishedChangeNote}</span>
+                {state.unfinishedAlso && (
+                  <span className="block font-normal text-ink2">
+                    {fill(showBooking.pairChangeNote, { title: state.unfinishedAlso })}
+                  </span>
+                )}
               </span>
             </label>
           )}
@@ -248,6 +311,42 @@ function ProviderBanner({
       </p>
       {/* biome-ignore lint/performance/noImgElement: the provider's own SVG, shown as given */}
       <img src={banner.light} alt={banner.alt} className="block h-auto w-[190px]" />
+    </div>
+  );
+}
+
+/** "Mindkét előadásra kérek jegyet": the other show, its discount, a switch. */
+function PairSwitch({ pair, on, onChange }: { pair: ShowPair; on: boolean; onChange: (on: boolean) => void }) {
+  const id = useId();
+  return (
+    <div
+      className={`flex items-start gap-3.5 rounded-[18px] border-[1.5px] p-4 transition-colors ${on ? 'border-teal bg-teal/5' : 'border-line bg-white'}`}
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="self-start rounded-full bg-gold px-2.5 py-0.5 text-[13px] font-extrabold text-deep">
+          {pair.badge}
+        </span>
+        <span id={id} className="text-[16px] font-bold leading-snug">
+          {pair.label}
+        </span>
+        <span className="text-[14px] leading-snug text-ink2">
+          {pair.about.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </span>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby={id}
+        onClick={() => onChange(!on)}
+        className={`mt-1.5 flex h-8 w-14 shrink-0 rounded-full p-[3px] transition-colors ${on ? 'justify-end bg-teal' : 'justify-start bg-[#c4c4c4]'}`}
+      >
+        <span className="h-[26px] w-[26px] rounded-full bg-white shadow-[0_1px_3px_rgba(16,41,44,0.3)]" />
+      </button>
     </div>
   );
 }

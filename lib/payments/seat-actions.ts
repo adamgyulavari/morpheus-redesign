@@ -18,7 +18,7 @@ import { uiTexts } from '@/payload/ui-texts';
 
 import { cancelOrder } from './order-page';
 import { billingSettings } from './settings';
-import { rememberedApplication, unfinishedOrder } from './unfinished';
+import { rememberedApplications, unfinishedOrder } from './unfinished';
 
 /** Checks per minute from one address (one per "Tovább"). */
 const MAX_CHECKS_PER_IP = 40;
@@ -52,7 +52,7 @@ export async function checkSeatsAction(code: string, seats: string[]): Promise<{
   const r = await checkSeats(payload, show, seats, {
     except: viewer
       ? await ownHeldBookings(payload, show.id, { userId: viewer.id })
-      : [await rememberedApplication(payload)].filter((id): id is number => id !== null),
+      : await rememberedApplications(payload),
   });
   if (r.ok) return r;
   if ('reason' in r) return { ok: false, error: ui.showBooking.closed };

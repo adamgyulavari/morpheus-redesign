@@ -117,3 +117,19 @@ export async function targetOf(payload: Payload, a: Application, now: Date): Pro
   });
   return courseTarget(payload, course, group, now);
 }
+
+/** Shows bought together, as one (an e-mail about their order): titles, dates and places side by side. */
+export function together(infos: readonly TargetInfo[]): TargetInfo {
+  const [first, ...rest] = infos;
+  if (!first) return { title: '' };
+  if (!rest.length) return first;
+  const joined = (pick: (t: TargetInfo) => string | undefined, sep: string) =>
+    [...new Set(infos.map(pick).filter((x): x is string => Boolean(x)))].join(sep) || undefined;
+  return {
+    ...first,
+    title: joined((t) => t.title, ' + ') ?? first.title,
+    when: joined((t) => t.when, '; '),
+    place: joined((t) => t.place, ' / '),
+    price: joined((t) => t.price, ' / '),
+  };
+}

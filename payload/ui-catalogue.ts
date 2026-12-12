@@ -275,6 +275,16 @@ const SITE = {
       ticketUsedAlready: 'Munkatárs: már felhasznált',
       myTickets: 'Fiók: jegyeim (cím)',
       myTicketsIntro: { long: 'Fiók: jegyeim (bevezető)' },
+      pairSwitch: 'Két előadás együtt: a kapcsoló felirata',
+      pairBadge: 'Két előadás együtt: a kedvezmény címkéje — {percent} = %',
+      pairWith: 'Két előadás együtt: a másik előadás — {title} = cím',
+      pairSamePlace: 'Két előadás együtt: ha ugyanott van (a dátum után)',
+      pairSeats: 'Két előadás együtt: a jegyek száma alatt',
+      pairLine: 'Két előadás együtt: tétel az ár felett — {title} = cím, {count} = jegy',
+      pairGone: { long: 'Két előadás együtt: a másikra közben már nem lehet így jegyet venni' },
+      pairChangeNote: {
+        long: 'Folyamatban lévő rendelés két előadásra: a módosítás a másikat is törli — {title} = a másik előadás',
+      },
     },
   ],
   googleLogin: [

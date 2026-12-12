@@ -62,6 +62,8 @@ import * as migration_20261206_160000_show_bookings_repeat from './20261206_1600
 import * as migration_20261207_210000_invite_video_youtube from './20261207_210000_invite_video_youtube';
 import * as migration_20261212_105534_coupons from './20261212_105534_coupons';
 import * as migration_20261212_110803_show_max_per_booking from './20261212_110803_show_max_per_booking';
+import * as migration_20261212_145951_payment_link_job from './20261212_145951_payment_link_job';
+import * as migration_20261212_160000_show_pair_texts from './20261212_160000_show_pair_texts';
 
 export const migrations = [
   {
@@ -382,6 +384,16 @@ export const migrations = [
   {
     up: migration_20261212_110803_show_max_per_booking.up,
     down: migration_20261212_110803_show_max_per_booking.down,
-    name: '20261212_110803_show_max_per_booking'
+    name: '20261212_110803_show_max_per_booking',
+  },
+  {
+    up: migration_20261212_145951_payment_link_job.up,
+    down: migration_20261212_145951_payment_link_job.down,
+    name: '20261212_145951_payment_link_job',
+  },
+  {
+    up: migration_20261212_160000_show_pair_texts.up,
+    down: migration_20261212_160000_show_pair_texts.down,
+    name: '20261212_160000_show_pair_texts'
   },
 ];

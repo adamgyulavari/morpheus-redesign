@@ -14,7 +14,7 @@ import { checkout, checkoutCourse, checkoutShow, retryPayment } from './checkout
 import { cancelOrder, orderStatus } from './order-page';
 import { resultUrl } from './orders';
 import { groupByCode, sessionByCode } from './target';
-import { rememberedApplication, rememberOrder } from './unfinished';
+import { rememberedApplications, rememberOrder } from './unfinished';
 
 export type CheckoutState = {
   error?: string;
@@ -23,6 +23,8 @@ export type CheckoutState = {
   seatsGone?: boolean;
   /** A show: an order of theirs not yet paid — the form asks whether to change it (`csere`). */
   unfinished?: boolean;
+  /** The unfinished order's other show (bought together): changing it gives that up too. */
+  unfinishedAlso?: string;
 };
 
 const MAX_PER_IP = 10;
@@ -100,7 +102,7 @@ export async function courseCheckoutAction(_: CheckoutState, form: FormData): Pr
 /** Tickets for a show (`eloadas`: its public code; `jegyek`: how many). */
 export async function showCheckoutAction(_: CheckoutState, form: FormData): Promise<CheckoutState> {
   const c = await readCheckout(form, true);
-  const values = { ...c.values, jegyek: str(form, 'jegyek') };
+  const values = { ...c.values, jegyek: str(form, 'jegyek'), mindketto: str(form, 'mindketto') };
   if (!c.input) return { error: c.error, values };
   const show = await showByCode(c.payload, str(form, 'eloadas'));
   if (!show) return { error: c.ui.signupErrors.noShow, values };
@@ -111,9 +113,17 @@ export async function showCheckoutAction(_: CheckoutState, form: FormData): Prom
     seats: Number(values.jegyek) || 0,
     seatIds,
     replace: form.get('csere') === 'on',
-    started: c.viewer ? null : await rememberedApplication(c.payload),
+    pair: str(form, 'mindketto') || undefined,
+    started: c.viewer ? [] : await rememberedApplications(c.payload),
   });
-  if (!r.ok) return { error: r.reason, values, seatsGone: 'seatsGone' in r, unfinished: 'unfinished' in r };
+  if (!r.ok)
+    return {
+      error: r.reason,
+      values,
+      seatsGone: 'seatsGone' in r,
+      unfinished: 'unfinished' in r,
+      unfinishedAlso: 'unfinished' in r ? r.also : undefined,
+    };
   // back on the show's page later, it offers this order (pay, or wait for it, or change it)
   await rememberOrder(r.token);
   redirect(r.checkoutUrl ?? resultUrl(r.token));

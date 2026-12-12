@@ -250,6 +250,17 @@ export default buildConfig({
           return { output: {} };
         },
       },
+      {
+        // a few minutes after an order is placed: its link by e-mail, unless paid by then — lib/payments
+        slug: 'paymentLink',
+        label: 'Fizetési link e-mailben (ha még nincs kifizetve)',
+        inputSchema: [{ name: 'orderId', type: 'number', required: true }],
+        retries: 2,
+        handler: async ({ input, req }) => {
+          const { sendPaymentLinkLater } = await import('./lib/payments/payment-link');
+          return { output: { result: await sendPaymentLinkLater(req.payload, input.orderId) } };
+        },
+      },
     ],
     autoRun: [
       { cron: '* * * * *', queue: 'schedules' },

@@ -13,7 +13,14 @@ import { useUi } from '@/components/UiStrings';
 import { fill } from '@/lib/format';
 import { dropUnfinishedAction } from '@/lib/payments/seat-actions';
 
-export type UnfinishedView = { href: string; seats: number; lines: string[]; seatIds: string[] };
+export type UnfinishedView = {
+  href: string;
+  seats: number;
+  lines: string[];
+  seatIds: string[];
+  /** Bought with another show: its title (changing the order gives that up too). */
+  also?: string;
+};
 
 export default function UnfinishedOrder({
   code,
@@ -41,6 +48,7 @@ export default function UnfinishedOrder({
           ))}
         </div>
       )}
+      {order.also && <p className="text-[15px] text-ink2">{fill(t.pairChangeNote, { title: order.also })}</p>}
       <div className="flex flex-wrap gap-3">
         <a href={order.href} className="btn btn-lg btn-primary">
           {t.unfinishedPaid}

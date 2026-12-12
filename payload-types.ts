@@ -116,6 +116,7 @@ export interface Config {
       courseGroups: 'courseGroups';
     };
     orders: {
+      bookings: 'applications';
       invoices: 'invoices';
       payments: 'payments';
     };
@@ -190,6 +191,7 @@ export interface Config {
       revalidateDates: TaskRevalidateDates;
       workshopCutoff: TaskWorkshopCutoff;
       orderPaid: TaskOrderPaid;
+      paymentLink: TaskPaymentLink;
       inline: {
         input: unknown;
         output: unknown;
@@ -1152,6 +1154,9 @@ export interface RoomBooking {
 export interface Order {
   id: number;
   user: number | User;
+  /**
+   * Két előadás egy rendelésben: az első; mind a Foglalások alatt.
+   */
   application?: (number | null) | Application;
   kind: 'workshop' | 'beginner' | 'show' | 'monthlyFee';
   status: 'pending' | 'paid' | 'expired' | 'canceled' | 'refunded' | 'partially_refunded';
@@ -1195,6 +1200,11 @@ export interface Order {
     address?: string | null;
   };
   token: string;
+  bookings?: {
+    docs?: (number | Application)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   invoices?: {
     docs?: (number | Invoice)[];
     hasNextPage?: boolean;
@@ -3377,7 +3387,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid';
+        taskSlug: 'inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid' | 'paymentLink';
         taskID: string;
         input?:
           | {
@@ -3410,7 +3420,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid') | null;
+  taskSlug?: ('inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid' | 'paymentLink') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -5057,6 +5067,7 @@ export interface OrdersSelect<T extends boolean = true> {
         address?: T;
       };
   token?: T;
+  bookings?: T;
   invoices?: T;
   payments?: T;
   updatedAt?: T;
@@ -7198,6 +7209,16 @@ export interface TaskWorkshopCutoff {
  * via the `definition` "TaskOrderPaid".
  */
 export interface TaskOrderPaid {
+  input: {
+    orderId: number;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPaymentLink".
+ */
+export interface TaskPaymentLink {
   input: {
     orderId: number;
   };

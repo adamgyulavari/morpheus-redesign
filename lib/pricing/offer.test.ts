@@ -27,3 +27,30 @@ describe('priceFor', () => {
     expect(note(10)).toBe('Mennyiségi kedvezmény (−20%)');
   });
 });
+
+describe('priceFor, two shows together', () => {
+  const pair: PriceOffer = {
+    line: { kind: 'show', show: 1, label: 'Az egérfogó', unitPrice: 5500 },
+    pair: { kind: 'show', show: 2, label: 'Család ellen nincs orvosság', unitPrice: 5500 },
+    coupons: [
+      {
+        id: 3,
+        label: 'Két előadás',
+        value: { type: 'percent', amount: 10 },
+        scope: { kinds: ['show'], shows: [1, 2] },
+        conditions: [{ type: 'minItems', count: 2 }],
+      },
+    ],
+    buyer: { userId: null, roles: [] },
+    now: '2027-01-10T12:00:00.000Z',
+  };
+  it('as many tickets for both, the pair discount only with both', () => {
+    expect(priceFor(pair, 2).total).toBe(11000);
+    const both = priceFor(pair, 2, true);
+    expect([both.list, both.total, both.lines.length]).toEqual([22000, 19800, 2]);
+    expect(both.discounts.map((d) => d.amount)).toEqual([2200]);
+  });
+  it('a page without a pair ignores the switch', () => {
+    expect(priceFor({ ...pair, pair: undefined }, 2, true).total).toBe(11000);
+  });
+});
