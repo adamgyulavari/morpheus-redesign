@@ -14,7 +14,7 @@ import { relId } from '@/payload/rel';
 import type { Order, Payment } from '@/payload-types';
 
 import { sendLateRefund, sendStaffAlert } from './notify';
-import { lockOrder, type Result } from './orders';
+import { lockOrder, orderApplications, type Result } from './orders';
 import { paymentProvider } from './providers';
 import { targetOf } from './target';
 import { type ProviderStatus, paidOrLater } from './types';
@@ -104,7 +104,7 @@ export async function afterOrderRefund(
 ) {
   const settings = await applicationSettings(payload);
   // a show's tickets refunded in full: the seats are free again
-  const freed = r.full && order.kind === 'show' && (await freeSeats(payload, relId(order.application)));
+  const freed = r.full && order.kind === 'show' && (await freeSeats(payload, order));
   if (r.full) {
     const { docs } = await payload.find({
       collection: 'invoices',
@@ -125,17 +125,19 @@ export async function afterOrderRefund(
   ]);
 }
 
-/** A refunded show booking: cancelled (no e-mail — the refund is what they hear about). */
-async function freeSeats(payload: Payload, applicationId: number | null): Promise<boolean> {
-  if (!applicationId) return false;
-  const a = await payload.findByID({ collection: 'applications', id: applicationId, depth: 0, disableErrors: true });
-  if (a?.kind !== 'show' || a.status !== 'registered') return false;
-  await payload.update({
-    collection: 'applications',
-    id: a.id,
-    data: { status: 'cancelled', cancelReason: 'Visszatérítve.' },
-  });
-  return true;
+/** A refunded order's show bookings (two shows bought together: both): cancelled (no e-mail — the refund is what they hear about). */
+async function freeSeats(payload: Payload, order: Pick<Order, 'id' | 'application'>): Promise<boolean> {
+  let freed = false;
+  for (const a of await orderApplications(payload, order)) {
+    if (a.kind !== 'show' || a.status !== 'registered') continue;
+    await payload.update({
+      collection: 'applications',
+      id: a.id,
+      data: { status: 'cancelled', cancelReason: 'Visszatérítve.' },
+    });
+    freed = true;
+  }
+  return freed;
 }
 
 /** A late payment whose place is gone (full) goes back in full; the person and staff are told. */

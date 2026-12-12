@@ -6,13 +6,18 @@
  */
 import type { Payload, PayloadRequest } from 'payload';
 
-import { showInfo, ticketPrice } from '@/lib/applications/shows';
-import type { PriceLine } from '@/lib/pricing/engine';
+import { showState } from '@/lib/applications/rules';
+import { seatingOf } from '@/lib/applications/seats';
+import { maxPerBookingOf, seatsTaken, showFacts, showInfo, ticketPrice } from '@/lib/applications/shows';
+import { type PriceLine, priceOrder, withDiscounts } from '@/lib/pricing/engine';
 import type { PriceOffer } from '@/lib/pricing/offer';
 import { activeCoupons, buyerOf, type OrderPrice, orderPrice, priceLines, samePrice } from '@/lib/pricing/server';
 import { whenText } from '@/lib/rooms/format';
 import { relId } from '@/payload/rel';
 import type { Order, Payment, Session, Show, User } from '@/payload-types';
+
+import { orderApplications } from './orders';
+import { billingSettings } from './settings';
 
 type Buyer = Pick<User, 'id' | 'roles'> | null | undefined;
 
@@ -48,40 +53,123 @@ const showLine = (s: Show, seats: number): PriceLine => {
 };
 
 /** This many tickets for the show, for this person. */
-export async function showPrice(payload: Payload, s: Show, seats: number, user: Buyer, now = new Date()) {
-  const priced = await priceLines(payload, [showLine(s, seats)], user, now);
-  return { priced, order: orderPrice(priced) };
+export const showPrice = (payload: Payload, s: Show, seats: number, user: Buyer, now = new Date()) =>
+  showsPrice(payload, [{ show: s, seats }], user, now);
+
+/** Tickets for shows bought together (two shows: their pair's coupon), for this person. */
+export async function showsPrice(
+  payload: Payload,
+  shows: readonly { show: Show; seats: number }[],
+  user: Buyer,
+  now = new Date(),
+) {
+  const lines = shows.map((x) => showLine(x.show, x.seats));
+  const priced = await priceLines(payload, lines, user, now);
+  // two shows: both in the order's name ("… (2 jegy) + … (2 jegy) (Két előadás, −10%)")
+  const label = lines.length > 1 ? withDiscounts(lines.map((l) => l.label).join(' + '), priced.discounts) : undefined;
+  return { priced, order: orderPrice(priced, label) };
 }
 
-/** For the checkout page: the show's ticket and the coupons that may touch it (it prices any count). */
-export async function showOffer(payload: Payload, s: Show, user: Buyer, now = new Date()): Promise<PriceOffer> {
-  const { quantity: _, ...line } = showLine(s, 1);
+/**
+ * The show bought together with this one ("Mindkét előadásra kérek jegyet"): another show of a
+ * coupon for at least two of its shows that applies to the two now, for this person. Both are sold
+ * here, paid, without a seat map, and the other still has tickets; the earliest such one.
+ */
+export async function showPair(
+  payload: Payload,
+  s: Show,
+  user: Buyer,
+  now = new Date(),
+): Promise<{ show: Show; left: number; limit: number; percent: number } | null> {
+  if (s.bookingMode !== 'internal' || ticketPrice(s) === 0 || seatingOf(s)) return null;
   const coupons = (await activeCoupons(payload)).filter(
-    (c) => c.scope.kinds.includes('show') && (c.scope.shows.length === 0 || c.scope.shows.includes(s.id)),
+    (c) =>
+      c.scope.kinds.includes('show') &&
+      c.scope.shows.includes(s.id) &&
+      c.conditions.some((k) => k.type === 'minItems' && k.count >= 2),
   );
-  return { line, coupons, buyer: buyerOf(user), now: now.toISOString() };
+  const ids = [...new Set(coupons.flatMap((c) => c.scope.shows))].filter((id) => id !== s.id);
+  if (!ids.length) return null;
+  const { docs } = await payload.find({
+    collection: 'shows',
+    where: { id: { in: ids } },
+    sort: 'date',
+    depth: 1,
+    limit: ids.length,
+    pagination: false,
+  });
+  const taken = await seatsTaken(
+    payload,
+    docs.map((d) => d.id),
+  );
+  const fallback = (await billingSettings(payload)).showDefaults.maxPerBooking;
+  for (const o of docs) {
+    if (o.bookingMode !== 'internal' || ticketPrice(o) === 0 || seatingOf(o)) continue;
+    const state = showState(showFacts(o, taken.get(o.id) ?? 0), now);
+    if (state.state !== 'open') continue;
+    // the coupon applies to the two together (its dates, its other conditions, this person)
+    const lines = [showLine(s, 1), showLine(o, 1)];
+    const applying = coupons.filter((c) => c.scope.shows.includes(o.id));
+    const priced = priceOrder({ lines, coupons: applying, buyer: buyerOf(user), now });
+    const percent = priced.discounts.reduce((sum, d) => sum + d.percent, 0);
+    if (percent > 0) return { show: o, left: state.left, limit: maxPerBookingOf(o, fallback), percent };
+  }
+  return null;
+}
+
+/**
+ * For the checkout page: the show's ticket (and the other show's, bought together) and the coupons
+ * that may touch them (it prices any count).
+ */
+export async function showOffer(
+  payload: Payload,
+  s: Show,
+  user: Buyer,
+  now = new Date(),
+  pair?: Show,
+): Promise<PriceOffer> {
+  const ticket = (show: Show) => {
+    const { quantity: _, ...line } = showLine(show, 1);
+    return line;
+  };
+  const ids = pair ? [s.id, pair.id] : [s.id];
+  const coupons = (await activeCoupons(payload)).filter(
+    (c) =>
+      c.scope.kinds.includes('show') && (c.scope.shows.length === 0 || ids.some((id) => c.scope.shows.includes(id))),
+  );
+  return {
+    line: ticket(s),
+    ...(pair ? { pair: ticket(pair) } : {}),
+    coupons,
+    buyer: buyerOf(user),
+    now: now.toISOString(),
+  };
 }
 
 /** What an unpaid order costs its account now (a workshop, a show); null: it keeps its price. */
 export async function accountPrice(payload: Payload, order: Order): Promise<OrderPrice | null> {
   if (order.status !== 'pending' || (order.kind !== 'workshop' && order.kind !== 'show')) return null;
-  const applicationId = relId(order.application);
-  const application = applicationId
-    ? await payload.findByID({ collection: 'applications', id: applicationId, depth: 0, disableErrors: true })
-    : null;
+  const all = await orderApplications(payload, order);
+  const application = all[0];
   if (order.kind === 'show') {
-    const showId = relId(application?.show);
-    const show = showId
-      ? await payload.findByID({ collection: 'shows', id: showId, depth: 1, disableErrors: true })
-      : null;
-    if (!show || !application?.seats) return null;
+    // every show of the order (two bought together: the pair's discount again)
+    const shows: { show: Show; seats: number }[] = [];
+    for (const a of all) {
+      const showId = relId(a.show);
+      const show = showId
+        ? await payload.findByID({ collection: 'shows', id: showId, depth: 1, disableErrors: true })
+        : null;
+      if (!show || !a.seats) return null;
+      shows.push({ show, seats: a.seats });
+    }
+    if (!shows.length) return null;
     const owner = await payload.findByID({
       collection: 'users',
       id: relId(order.user) ?? 0,
       depth: 0,
       disableErrors: true,
     });
-    return (await showPrice(payload, show, application.seats, owner)).order;
+    return (await showsPrice(payload, shows, owner)).order;
   }
   const sessionId = relId(application?.session);
   const session = sessionId

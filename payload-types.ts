@@ -116,6 +116,7 @@ export interface Config {
       courseGroups: 'courseGroups';
     };
     orders: {
+      bookings: 'applications';
       invoices: 'invoices';
       payments: 'payments';
     };
@@ -1152,6 +1153,9 @@ export interface RoomBooking {
 export interface Order {
   id: number;
   user: number | User;
+  /**
+   * Két előadás egy rendelésben: az első; mind a Foglalások alatt.
+   */
   application?: (number | null) | Application;
   kind: 'workshop' | 'beginner' | 'show' | 'monthlyFee';
   status: 'pending' | 'paid' | 'expired' | 'canceled' | 'refunded' | 'partially_refunded';
@@ -1195,6 +1199,11 @@ export interface Order {
     address?: string | null;
   };
   token: string;
+  bookings?: {
+    docs?: (number | Application)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   invoices?: {
     docs?: (number | Invoice)[];
     hasNextPage?: boolean;
@@ -5057,6 +5066,7 @@ export interface OrdersSelect<T extends boolean = true> {
         address?: T;
       };
   token?: T;
+  bookings?: T;
   invoices?: T;
   payments?: T;
   updatedAt?: T;

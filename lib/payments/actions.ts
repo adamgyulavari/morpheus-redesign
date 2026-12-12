@@ -100,7 +100,7 @@ export async function courseCheckoutAction(_: CheckoutState, form: FormData): Pr
 /** Tickets for a show (`eloadas`: its public code; `jegyek`: how many). */
 export async function showCheckoutAction(_: CheckoutState, form: FormData): Promise<CheckoutState> {
   const c = await readCheckout(form, true);
-  const values = { ...c.values, jegyek: str(form, 'jegyek') };
+  const values = { ...c.values, jegyek: str(form, 'jegyek'), mindketto: str(form, 'mindketto') };
   if (!c.input) return { error: c.error, values };
   const show = await showByCode(c.payload, str(form, 'eloadas'));
   if (!show) return { error: c.ui.signupErrors.noShow, values };
@@ -111,6 +111,7 @@ export async function showCheckoutAction(_: CheckoutState, form: FormData): Prom
     seats: Number(values.jegyek) || 0,
     seatIds,
     replace: form.get('csere') === 'on',
+    pair: form.get('mindketto') === 'on',
     started: c.viewer ? null : await rememberedApplication(c.payload),
   });
   if (!r.ok) return { error: r.reason, values, seatsGone: 'seatsGone' in r, unfinished: 'unfinished' in r };

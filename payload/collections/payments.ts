@@ -64,7 +64,11 @@ export const Orders: CollectionConfig = {
       type: 'row',
       fields: [
         { ...relationship('user', 'Fiók', 'users', { required: true }), index: true },
-        { ...relationship('application', 'Jelentkezés', 'applications'), index: true },
+        {
+          ...relationship('application', 'Jelentkezés', 'applications'),
+          index: true,
+          admin: { description: 'Két előadás egy rendelésben: az első; mind a Foglalások alatt.' },
+        },
       ],
     },
     {
@@ -186,6 +190,15 @@ export const Orders: CollectionConfig = {
       name: 'refund',
       type: 'ui',
       admin: { components: { Field: '@/payload/admin/OrderRefund#OrderRefund' } },
+    },
+    {
+      // all the order's bookings (two shows together: both), by their \`order\`
+      name: 'bookings',
+      label: 'Foglalások',
+      type: 'join',
+      collection: 'applications',
+      on: 'order',
+      admin: { defaultColumns: ['name', 'kind', 'show', 'seats', 'status'] },
     },
     {
       name: 'invoices',

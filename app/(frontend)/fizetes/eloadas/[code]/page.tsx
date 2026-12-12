@@ -17,6 +17,7 @@ import {
   seatsTaken,
   showByCode,
   showFacts,
+  showInfo,
   ticketPrice,
 } from '@/lib/applications/shows';
 import { getCurrentUser, payloadClient } from '@/lib/auth';
@@ -27,7 +28,7 @@ import { showCheckoutAction } from '@/lib/payments/actions';
 import { showCheckoutPath } from '@/lib/payments/links';
 import { checkoutMe } from '@/lib/payments/me';
 import { resultUrl } from '@/lib/payments/orders';
-import { showOffer } from '@/lib/payments/prices';
+import { showOffer, showPair } from '@/lib/payments/prices';
 import { paymentProvider } from '@/lib/payments/providers';
 import { billingSettings } from '@/lib/payments/settings';
 import { unfinishedOrder } from '@/lib/payments/unfinished';
@@ -57,7 +58,9 @@ export default async function ShowCheckoutPage({ params }: Props) {
   ]);
   const state = showState(showFacts(s, taken.get(s.id) ?? 0), new Date());
   const price = ticketPrice(s);
-  const offer = price > 0 ? await showOffer(payload, s, viewer) : undefined;
+  // the show bought together with it ("Mindkét előadásra kérek jegyet"), if any
+  const pair = price > 0 ? await showPair(payload, s, viewer) : null;
+  const offer = price > 0 ? await showOffer(payload, s, viewer, new Date(), pair?.show) : undefined;
   // at most: the show's limit per booking, or fewer when fewer are left (and the line saying which)
   const limit = maxPerBookingOf(s, billing.showDefaults.maxPerBooking);
   const left = state.state === 'open' ? state.left : 0;
@@ -65,6 +68,8 @@ export default async function ShowCheckoutPage({ params }: Props) {
   const tooMany =
     left < limit ? fill(ui.signupRules.seatsLeft, { count: left }) : fill(ui.signupRules.seatsRange, { max: limit });
   const venue = typeof s.venue === 'object' ? s.venue : null;
+  const pairInfo = pair && showInfo(pair.show);
+  const pairMax = pair && Math.min(max, pair.left, pair.limit);
   const loginHref = `/belepes?vissza=${encodeURIComponent(showCheckoutPath(s.code ?? ''))}`;
   // a seated show: the map and the seats taken; back with an order not yet paid, that is offered first
   const seating = seatingOf(s);
@@ -118,6 +123,28 @@ export default async function ShowCheckoutPage({ params }: Props) {
           hidden={{ eloadas: s.code ?? '' }}
           price={price}
           offer={offer}
+          pair={
+            pair && pairInfo && pairMax !== null
+              ? {
+                  badge: fill(ui.showBooking.pairBadge, { percent: pair.percent }),
+                  label: ui.showBooking.pairSwitch,
+                  about: [
+                    fill(ui.showBooking.pairWith, { title: pairInfo.title }),
+                    [pairInfo.when, pairInfo.place === venue?.name ? ui.showBooking.pairSamePlace : pairInfo.place]
+                      .filter(Boolean)
+                      .join(' · '),
+                  ],
+                  seatsNote: ui.showBooking.pairSeats,
+                  titles: [production.title, pairInfo.title],
+                  lineText: ui.showBooking.pairLine,
+                  max: pairMax,
+                  tooMany:
+                    pairMax < Math.min(limit, pair.limit)
+                      ? fill(ui.signupRules.seatsLeft, { count: pairMax })
+                      : fill(ui.signupRules.seatsRange, { max: pairMax }),
+                }
+              : undefined
+          }
           perSeat={{
             max,
             tooMany,

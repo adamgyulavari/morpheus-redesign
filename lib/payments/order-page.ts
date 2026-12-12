@@ -106,15 +106,12 @@ export async function stillPayable(payload: Payload, applicationIds: readonly nu
       live.push(id);
       continue;
     }
-    const order = (
-      await payload.find({
-        collection: 'orders',
-        where: { and: [{ application: { equals: id } }, { status: { equals: 'pending' } }] },
-        sort: '-createdAt',
-        depth: 0,
-        limit: 1,
-      })
-    ).docs[0];
+    // its own order (two shows bought together: the order of both)
+    const orderId = relId(a.order);
+    const found = orderId
+      ? await payload.findByID({ collection: 'orders', id: orderId, depth: 0, disableErrors: true })
+      : null;
+    const order = found?.status === 'pending' ? found : undefined;
     let payment = order ? await latestPayment(payload, order) : undefined;
     if (!order || (payment?.status !== 'open' && payment?.status !== 'pending')) continue;
     await applyPaymentUpdate(payload, payment.providerPaymentId, 'return', now).catch((err) =>

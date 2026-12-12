@@ -5,7 +5,7 @@
  * range is kept while typing and set to the nearest allowed one when the field is left, with
  * `tooMany` saying why. Arrow keys step by one. `name`: the count is sent with the form under it.
  */
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 
 const clamp = (n: number, max: number) => Math.min(Math.max(1, max), Math.max(1, n));
 
@@ -19,7 +19,7 @@ export default function CountStepper({
 }: {
   count: number;
   max: number;
-  label: string;
+  label: ReactNode;
   /** Under the field when more was typed than `max` (e.g. "Egyszerre 1–30 jegyet foglalhatsz."). */
   tooMany: string;
   name?: string;

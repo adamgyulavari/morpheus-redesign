@@ -9,7 +9,7 @@ import type { Payload, PayloadRequest } from 'payload';
 import { dbOf } from '@/payload/db';
 import { siteUrl } from '@/payload/email';
 import { relId } from '@/payload/rel';
-import type { Order } from '@/payload-types';
+import type { Application, Order } from '@/payload-types';
 
 export type Result<T = object> = ({ ok: true } & T) | { ok: false; reason: string };
 
@@ -23,13 +23,37 @@ export async function lockOrder(req: PayloadRequest, id: number): Promise<Order>
   return req.payload.findByID({ collection: 'orders', id, depth: 0, req });
 }
 
-/** Order paid, application registered (its hold ends). Inside the order's lock. */
+/**
+ * The order's applications: one, or several bought together (two shows), each pointing at the
+ * order. `order.application` is the first (orders from before have only that).
+ */
+export async function orderApplications(
+  payload: Payload,
+  order: Pick<Order, 'id' | 'application'>,
+  req?: PayloadRequest,
+): Promise<Application[]> {
+  const { docs } = await payload.find({
+    collection: 'applications',
+    where: { order: { equals: order.id } },
+    sort: 'id',
+    depth: 0,
+    limit: 20,
+    pagination: false,
+    overrideAccess: true,
+    req,
+  });
+  const first = relId(order.application);
+  if (!first || docs.some((a) => a.id === first)) return docs;
+  const a = await payload.findByID({ collection: 'applications', id: first, depth: 0, disableErrors: true, req });
+  return a ? [a, ...docs] : docs;
+}
+
+/** Order paid, its applications registered (their hold ends). Inside the order's lock. */
 export async function confirmOrder(req: PayloadRequest, order: Order) {
-  const applicationId = relId(order.application);
-  if (applicationId)
+  for (const a of await orderApplications(req.payload, order, req))
     await req.payload.update({
       collection: 'applications',
-      id: applicationId,
+      id: a.id,
       data: { status: 'registered', holdUntil: null, cancelReason: null, cancelledAt: null },
       req,
     });
@@ -41,18 +65,16 @@ export async function confirmOrder(req: PayloadRequest, order: Order) {
   });
 }
 
-/** The order's held application lets its place go. */
+/** The order's held applications let their places go. */
 export async function releaseHold(req: PayloadRequest, order: Order, reason: string) {
-  const id = relId(order.application);
-  if (!id) return;
-  const a = await req.payload.findByID({ collection: 'applications', id, depth: 0, req });
-  if (a.status === 'held')
-    await req.payload.update({
-      collection: 'applications',
-      id,
-      data: { status: 'cancelled', cancelReason: reason, holdUntil: null },
-      req,
-    });
+  for (const a of await orderApplications(req.payload, order, req))
+    if (a.status === 'held')
+      await req.payload.update({
+        collection: 'applications',
+        id: a.id,
+        data: { status: 'cancelled', cancelReason: reason, holdUntil: null },
+        req,
+      });
 }
 
 /** An unpaid order whose hold ran out (by its date — nothing marks it). */
