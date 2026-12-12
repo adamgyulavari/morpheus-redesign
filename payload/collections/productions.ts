@@ -275,7 +275,7 @@ export const Productions: CollectionConfig = {
 };
 
 /** A booking field's starting value: the default from Fizetési beállítások. */
-const showDefault = (key: 'price' | 'seats') =>
+const showDefault = (key: 'price' | 'seats' | 'maxPerBooking') =>
   // Payload awaits it, though its type says otherwise
   (async ({ req }: { req: PayloadRequest }) =>
     (await billingSettings(req.payload)).showDefaults[key]) as unknown as (args: { req: PayloadRequest }) => number;
@@ -488,6 +488,18 @@ export const Shows: CollectionConfig = {
                 description:
                   'Az alapérték a Fizetési beállításokból. Számozott helyeknél automatikus: a nézőtér székei, a zárolt nélkül.',
                 condition: (_, s) => s?.seating !== 'seated',
+              },
+            },
+            {
+              name: 'maxPerBooking',
+              label: 'Jegy foglalásonként legfeljebb',
+              type: 'number',
+              min: 1,
+              defaultValue: showDefault('maxPerBooking'),
+              validate: requiredWhenInternal,
+              admin: {
+                description:
+                  'Az alapérték a Fizetési beállításokból. Nagyobb csoportnak emeld meg; a fizetésig ennyi helyet tartunk egy vásárlónak.',
               },
             },
           ],

@@ -14,10 +14,10 @@ import { fill } from '@/lib/format';
 import { checkoutAction } from '@/lib/payments/actions';
 import { checkoutPath } from '@/lib/payments/links';
 import { checkoutMe } from '@/lib/payments/me';
+import { workshopPrice } from '@/lib/payments/prices';
 import { paymentProvider } from '@/lib/payments/providers';
 import { billingSettings } from '@/lib/payments/settings';
 import { sessionByCode } from '@/lib/payments/target';
-import { workshopPrice } from '@/lib/payments/workshop-price';
 import type { Session } from '@/payload-types';
 
 // per visitor and per moment (places, holds), never cached

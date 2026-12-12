@@ -13,11 +13,11 @@ import type { Order, Payment } from '@/payload-types';
 
 import { sendStaffAlert } from './notify';
 import { confirmOrder, lockOrder, queueFollowUps, releaseHold } from './orders';
+import { atPaidPrice } from './prices';
 import { paymentProvider } from './providers';
 import { afterOrderRefund, refundAutomatically, refundedOf, refundRows } from './refunds';
 import { sameTarget } from './target';
 import { movesForward, type ProviderStatus, paidOrLater } from './types';
-import { atPaidPrice } from './workshop-price';
 
 type Effect =
   | { type: 'paid'; orderId: number }

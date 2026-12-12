@@ -12,7 +12,7 @@ import { type ReactNode, useActionState, useState } from 'react';
 import { Card } from '@/components/account/Card';
 import BillingFields from '@/components/forms/BillingFields';
 import Checkbox from '@/components/forms/Checkbox';
-import CountOptions from '@/components/forms/CountOptions';
+import CountStepper from '@/components/forms/CountStepper';
 import { RequiredMarks } from '@/components/forms/Field';
 import Honeypot from '@/components/forms/Honeypot';
 import Notice from '@/components/forms/Notice';
@@ -27,6 +27,7 @@ import { fill, formatHuf } from '@/lib/format';
 import type { CheckoutState } from '@/lib/payments/actions';
 import type { CheckoutMe } from '@/lib/payments/me';
 import type { PaymentProvider } from '@/lib/payments/types';
+import { discountNote, type PriceOffer, priceFor } from '@/lib/pricing/offer';
 
 /** A way to pay (a kezdő course's price option): what is due now, of the total. */
 export type PayOption = { id: string; label: string; due: number; total: number; parts: number; note?: string };
@@ -40,10 +41,12 @@ type Props = {
   /** A fixed price, or a choice of options. */
   price?: number;
   /** Tickets: `price` is one ticket's, the person picks how many (sent as `jegyek`); `loginAfter`: the "Van már fiókod?" line's end. */
-  perSeat?: { max: number; label: string; loginAfter: string };
+  perSeat?: { max: number; label: string; loginAfter: string; tooMany: string };
   options?: PayOption[];
   /** A lower price for this person (a student's Nyitott Műhely): the full price crossed out, and why. */
   discount?: { listPrice: number; note: string };
+  /** Tickets: priced here for the count shown (its coupons, e.g. from 10 tickets); `quantity`: a fixed count (seats chosen on the map). */
+  offer?: PriceOffer & { quantity?: number };
   defaultOption?: string;
   loginHref: string;
   /** The order: when (the card's heading), where, the places note (server-rendered). */
@@ -64,7 +67,8 @@ export default function CheckoutForm({
   price = 0,
   perSeat,
   options,
-  discount,
+  discount: fixedDiscount,
+  offer,
   defaultOption,
   loginHref,
   summary,
@@ -76,9 +80,15 @@ export default function CheckoutForm({
   const [optionId, setOptionId] = useState(state.values?.opcio ?? defaultOption ?? options?.[0]?.id ?? '');
   const chosen = options?.find((o) => o.id === optionId);
   const [seats, setSeats] = useState(Number(state.values?.jegyek) || 1);
-  const due = options ? (chosen?.due ?? 0) : price * (perSeat ? seats : 1);
+  const priced = offer ? priceFor(offer, perSeat ? seats : (offer.quantity ?? 1)) : null;
+  const due = options ? (chosen?.due ?? 0) : priced ? priced.total : price * (perSeat ? seats : 1);
   const v = (name: string) => state.values?.[name];
   const { checkout: t, profile, common, showBooking } = useUi();
+  // the tickets' own price (its coupons) when there is one, else the page's fixed discount
+  const ticketDiscount = priced?.discounts.length
+    ? { listPrice: priced.list, note: discountNote(priced, (d) => fill(t.discount, d)) }
+    : undefined;
+  const discount = priced ? ticketDiscount : fixedDiscount;
   const link = (href: string) => (chunk: string) => (
     <Link href={href} className="link font-semibold text-ink" target="_blank">
       {chunk}
@@ -161,17 +171,14 @@ export default function CheckoutForm({
             </fieldset>
           )}
           {perSeat && (
-            <label className="flex items-center justify-between gap-4 text-[15px] font-semibold">
-              {perSeat.label}
-              <select
-                className="field w-[96px]"
-                name="jegyek"
-                value={seats}
-                onChange={(e) => setSeats(Number(e.target.value))}
-              >
-                <CountOptions max={perSeat.max} />
-              </select>
-            </label>
+            <CountStepper
+              count={seats}
+              max={perSeat.max}
+              label={perSeat.label}
+              tooMany={perSeat.tooMany}
+              name="jegyek"
+              onChange={setSeats}
+            />
           )}
           <div className="flex items-center justify-between gap-4 border-y border-line py-4">
             <span className="text-[16px] font-semibold leading-none">

@@ -1009,6 +1009,10 @@ export interface Show {
      */
     seats?: number | null;
     /**
+     * Az alapérték a Fizetési beállításokból. Nagyobb csoportnak emeld meg; a fizetésig ennyi helyet tartunk egy vásárlónak.
+     */
+    maxPerBooking?: number | null;
+    /**
      * Bekapcsolva nyílik meg a jegyvásárlás (új időpontnál szándékosan kell bekapcsolni). Kikapcsolva a foglalás szünetel: az időpont látszik, a gomb nem.
      */
     open?: boolean | null;
@@ -3677,6 +3681,7 @@ export interface ShowsSelect<T extends boolean = true> {
         seating?: T;
         price?: T;
         seats?: T;
+        maxPerBooking?: T;
         open?: T;
         seatMap?: T;
         blocked?:

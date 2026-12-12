@@ -97,6 +97,12 @@ export function showFacts(s: Show, taken: number): ShowFacts {
 /** A ticket's price (0: free registration). */
 export const ticketPrice = (s: Pick<Show, 'booking'>) => Math.max(0, Math.round(s.booking?.price ?? 0));
 
+/** At most this many tickets in one booking: the show's own limit, else the default (Fizetési beállítások). */
+export const maxPerBookingOf = (s: Pick<Show, 'booking'>, fallback: number) => {
+  const own = s.booking?.maxPerBooking;
+  return typeof own === 'number' && own >= 1 ? Math.round(own) : fallback;
+};
+
 /** The show by its public code (its booking link), if it is booked on the site. */
 export async function showByCode(payload: Payload, code: string) {
   if (!code || code.length > 32) return null;

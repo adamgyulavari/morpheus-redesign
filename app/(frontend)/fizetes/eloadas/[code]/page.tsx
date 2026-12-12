@@ -11,7 +11,14 @@ import { ticketText } from '@/components/ShowButton';
 import SeatedCheckout from '@/components/seating/SeatedCheckout';
 import { showState } from '@/lib/applications/rules';
 import { seatingOf, seatState } from '@/lib/applications/seats';
-import { ownTicketCount, seatsTaken, showByCode, showFacts, ticketPrice } from '@/lib/applications/shows';
+import {
+  maxPerBookingOf,
+  ownTicketCount,
+  seatsTaken,
+  showByCode,
+  showFacts,
+  ticketPrice,
+} from '@/lib/applications/shows';
 import { getCurrentUser, payloadClient } from '@/lib/auth';
 import { getUi } from '@/lib/data';
 import { showDateLine } from '@/lib/dates';
@@ -20,6 +27,7 @@ import { showCheckoutAction } from '@/lib/payments/actions';
 import { showCheckoutPath } from '@/lib/payments/links';
 import { checkoutMe } from '@/lib/payments/me';
 import { resultUrl } from '@/lib/payments/orders';
+import { showOffer } from '@/lib/payments/prices';
 import { paymentProvider } from '@/lib/payments/providers';
 import { billingSettings } from '@/lib/payments/settings';
 import { unfinishedOrder } from '@/lib/payments/unfinished';
@@ -49,6 +57,13 @@ export default async function ShowCheckoutPage({ params }: Props) {
   ]);
   const state = showState(showFacts(s, taken.get(s.id) ?? 0), new Date());
   const price = ticketPrice(s);
+  const offer = price > 0 ? await showOffer(payload, s, viewer) : undefined;
+  // at most: the show's limit per booking, or fewer when fewer are left (and the line saying which)
+  const limit = maxPerBookingOf(s, billing.showDefaults.maxPerBooking);
+  const left = state.state === 'open' ? state.left : 0;
+  const max = Math.min(left, limit);
+  const tooMany =
+    left < limit ? fill(ui.signupRules.seatsLeft, { count: left }) : fill(ui.signupRules.seatsRange, { max: limit });
   const venue = typeof s.venue === 'object' ? s.venue : null;
   const loginHref = `/belepes?vissza=${encodeURIComponent(showCheckoutPath(s.code ?? ''))}`;
   // a seated show: the map and the seats taken; back with an order not yet paid, that is offered first
@@ -81,8 +96,10 @@ export default async function ShowCheckoutPage({ params }: Props) {
           map={seating.map}
           unavailable={seats.unavailable}
           unfinished={unfinished}
-          max={Math.min(state.left, billing.showDefaults.maxPerBooking)}
+          max={max}
+          tooMany={tooMany}
           price={price}
+          offer={offer}
           title={showDateLine(String(s.date).slice(0, 10), s.time)}
           lines={venue ? [venue.name] : []}
           action={showCheckoutAction}
@@ -100,8 +117,10 @@ export default async function ShowCheckoutPage({ params }: Props) {
           action={showCheckoutAction}
           hidden={{ eloadas: s.code ?? '' }}
           price={price}
+          offer={offer}
           perSeat={{
-            max: Math.min(state.left, billing.showDefaults.maxPerBooking),
+            max,
+            tooMany,
             label: ui.showBooking.seats,
             loginAfter: ui.showBooking.checkoutLoginAfter,
           }}

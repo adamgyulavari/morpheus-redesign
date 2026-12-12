@@ -10,7 +10,7 @@ import { headers } from 'next/headers';
 import { bookingWithoutSeats, giveLateSeats } from '@/lib/applications/late-seats';
 import { canBookShow } from '@/lib/applications/rules';
 import { checkSeats, seatState } from '@/lib/applications/seats';
-import { ownHeldBookings, seatsTaken, showByCode, showFacts } from '@/lib/applications/shows';
+import { maxPerBookingOf, ownHeldBookings, seatsTaken, showByCode, showFacts } from '@/lib/applications/shows';
 import { getCurrentUser, payloadClient } from '@/lib/auth';
 import { say } from '@/lib/messages';
 import { allow, clientIp } from '@/payload/magic-link';
@@ -42,7 +42,7 @@ export async function checkSeatsAction(code: string, seats: string[]): Promise<{
   const show = await showByCode(payload, code);
   if (!show || !Array.isArray(seats) || seats.some((s) => typeof s !== 'string'))
     return { ok: false, error: ui.checkoutErrors.invalid };
-  const { maxPerBooking } = (await billingSettings(payload)).showDefaults;
+  const maxPerBooking = maxPerBookingOf(show, (await billingSettings(payload)).showDefaults.maxPerBooking);
   const taken = (await seatsTaken(payload, [show.id])).get(show.id) ?? 0;
   // the count rule as at the checkout (open, not past, not more than one booking may have)
   const verdict = canBookShow(showFacts(show, 0), seats.length, maxPerBooking, new Date());

@@ -26,7 +26,15 @@ import {
   workshopInfo,
 } from '@/lib/applications/server';
 import { applicationSettings } from '@/lib/applications/settings';
-import { ownHeldBookings, ownHeldSeats, seatsTaken, showFacts, showInfo, ticketPrice } from '@/lib/applications/shows';
+import {
+  maxPerBookingOf,
+  ownHeldBookings,
+  ownHeldSeats,
+  seatsTaken,
+  showFacts,
+  showInfo,
+  ticketPrice,
+} from '@/lib/applications/shows';
 import { say } from '@/lib/messages';
 import { type OrderPrice, plainPrice } from '@/lib/pricing/server';
 import { errorMessage } from '@/lib/rooms/server';
@@ -39,10 +47,10 @@ import { type Billing, clean, validateBilling } from './billing';
 import { sendPaymentLink } from './notify';
 import { cancelOrder, stillPayable } from './order-page';
 import { confirmOrder, lapsed, lockOrder, orderByToken, queueFollowUps, type Result, resultUrl } from './orders';
+import { accountPrice, pricingOf, repriced, showPrice, workshopPrice } from './prices';
 import { paymentProvider } from './providers';
 import { billingSettings } from './settings';
 import { courseTarget, targetOf } from './target';
-import { accountPrice, pricingOf, repriced, workshopPrice } from './workshop-price';
 
 type Started =
   | Result<{ token: string; checkoutUrl: string | null }>
@@ -173,7 +181,7 @@ export async function checkoutShow(
   const s = await payload.findByID({ collection: 'shows', id: input.showId, depth: 1, disableErrors: true });
   if (s?.bookingMode !== 'internal' || ticketPrice(s) === 0)
     return { ok: false, reason: ui.checkoutErrors.showNotThisWay };
-  const { maxPerBooking } = (await billingSettings(payload)).showDefaults;
+  const maxPerBooking = maxPerBookingOf(s, (await billingSettings(payload)).showDefaults.maxPerBooking);
   // their own hold (another number of tickets) is replaced: its seats are theirs to take
   const own = await ownHeldSeats(payload, s.id, viewer?.email ?? input.email);
   const taken = ((await seatsTaken(payload, [s.id])).get(s.id) ?? 0) - own;
@@ -212,10 +220,7 @@ export async function checkoutShow(
     context: seated ? { seatIds: ids } : undefined,
     info,
     application: { kind: 'show', show: s.id, seats: input.seats },
-    order: {
-      kind: 'show',
-      ...plainPrice(`${info.title} — ${info.when} (${input.seats} jegy)`, ticketPrice(s) * input.seats, input.seats),
-    },
+    order: { kind: 'show', ...(await showPrice(payload, s, input.seats, viewer, now)).order },
   });
 }
 
