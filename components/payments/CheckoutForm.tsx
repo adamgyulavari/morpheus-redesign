@@ -62,6 +62,8 @@ type Props = {
 
 /** The switch's texts and the count allowed with both (the page's). */
 export type ShowPair = {
+  /** The other show's code: sent as `mindketto` (the server books that one or none). */
+  code: string;
   badge: string;
   label: string;
   /** The other show: its title, then when (and where, if not the same place). */
@@ -97,7 +99,7 @@ export default function CheckoutForm({
   const [optionId, setOptionId] = useState(state.values?.opcio ?? defaultOption ?? options?.[0]?.id ?? '');
   const chosen = options?.find((o) => o.id === optionId);
   const [seats, setSeats] = useState(Number(state.values?.jegyek) || 1);
-  const [both, setBoth] = useState(Boolean(pair) && state.values?.mindketto === 'on');
+  const [both, setBoth] = useState(Boolean(pair) && Boolean(state.values?.mindketto));
   const counting = perSeat && (both && pair ? { ...perSeat, max: pair.max, tooMany: pair.tooMany } : perSeat);
   const priced = offer ? priceFor(offer, perSeat ? seats : (offer.quantity ?? 1), both) : null;
   const due = options ? (chosen?.due ?? 0) : priced ? priced.total : price * (perSeat ? seats : 1);
@@ -195,7 +197,7 @@ export default function CheckoutForm({
             </fieldset>
           )}
           {pair && <PairSwitch pair={pair} on={both} onChange={turn} />}
-          {both && <input type="hidden" name="mindketto" value="on" />}
+          {both && pair && <input type="hidden" name="mindketto" value={pair.code} />}
           {counting && (
             <CountStepper
               count={seats}
@@ -262,6 +264,11 @@ export default function CheckoutForm({
               <span>
                 {showBooking.unfinishedChange}
                 <span className="block font-normal text-ink2">{showBooking.unfinishedChangeNote}</span>
+                {state.unfinishedAlso && (
+                  <span className="block font-normal text-ink2">
+                    {fill(showBooking.pairChangeNote, { title: state.unfinishedAlso })}
+                  </span>
+                )}
               </span>
             </label>
           )}

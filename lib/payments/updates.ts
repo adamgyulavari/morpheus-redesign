@@ -12,7 +12,7 @@ import { relId } from '@/payload/rel';
 import type { Application, Order, Payment } from '@/payload-types';
 
 import { sendStaffAlert } from './notify';
-import { confirmOrder, lockOrder, orderApplications, queueFollowUps, releaseHold } from './orders';
+import { confirmOrder, lockOrder, lockShows, orderApplications, queueFollowUps, releaseHold } from './orders';
 import { atPaidPrice } from './prices';
 import { paymentProvider } from './providers';
 import { afterOrderRefund, refundAutomatically, refundedOf, refundRows } from './refunds';
@@ -151,6 +151,10 @@ export async function applyPaymentUpdate(
 async function mayKeepPlace(req: PayloadRequest, order: Order, now: Date): Promise<boolean> {
   const all = await orderApplications(req.payload, order, req);
   if (!all.length) return false;
+  await lockShows(
+    req,
+    all.map((a) => relId(a.show)),
+  );
   for (const a of all) if (!(await mayKeep(req, a, now))) return false;
   return true;
 }

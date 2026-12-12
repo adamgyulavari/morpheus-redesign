@@ -282,6 +282,9 @@ const SITE = {
       pairSeats: 'Két előadás együtt: a jegyek száma alatt',
       pairLine: 'Két előadás együtt: tétel az ár felett — {title} = cím, {count} = jegy',
       pairGone: { long: 'Két előadás együtt: a másikra közben már nem lehet így jegyet venni' },
+      pairChangeNote: {
+        long: 'Folyamatban lévő rendelés két előadásra: a módosítás a másikat is törli — {title} = a másik előadás',
+      },
     },
   ],
   googleLogin: [

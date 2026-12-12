@@ -8,7 +8,7 @@ import type { Payload, PayloadRequest } from 'payload';
 
 import { showState } from '@/lib/applications/rules';
 import { seatingOf } from '@/lib/applications/seats';
-import { maxPerBookingOf, seatsTaken, showFacts, showInfo, ticketPrice } from '@/lib/applications/shows';
+import { maxPerBookingOf, ownHeldSeats, seatsTaken, showFacts, showInfo, ticketPrice } from '@/lib/applications/shows';
 import { type PriceLine, priceOrder, withDiscounts } from '@/lib/pricing/engine';
 import type { PriceOffer } from '@/lib/pricing/offer';
 import { activeCoupons, buyerOf, type OrderPrice, orderPrice, priceLines, samePrice } from '@/lib/pricing/server';
@@ -80,7 +80,9 @@ export async function showPair(
   s: Show,
   user: Buyer,
   now = new Date(),
-): Promise<{ show: Show; left: number; limit: number; percent: number } | null> {
+  /** `only`: this show or none (the one the page offered); `email`: the person's own holds count as free. */
+  opts: { only?: number; email?: string } = {},
+): Promise<{ show: Show; left: number; taken: number; limit: number; percent: number } | null> {
   if (s.bookingMode !== 'internal' || ticketPrice(s) === 0 || seatingOf(s)) return null;
   const coupons = (await activeCoupons(payload)).filter(
     (c) =>
@@ -88,7 +90,9 @@ export async function showPair(
       c.scope.shows.includes(s.id) &&
       c.conditions.some((k) => k.type === 'minItems' && k.count >= 2),
   );
-  const ids = [...new Set(coupons.flatMap((c) => c.scope.shows))].filter((id) => id !== s.id);
+  const ids = [...new Set(coupons.flatMap((c) => c.scope.shows))].filter(
+    (id) => id !== s.id && (opts.only === undefined || id === opts.only),
+  );
   if (!ids.length) return null;
   const { docs } = await payload.find({
     collection: 'shows',
@@ -105,14 +109,17 @@ export async function showPair(
   const fallback = (await billingSettings(payload)).showDefaults.maxPerBooking;
   for (const o of docs) {
     if (o.bookingMode !== 'internal' || ticketPrice(o) === 0 || seatingOf(o)) continue;
-    const state = showState(showFacts(o, taken.get(o.id) ?? 0), now);
+    const own = opts.email ? await ownHeldSeats(payload, o.id, opts.email) : 0;
+    const takenThere = (taken.get(o.id) ?? 0) - own;
+    const state = showState(showFacts(o, takenThere), now);
     if (state.state !== 'open') continue;
     // the coupon applies to the two together (its dates, its other conditions, this person)
     const lines = [showLine(s, 1), showLine(o, 1)];
     const applying = coupons.filter((c) => c.scope.shows.includes(o.id));
     const priced = priceOrder({ lines, coupons: applying, buyer: buyerOf(user), now });
     const percent = priced.discounts.reduce((sum, d) => sum + d.percent, 0);
-    if (percent > 0) return { show: o, left: state.left, limit: maxPerBookingOf(o, fallback), percent };
+    if (percent > 0)
+      return { show: o, left: state.left, taken: takenThere, limit: maxPerBookingOf(o, fallback), percent };
   }
   return null;
 }

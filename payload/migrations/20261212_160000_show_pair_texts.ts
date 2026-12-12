@@ -9,6 +9,7 @@ const PAIR_TEXTS = {
   pairSamePlace: 'ugyanitt',
   pairSeats: 'mindkét előadásra',
   pairLine: '{title}, {count} jegy',
+  pairChangeNote: 'Ez a rendelés erre is szól: {title}. Ha módosítod, az a foglalás is törlődik.',
   pairGone: 'A másik előadásra közben már nem lehet így jegyet venni. Töltsd újra az oldalt, vagy vegyél jegyet csak erre.',
 };
 

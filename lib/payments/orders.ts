@@ -6,6 +6,7 @@
 import { sql } from '@payloadcms/db-postgres';
 import type { Payload, PayloadRequest } from 'payload';
 
+import { showInfo } from '@/lib/applications/shows';
 import { dbOf } from '@/payload/db';
 import { siteUrl } from '@/payload/email';
 import { relId } from '@/payload/rel';
@@ -46,6 +47,17 @@ export async function orderApplications(
   if (!first || docs.some((a) => a.id === first)) return docs;
   const a = await payload.findByID({ collection: 'applications', id: first, depth: 0, disableErrors: true, req });
   return a ? [a, ...docs] : docs;
+}
+
+/**
+ * Shows' rows locked (FOR UPDATE) in ascending id order, before their bookings are counted: two
+ * shows bought together lock both the same way, whichever page the buyer came from.
+ */
+export async function lockShows(req: PayloadRequest, ids: readonly (number | null | undefined)[]) {
+  const sorted = [...new Set(ids.filter((id): id is number => typeof id === 'number'))].sort((a, b) => a - b);
+  if (sorted.length < 2) return;
+  const db = await dbOf(req.payload, req);
+  for (const id of sorted) await db.execute(sql`SELECT id FROM shows WHERE id = ${id} FOR UPDATE`);
 }
 
 /** Order paid, its applications registered (their hold ends). Inside the order's lock. */
@@ -97,4 +109,20 @@ export const FOLLOW_UP_QUEUE = 'payments';
 /** After paying: the `orderPaid` job (after-paid.ts). */
 export async function queueFollowUps(payload: Payload, orderId: number) {
   await payload.jobs.queue({ task: 'orderPaid', input: { orderId }, queue: FOLLOW_UP_QUEUE });
+}
+
+/** Orders' other shows (bought together), by title: changing them gives those up too. */
+export async function otherShowsOf(
+  payload: Payload,
+  orders: Pick<Order, 'id' | 'application'>[],
+  exclude: number[],
+): Promise<string | undefined> {
+  const titles: string[] = [];
+  for (const o of orders)
+    for (const a of await orderApplications(payload, o)) {
+      if (exclude.includes(relId(a.show) ?? 0)) continue;
+      const s = await payload.findByID({ collection: 'shows', id: relId(a.show) ?? 0, depth: 1, disableErrors: true });
+      if (s) titles.push(showInfo(s).title);
+    }
+  return titles.length ? titles.join(', ') : undefined;
 }

@@ -16,7 +16,7 @@ import type { Order, Payment } from '@/payload-types';
 import { sendLateRefund, sendStaffAlert } from './notify';
 import { lockOrder, orderApplications, type Result } from './orders';
 import { paymentProvider } from './providers';
-import { targetOf } from './target';
+import { targetOf, together } from './target';
 import { type ProviderStatus, paidOrLater } from './types';
 
 type RefundRow = NonNullable<Payment['refunds']>[number];
@@ -152,14 +152,14 @@ export async function refundAutomatically(payload: Payload, orderId: number, pay
     return;
   }
   await markOrderRefunded(payload, orderId, true);
-  const application = typeof order.application === 'object' ? order.application : null;
-  if (application)
-    await sendLateRefund(
-      payload,
-      applicantOf(application),
-      (await targetOf(payload, application, new Date())).info,
-      amount,
-    );
+  // two shows bought together: the e-mail names both
+  const all = await orderApplications(payload, order);
+  const first = all[0];
+  if (first) {
+    const infos = [];
+    for (const a of all) infos.push((await targetOf(payload, a, new Date())).info);
+    await sendLateRefund(payload, applicantOf(first), together(infos), amount);
+  }
   await sendStaffAlert(payload, settings, 'automatikus visszatérítés', [
     `A rendelés #${orderId} (${order.label}) fizetése a foglalási idő lejárta után érkezett, és a hely már betelt: ${formatHuf(amount)}-ot automatikusan visszautaltunk, a jelentkezőt értesítettük.`,
   ]);

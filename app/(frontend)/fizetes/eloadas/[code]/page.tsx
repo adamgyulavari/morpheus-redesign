@@ -59,7 +59,7 @@ export default async function ShowCheckoutPage({ params }: Props) {
   const state = showState(showFacts(s, taken.get(s.id) ?? 0), new Date());
   const price = ticketPrice(s);
   // the show bought together with it ("Mindkét előadásra kérek jegyet"), if any
-  const pair = price > 0 ? await showPair(payload, s, viewer) : null;
+  const pair = price > 0 ? await showPair(payload, s, viewer, new Date(), { email: viewer?.email }) : null;
   const offer = price > 0 ? await showOffer(payload, s, viewer, new Date(), pair?.show) : undefined;
   // at most: the show's limit per booking, or fewer when fewer are left (and the line saying which)
   const limit = maxPerBookingOf(s, billing.showDefaults.maxPerBooking);
@@ -83,6 +83,7 @@ export default async function ShowCheckoutPage({ params }: Props) {
     seats: found.seats,
     lines: found.lines,
     seatIds: found.seatIds,
+    also: found.also,
   };
 
   return (
@@ -126,6 +127,7 @@ export default async function ShowCheckoutPage({ params }: Props) {
           pair={
             pair && pairInfo && pairMax !== null
               ? {
+                  code: pair.show.code ?? '',
                   badge: fill(ui.showBooking.pairBadge, { percent: pair.percent }),
                   label: ui.showBooking.pairSwitch,
                   about: [
