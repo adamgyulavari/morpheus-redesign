@@ -81,6 +81,7 @@ export interface Config {
     users: User;
     contactPeople: ContactPerson;
     orders: Order;
+    coupons: Coupon;
     payments: Payment;
     invoices: Invoice;
     ctaBands: CtaBand;
@@ -136,6 +137,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     contactPeople: ContactPeopleSelect<false> | ContactPeopleSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    coupons: CouponsSelect<false> | CouponsSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
     invoices: InvoicesSelect<false> | InvoicesSelect<true>;
     ctaBands: CtaBandsSelect<false> | CtaBandsSelect<true>;
@@ -1155,6 +1157,24 @@ export interface Order {
    * Ennyit fizet kártyával.
    */
   amountDue: number;
+  items?:
+    | {
+        label?: string | null;
+        quantity?: number | null;
+        unitPrice?: number | null;
+        total?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  discounts?:
+    | {
+        coupon?: (number | null) | Coupon;
+        label?: string | null;
+        percent?: number | null;
+        amount?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   expiresAt?: string | null;
   paidAt?: string | null;
   plan?: {
@@ -1181,6 +1201,78 @@ export interface Order {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Minden kedvezmény itt van. Az automatikusak maguktól érvényesek, ha a feltételeik teljesülnek; egy tételen a százalékok összeadódnak. A már leadott rendelések nem változnak.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons".
+ */
+export interface Coupon {
+  id: number;
+  /**
+   * Ezt látja a vásárló a fizetésnél és a számlán, pl. „Morpheus hallgató”.
+   */
+  label: string;
+  active?: boolean | null;
+  value: {
+    type: 'percent';
+    amount: number;
+  };
+  scope: {
+    kinds: ('workshop' | 'beginner' | 'show' | 'monthlyFee')[];
+    /**
+     * Üresen: minden előadásra.
+     */
+    shows?: (number | Show)[] | null;
+  };
+  /**
+   * Mind teljesüljön. Üresen: mindig.
+   */
+  conditions?:
+    | (
+        | {
+            /**
+             * Csak belépve: pl. Hallgató a Morpheus hallgatóinak.
+             */
+            role: 'admin' | 'staff' | 'student' | 'guest';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'role';
+          }
+        | {
+            /**
+             * A hatókör tételeiből ennyi különböző van a rendelésben, pl. 2: a két kiválasztott előadás együtt.
+             */
+            count: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'minItems';
+          }
+        | {
+            /**
+             * Csak az a tétel kap kedvezményt, amelyből legalább ennyi van, pl. 10 jegy.
+             */
+            count: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'minQuantity';
+          }
+      )[]
+    | null;
+  trigger: 'automatic' | 'code';
+  /**
+   * A vásárló ezt adja meg. Kis- és nagybetű mindegy.
+   */
+  code?: string | null;
+  validFrom?: string | null;
+  validUntil?: string | null;
+  /**
+   * Üresen: bárkinek.
+   */
+  owner?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -1249,6 +1341,15 @@ export interface Payment {
         note?: string | null;
         id?: string | null;
       }[]
+    | null;
+  pricing?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
     | null;
   raw?:
     | {
@@ -3381,6 +3482,10 @@ export interface PayloadLockedDocument {
         value: number | Order;
       } | null)
     | ({
+        relationTo: 'coupons';
+        value: number | Coupon;
+      } | null)
+    | ({
         relationTo: 'payments';
         value: number | Payment;
       } | null)
@@ -4909,6 +5014,24 @@ export interface OrdersSelect<T extends boolean = true> {
   label?: T;
   price?: T;
   amountDue?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        quantity?: T;
+        unitPrice?: T;
+        total?: T;
+        id?: T;
+      };
+  discounts?:
+    | T
+    | {
+        coupon?: T;
+        label?: T;
+        percent?: T;
+        amount?: T;
+        id?: T;
+      };
   expiresAt?: T;
   paidAt?: T;
   plan?:
@@ -4936,6 +5059,58 @@ export interface OrdersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons_select".
+ */
+export interface CouponsSelect<T extends boolean = true> {
+  label?: T;
+  active?: T;
+  value?:
+    | T
+    | {
+        type?: T;
+        amount?: T;
+      };
+  scope?:
+    | T
+    | {
+        kinds?: T;
+        shows?: T;
+      };
+  conditions?:
+    | T
+    | {
+        role?:
+          | T
+          | {
+              role?: T;
+              id?: T;
+              blockName?: T;
+            };
+        minItems?:
+          | T
+          | {
+              count?: T;
+              id?: T;
+              blockName?: T;
+            };
+        minQuantity?:
+          | T
+          | {
+              count?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  trigger?: T;
+  code?: T;
+  validFrom?: T;
+  validUntil?: T;
+  owner?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payments_select".
  */
 export interface PaymentsSelect<T extends boolean = true> {
@@ -4955,6 +5130,7 @@ export interface PaymentsSelect<T extends boolean = true> {
         note?: T;
         id?: T;
       };
+  pricing?: T;
   raw?: T;
   log?:
     | T
@@ -5641,10 +5817,6 @@ export interface ApplicationSetting {
    * A résztvevő eddig mondhatja le a jelentkezését a fiókjában.
    */
   userCancelHours: number;
-  /**
-   * A Hallgató szerepkörű felhasználók belépve ennyivel kevesebbet fizetnek a Nyitott Műhelyért (0: nincs kedvezmény).
-   */
-  studentDiscountPercent: number;
   /**
    * A Teremnaptár „Hónap feltöltése” ezekkel hozza létre a Nyitott Műhely időpontjait (a nap, az idő és a terem ott még átírható).
    */
@@ -6544,7 +6716,6 @@ export interface ApplicationSettingsSelect<T extends boolean = true> {
       };
   workshopCutoffHours?: T;
   userCancelHours?: T;
-  studentDiscountPercent?: T;
   workshopDefaults?:
     | T
     | {

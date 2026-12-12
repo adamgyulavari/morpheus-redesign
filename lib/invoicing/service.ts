@@ -50,12 +50,27 @@ const UNIT: Record<Order['kind'], string> = {
   monthlyFee: 'hónap',
 };
 
-/** The invoice's line: a show's tickets one by one (N × the ticket's price), anything else once. */
-function lineOf(order: Order, gross: number) {
+/** One invoice line: N × the unit price when it divides evenly (a show's tickets), else once. */
+function line(name: string, quantity: number, unit: string, gross: number) {
+  return quantity > 1 && gross % quantity === 0
+    ? { name, quantity, unit, gross: gross / quantity }
+    : { name, quantity: 1, unit, gross };
+}
+
+/**
+ * The invoice's lines: the order's own (lib/pricing), each at what is paid for it (after the
+ * discounts); one line takes the order's name (its discounts in it). Older orders, without lines:
+ * one line, a show's tickets one by one.
+ */
+function linesOf(order: Order, gross: number) {
+  const unit = UNIT[order.kind];
+  const items = order.items ?? [];
+  if (items.length && items.reduce((s, i) => s + (i.total ?? 0), 0) === gross) {
+    if (items.length === 1) return [line(order.label, items[0]?.quantity ?? 1, unit, gross)];
+    return items.map((i) => line(i.label ?? order.label, i.quantity ?? 1, unit, i.total ?? 0));
+  }
   const seats = order.kind === 'show' && typeof order.application === 'object' ? (order.application?.seats ?? 1) : 1;
-  return seats > 1 && gross % seats === 0
-    ? { name: order.label, quantity: seats, unit: UNIT[order.kind], gross: gross / seats }
-    : { name: order.label, quantity: 1, unit: UNIT[order.kind], gross };
+  return [line(order.label, seats, unit, gross)];
 }
 
 /** The invoice for a paid order (once; again only after a definite failure). */
@@ -80,7 +95,7 @@ export async function issueInvoice(payload: Payload, orderId: number, now = new 
     prefix: rules.invoicePrefix || undefined,
     note: `Online fizetve bankkártyával (rendelés #${order.id}).`,
     buyer: buyerOf(user, order.billing),
-    items: [lineOf(order, gross)],
+    items: linesOf(order, gross),
     vat,
   };
   return record(payload, existing, {

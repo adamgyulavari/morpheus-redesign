@@ -60,6 +60,7 @@ import * as migration_20261206_115541_seating from './20261206_115541_seating';
 import * as migration_20261206_140000_ticket_texts from './20261206_140000_ticket_texts';
 import * as migration_20261206_160000_show_bookings_repeat from './20261206_160000_show_bookings_repeat';
 import * as migration_20261207_210000_invite_video_youtube from './20261207_210000_invite_video_youtube';
+import * as migration_20261212_105534_coupons from './20261212_105534_coupons';
 
 export const migrations = [
   {
@@ -371,5 +372,10 @@ export const migrations = [
     up: migration_20261207_210000_invite_video_youtube.up,
     down: migration_20261207_210000_invite_video_youtube.down,
     name: '20261207_210000_invite_video_youtube',
+  },
+  {
+    up: migration_20261212_105534_coupons.up,
+    down: migration_20261212_105534_coupons.down,
+    name: '20261212_105534_coupons'
   },
 ];
