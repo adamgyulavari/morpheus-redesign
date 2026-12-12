@@ -17,7 +17,7 @@ import { paymentProvider } from './providers';
 import { afterOrderRefund, refundAutomatically, refundedOf, refundRows } from './refunds';
 import { sameTarget } from './target';
 import { movesForward, type ProviderStatus, paidOrLater } from './types';
-import { atPaidAmount } from './workshop-price';
+import { atPaidPrice } from './workshop-price';
 
 type Effect =
   | { type: 'paid'; orderId: number }
@@ -128,7 +128,7 @@ export async function applyPaymentUpdate(
       // a show's order given up for another ("Módosítani szeretném") and paid after all: kept (paid is
       // paid), but staff are told — they may have two bookings now
       const changed = await changedShowOrder(req, order);
-      await confirmOrder(req, await atPaidAmount(req, order, truth.amount));
+      await confirmOrder(req, await atPaidPrice(req, order, payment));
       effects.push({ type: 'paid', orderId: order.id });
       if (changed)
         effects.push({ type: 'paidAfterChange', orderId: order.id, label: order.label, amount: truth.amount });

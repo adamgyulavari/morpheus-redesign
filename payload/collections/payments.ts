@@ -1,5 +1,5 @@
 /**
- * Money: orders (one checkout = one application), payments (one provider attempt each), invoices
+ * Money: orders (one checkout = one application; its lines and discounts: lib/pricing), payments (one provider attempt each), invoices
  * (lib/invoicing) and the mock provider's fake payments. Written by lib/payments; the admin reads them (fixes: admins only).
  * Amounts are whole forints.
  */
@@ -97,6 +97,42 @@ export const Orders: CollectionConfig = {
     {
       type: 'row',
       fields: [huf('price', 'Ár (Ft)'), huf('amountDue', 'Fizetendő (Ft)', 'Ennyit fizet kártyával.')],
+    },
+    {
+      // lib/pricing: what the order is made of, at list price…
+      name: 'items',
+      label: 'Tételek',
+      type: 'array',
+      admin: { readOnly: true, initCollapsed: true },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            text('label', 'Megnevezés'),
+            { name: 'quantity', label: 'Darab', type: 'number', min: 0 },
+            { name: 'unitPrice', label: 'Egységár (Ft)', type: 'number', min: 0 },
+            { name: 'total', label: 'Fizetendő (Ft)', type: 'number', min: 0 },
+          ],
+        },
+      ],
+    },
+    {
+      // …and the coupons that applied (the order's price is after them)
+      name: 'discounts',
+      label: 'Kedvezmények',
+      type: 'array',
+      admin: { readOnly: true, initCollapsed: true },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            relationship('coupon', 'Kedvezmény', 'coupons'),
+            text('label', 'Megnevezés'),
+            { name: 'percent', label: '%', type: 'number' },
+            { name: 'amount', label: 'Összeg (Ft)', type: 'number' },
+          ],
+        },
+      ],
     },
     {
       type: 'row',
@@ -222,6 +258,13 @@ export const Payments: CollectionConfig = {
         },
         text('note', 'Ok'),
       ],
+    },
+    {
+      // the order's price this payment was started for (lib/pricing): paid, the order takes it
+      name: 'pricing',
+      label: 'Ár az indításkor',
+      type: 'json',
+      admin: { readOnly: true },
     },
     { name: 'raw', label: 'Szolgáltató válasza', type: 'json', admin: { readOnly: true } },
     {

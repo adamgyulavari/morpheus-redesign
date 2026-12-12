@@ -28,8 +28,8 @@ import {
 import { applicationSettings } from '@/lib/applications/settings';
 import { ownHeldBookings, ownHeldSeats, seatsTaken, showFacts, showInfo, ticketPrice } from '@/lib/applications/shows';
 import { say } from '@/lib/messages';
+import { type OrderPrice, plainPrice } from '@/lib/pricing/server';
 import { errorMessage } from '@/lib/rooms/server';
-import { hasRole } from '@/payload/access';
 import { siteUrl } from '@/payload/email';
 import { relId } from '@/payload/rel';
 import { uiTexts } from '@/payload/ui-texts';
@@ -42,7 +42,7 @@ import { confirmOrder, lapsed, lockOrder, orderByToken, queueFollowUps, type Res
 import { paymentProvider } from './providers';
 import { billingSettings } from './settings';
 import { courseTarget, targetOf } from './target';
-import { accountPrice, repriced, workshopOrder } from './workshop-price';
+import { accountPrice, pricingOf, repriced, workshopPrice } from './workshop-price';
 
 type Started =
   | Result<{ token: string; checkoutUrl: string | null }>
@@ -74,12 +74,12 @@ export async function checkout(
   const verdict = canSignUpWorkshop(workshopFacts(s, taken), now, settings);
   if (!verdict.ok) return { ok: false, reason: say(ui.signupRules, verdict) };
 
-  const priced = workshopOrder(s, settings.studentDiscountPercent, hasRole(viewer, 'student'));
+  const { priced, order: price } = await workshopPrice(payload, s, viewer, now);
   return order(payload, viewer, input, begun, now, {
     again: { session: { equals: s.id } },
-    info: pricedAt(await workshopInfo(payload, s, settings), priced.amount, s.workshop?.price ?? 0),
+    info: pricedAt(await workshopInfo(payload, s, settings), price.amount, priced.list),
     application: { kind: 'workshop', session: s.id },
-    order: { kind: 'workshop', ...priced },
+    order: { kind: 'workshop', ...price },
   });
 }
 
@@ -137,10 +137,12 @@ export async function checkoutCourse(
     application: { kind: 'beginner', courseGroup: group.id },
     order: {
       kind: 'beginner',
-      label: [course.title, courseInfo(group).title, option.label]
-        .join(' — ')
-        .concat(parts > 1 ? ` (1. részlet a ${parts}-ből)` : ''),
-      amount,
+      ...plainPrice(
+        [course.title, courseInfo(group).title, option.label]
+          .join(' — ')
+          .concat(parts > 1 ? ` (1. részlet a ${parts}-ből)` : ''),
+        amount,
+      ),
       plan: { label: option.label, total: option.amount, parts },
     },
   });
@@ -212,8 +214,7 @@ export async function checkoutShow(
     application: { kind: 'show', show: s.id, seats: input.seats },
     order: {
       kind: 'show',
-      label: `${info.title} — ${info.when} (${input.seats} jegy)`,
-      amount: ticketPrice(s) * input.seats,
+      ...plainPrice(`${info.title} — ${info.when} (${input.seats} jegy)`, ticketPrice(s) * input.seats, input.seats),
     },
   });
 }
@@ -244,7 +245,7 @@ type NewOrder = {
   info: TargetInfo;
   application: Pick<Application, 'kind'> &
     Partial<Pick<Application, 'session' | 'courseGroup' | 'course' | 'show' | 'seats'>>;
-  order: { kind: Order['kind']; label: string; amount: number; plan?: Order['plan'] };
+  order: OrderPrice & { kind: Order['kind']; plan?: Order['plan'] };
 };
 
 /**
@@ -323,6 +324,8 @@ async function placeOrder(
           label: d.order.label,
           price: d.order.amount,
           amountDue: d.order.amount,
+          items: d.order.items,
+          discounts: d.order.discounts,
           status: 'pending',
           expiresAt: holdUntil.toISOString(),
           billing,
@@ -422,6 +425,7 @@ async function startPayment(payload: Payload, order: Order, email: string): Prom
         provider: provider.name,
         providerPaymentId: p.providerPaymentId,
         amount: order.amountDue,
+        pricing: pricingOf(order),
         status: 'open',
         log: [{ at: new Date().toISOString(), source: 'create', status: 'open' }],
       },

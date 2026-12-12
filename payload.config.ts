@@ -13,6 +13,7 @@ import { buildConfig, type Payload } from 'payload';
 import sharp from 'sharp';
 import { serverUrl } from './lib/env';
 import { Applications } from './payload/collections/Applications';
+import { Coupons } from './payload/collections/Coupons';
 import { CourseGroups } from './payload/collections/CourseGroups';
 import { LoginTokens } from './payload/collections/LoginTokens';
 import { Media } from './payload/collections/Media';
@@ -155,6 +156,7 @@ export default buildConfig({
     Users,
     LoginTokens,
     Orders,
+    Coupons,
     Payments,
     Invoices,
     MockPayments,
