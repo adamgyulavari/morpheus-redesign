@@ -21,7 +21,7 @@ import { canBookShow, takesPlace } from './rules';
 import { blockedIds, checkSeats, seatingOf, seatLines, seatOwners, seatsRefused } from './seats';
 import { type ApplicantInput, applicantFor, type Result, validateInput } from './server';
 import { applicationSettings } from './settings';
-import { seatsTaken, showFacts, showIcs, showInfo, showStart, ticketPrice } from './shows';
+import { maxPerBookingOf, seatsTaken, showFacts, showIcs, showInfo, showStart, ticketPrice } from './shows';
 import { ticketImages, ticketPath } from './tickets';
 
 export type ShowBookingInput = ApplicantInput & {
@@ -51,7 +51,7 @@ export async function bookFreeShow(
   const s = await payload.findByID({ collection: 'shows', id: input.showId, depth: 1, disableErrors: true });
   if (s?.bookingMode !== 'internal') return { ok: false, reason: ui.signupErrors.noShow };
   if (ticketPrice(s) > 0) return { ok: false, reason: ui.signupErrors.payShow };
-  const { maxPerBooking } = (await billingSettings(payload)).showDefaults;
+  const maxPerBooking = maxPerBookingOf(s, (await billingSettings(payload)).showDefaults.maxPerBooking);
   const taken = (await seatsTaken(payload, [s.id])).get(s.id) ?? 0;
   const verdict = canBookShow(showFacts(s, taken), input.seats, maxPerBooking, now);
   if (!verdict.ok) return { ok: false, reason: say(ui.signupRules, verdict) };

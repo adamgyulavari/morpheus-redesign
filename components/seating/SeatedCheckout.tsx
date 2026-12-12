@@ -16,6 +16,7 @@ import { SignupForm } from '@/components/signup/SignupDialog';
 import { useUi } from '@/components/UiStrings';
 import type { CheckoutState } from '@/lib/payments/actions';
 import { checkSeatsAction, seatStateAction } from '@/lib/payments/seat-actions';
+import type { PriceOffer } from '@/lib/pricing/offer';
 import { describeSeats, prepare, type SeatMap } from '@/lib/seating';
 
 import SeatPicker from './SeatPicker';
@@ -27,7 +28,11 @@ type Props = {
   map: SeatMap;
   unavailable: string[];
   max: number;
+  /** Under the count when more was typed than `max`. */
+  tooMany: string;
   price: number;
+  /** The ticket with its coupons (a discount from some number of tickets). */
+  offer?: PriceOffer;
   /** The order card's heading and lines (date, venue). */
   title: string;
   lines: string[];
@@ -44,7 +49,9 @@ export default function SeatedCheckout({
   map,
   unavailable,
   max,
+  tooMany,
   price,
+  offer,
   title,
   lines,
   free,
@@ -142,7 +149,9 @@ export default function SeatedCheckout({
             initial={seats.filter((id) => !taken.includes(id))}
             startCount={seats.length || undefined}
             max={max}
+            tooMany={tooMany}
             price={price}
+            offer={offer}
             onNext={next}
             refresh={refresh}
             about={[title, ...lines]}
@@ -177,6 +186,7 @@ export default function SeatedCheckout({
               kind="show"
               hidden={{ eloadas: code, jegyek: String(seats.length), helyek: seats.join(',') }}
               price={price * seats.length}
+              offer={offer && { ...offer, quantity: seats.length }}
               summary={
                 <div className="flex flex-col gap-3">
                   <CheckoutSummary title={title} lines={lines} />

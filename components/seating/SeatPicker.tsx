@@ -12,9 +12,11 @@
  */
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 
+import CountStepper from '@/components/forms/CountStepper';
 import { ArrowRight } from '@/components/icons';
 import { useUi } from '@/components/UiStrings';
 import { fill, formatHuf } from '@/lib/format';
+import { discountNote, type PriceOffer, priceFor } from '@/lib/pricing/offer';
 import {
   blockAround,
   describeSeats,
@@ -48,8 +50,12 @@ type Props = {
   /** How many tickets to start with (back after some seats went: still as many as asked for). */
   startCount?: number;
   max: number;
+  /** Under the count when more was typed than `max`. */
+  tooMany?: string;
   /** One ticket's price. */
   price: number;
+  /** The ticket with its coupons: the total for the seats picked, discounts included. */
+  offer?: PriceOffer;
   /** "Tovább": the page holds them; an error (and the seats that went) comes back. */
   onNext: (seats: string[]) => Promise<{ error?: string; taken?: string[] } | undefined>;
   /** Taken seats again (a refresh while the map is open). */
@@ -82,7 +88,9 @@ export default function SeatPicker({
   initial = [],
   startCount,
   max,
+  tooMany = '',
   price,
+  offer,
   onNext,
   refresh,
   fixed,
@@ -174,7 +182,10 @@ export default function SeatPicker({
     }
   };
 
-  const total = formatHuf(price * picked.length);
+  const ui = useUi();
+  const pricedNow = offer && picked.length ? priceFor(offer, picked.length) : null;
+  const total = formatHuf(pricedNow ? pricedNow.total : price * picked.length);
+  const note = pricedNow ? discountNote(pricedNow, (d) => fill(ui.checkout.discount, d)) : '';
   // no prices: new seats for paid tickets, or a free show
   const priced = fixed === undefined && price > 0;
   const summary = (
@@ -216,7 +227,9 @@ export default function SeatPicker({
             </span>
           ))}
         </div>
-        {fixed === undefined && <Counter count={count} max={max} label={t.count} onChange={changeCount} />}
+        {fixed === undefined && (
+          <CountStepper count={count} max={max} label={t.count} tooMany={tooMany} onChange={changeCount} />
+        )}
         {options.length > 0 && (
           <fieldset className="m-0 border-0 p-0">
             <legend className="mb-2 p-0 text-[15px] font-semibold">{t.wishes}</legend>
@@ -267,9 +280,12 @@ export default function SeatPicker({
         <div className="hidden flex-col gap-4 lg:flex">
           {summary}
           {priced && (
-            <div className="flex items-baseline justify-between border-t border-line pt-4">
+            <div className="flex items-baseline justify-between gap-3 border-t border-line pt-4">
               <span className="text-[16px] font-semibold">{picked.length || count} ×</span>
-              <span className="font-display text-[32px] leading-none">{total}</span>
+              <span className="flex flex-col items-end gap-1.5">
+                <span className="font-display text-[32px] leading-none">{total}</span>
+                {note && <span className="text-[13px] font-semibold leading-none text-teal">{note}</span>}
+              </span>
             </div>
           )}
           {error && <p className="text-[14px] font-semibold text-rust-dark">{error}</p>}
@@ -305,7 +321,12 @@ export default function SeatPicker({
             footer={
               <div className="flex items-center justify-between gap-3 lg:hidden">
                 <span className="min-w-0 text-[15px] font-semibold leading-snug">{lines[0] ?? t.none}</span>
-                {priced && <span className="font-display text-[24px] leading-none">{total}</span>}
+                {priced && (
+                  <span className="flex flex-col items-end gap-1">
+                    <span className="font-display text-[24px] leading-none">{total}</span>
+                    {note && <span className="text-[12px] font-semibold leading-none text-teal">{note}</span>}
+                  </span>
+                )}
               </div>
             }
           />
@@ -320,49 +341,15 @@ export default function SeatPicker({
           <span aria-live="polite" className="min-w-0 text-[15px] font-semibold leading-snug">
             {error || lines.join(' · ') || t.none}
           </span>
-          {priced && <span className="whitespace-nowrap font-display text-[26px] leading-none">{total}</span>}
+          {priced && (
+            <span className="flex shrink-0 flex-col items-end gap-1">
+              <span className="whitespace-nowrap font-display text-[26px] leading-none">{total}</span>
+              {note && <span className="text-[12px] font-semibold leading-none text-teal">{note}</span>}
+            </span>
+          )}
         </div>
         {nextButton}
       </div>
-    </div>
-  );
-}
-
-function Counter({
-  count,
-  max,
-  label,
-  onChange,
-}: {
-  count: number;
-  max: number;
-  label: string;
-  onChange: (n: number) => void;
-}) {
-  const btn =
-    'h-11 w-11 rounded-full border-[1.5px] border-teal bg-white text-[22px] font-semibold leading-none text-teal disabled:opacity-40';
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span id="seat-count" className="text-[15px] font-semibold">
-        {label}
-      </span>
-      <fieldset aria-labelledby="seat-count" className="m-0 flex items-center gap-1 border-0 p-0">
-        <button type="button" className={btn} disabled={count <= 1} onClick={() => onChange(count - 1)} aria-label="−1">
-          −
-        </button>
-        <output aria-live="polite" className="min-w-10 text-center text-[18px] font-bold">
-          {count}
-        </output>
-        <button
-          type="button"
-          className={btn}
-          disabled={count >= max}
-          onClick={() => onChange(count + 1)}
-          aria-label="+1"
-        >
-          +
-        </button>
-      </fieldset>
     </div>
   );
 }

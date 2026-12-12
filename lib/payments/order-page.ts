@@ -10,9 +10,9 @@ import { uiTexts } from '@/payload/ui-texts';
 import type { Order } from '@/payload-types';
 
 import { lapsed, lockOrder, orderByToken, type Result, releaseHold } from './orders';
+import { accountPrice } from './prices';
 import { targetOf } from './target';
 import { applyPaymentUpdate } from './updates';
-import { accountPrice } from './workshop-price';
 
 export type OrderView = {
   status: Order['status'];

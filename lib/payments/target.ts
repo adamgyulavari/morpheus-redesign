@@ -14,7 +14,7 @@ import {
 } from '@/lib/applications/rules';
 import { courseFacts, courseInfo, NOBODY, takenBy, workshopFacts, workshopInfo } from '@/lib/applications/server';
 import { applicationSettings } from '@/lib/applications/settings';
-import { seatsTaken, showFacts, showInfo } from '@/lib/applications/shows';
+import { maxPerBookingOf, seatsTaken, showFacts, showInfo } from '@/lib/applications/shows';
 import { relId } from '@/payload/rel';
 import type { Application, Course, CourseGroup } from '@/payload-types';
 
@@ -89,7 +89,7 @@ export async function targetOf(payload: Payload, a: Application, now: Date): Pro
   if (a.kind === 'show') {
     const s = await payload.findByID({ collection: 'shows', id: relId(a.show) ?? 0, depth: 1 });
     const taken = (await seatsTaken(payload, [s.id])).get(s.id) ?? 0;
-    const { maxPerBooking } = (await billingSettings(payload)).showDefaults;
+    const maxPerBooking = maxPerBookingOf(s, (await billingSettings(payload)).showDefaults.maxPerBooking);
     const production = typeof s.production === 'object' ? s.production : null;
     return {
       info: showInfo(s, a.seats ?? 1),
