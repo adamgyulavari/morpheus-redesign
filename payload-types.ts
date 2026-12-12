@@ -81,6 +81,7 @@ export interface Config {
     users: User;
     contactPeople: ContactPerson;
     orders: Order;
+    coupons: Coupon;
     payments: Payment;
     invoices: Invoice;
     ctaBands: CtaBand;
@@ -92,6 +93,7 @@ export interface Config {
     roomBookings: RoomBooking;
     applications: Application;
     uiTexts: UiText;
+    seatReservations: SeatReservation;
     loginTokens: LoginToken;
     mockPayments: MockPayment;
     redirects: Redirect;
@@ -114,6 +116,7 @@ export interface Config {
       courseGroups: 'courseGroups';
     };
     orders: {
+      bookings: 'applications';
       invoices: 'invoices';
       payments: 'payments';
     };
@@ -135,6 +138,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     contactPeople: ContactPeopleSelect<false> | ContactPeopleSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    coupons: CouponsSelect<false> | CouponsSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
     invoices: InvoicesSelect<false> | InvoicesSelect<true>;
     ctaBands: CtaBandsSelect<false> | CtaBandsSelect<true>;
@@ -146,6 +150,7 @@ export interface Config {
     roomBookings: RoomBookingsSelect<false> | RoomBookingsSelect<true>;
     applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
     uiTexts: UiTextsSelect<false> | UiTextsSelect<true>;
+    seatReservations: SeatReservationsSelect<false> | SeatReservationsSelect<true>;
     loginTokens: LoginTokensSelect<false> | LoginTokensSelect<true>;
     mockPayments: MockPaymentsSelect<false> | MockPaymentsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -186,6 +191,7 @@ export interface Config {
       revalidateDates: TaskRevalidateDates;
       workshopCutoff: TaskWorkshopCutoff;
       orderPaid: TaskOrderPaid;
+      paymentLink: TaskPaymentLink;
       inline: {
         input: unknown;
         output: unknown;
@@ -472,6 +478,7 @@ export interface Application {
   tickets?:
     | {
         code: string;
+        seat?: string | null;
         usedAt?: string | null;
         usedBy?: (number | null) | User;
         id?: string | null;
@@ -992,17 +999,52 @@ export interface Show {
   soldOut?: boolean | null;
   booking?: {
     /**
+     * Számozott helyeknél a néző a nézőtér rajzán választ széket; ehhez a helyszínnek legyen nézőtere. Az időpont mentéskor átveszi a helyszín nézőterét, amíg nincs eladott jegye (a helyszín későbbi módosítása az időpont újramentésével jön át); az első eladott jegy után a sajátját tartja. Ha már van foglalás, az ültetés módja nem változtatható.
+     */
+    seating: 'general' | 'seated';
+    /**
      * Az alapár a Fizetési beállításokból. 0: ingyenes, regisztrációval.
      */
     price?: number | null;
     /**
-     * Az alapérték a Fizetési beállításokból.
+     * Az alapérték a Fizetési beállításokból. Számozott helyeknél automatikus: a nézőtér székei, a zárolt nélkül.
      */
     seats?: number | null;
     /**
-     * Kikapcsolva a foglalás szünetel (az időpont látszik, a gomb nem).
+     * Az alapérték a Fizetési beállításokból. Nagyobb csoportnak emeld meg; a fizetésig ennyi helyet tartunk egy vásárlónak.
+     */
+    maxPerBooking?: number | null;
+    /**
+     * Bekapcsolva nyílik meg a jegyvásárlás (új időpontnál szándékosan kell bekapcsolni). Kikapcsolva a foglalás szünetel: az időpont látszik, a gomb nem.
      */
     open?: boolean | null;
+    seatMap?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * Az előadás Jegyek oldalán, a nézőtér rajzán állítható (székekre kattintva).
+     */
+    blocked?:
+      | {
+          seats:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          note?: string | null;
+          id?: string | null;
+        }[]
+      | null;
   };
   code?: string | null;
   /**
@@ -1043,6 +1085,18 @@ export interface Venue {
    * Listákban ez jelenik meg, pl. „Frankel Leó út 6.”
    */
   shortName: string;
+  /**
+   * Számozott helyes előadásokhoz. Ha van, az előadás-időpontnál választható az „Ültetés: számozott helyek”. A módosítást a még jegy nélküli időpontok akkor veszik át, amikor újra mented őket; a már eladott jegyű időpontok a saját nézőterüket tartják.
+   */
+  seatMap?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   importId?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1100,6 +1154,9 @@ export interface RoomBooking {
 export interface Order {
   id: number;
   user: number | User;
+  /**
+   * Két előadás egy rendelésben: az első; mind a Foglalások alatt.
+   */
   application?: (number | null) | Application;
   kind: 'workshop' | 'beginner' | 'show' | 'monthlyFee';
   status: 'pending' | 'paid' | 'expired' | 'canceled' | 'refunded' | 'partially_refunded';
@@ -1109,6 +1166,24 @@ export interface Order {
    * Ennyit fizet kártyával.
    */
   amountDue: number;
+  items?:
+    | {
+        label?: string | null;
+        quantity?: number | null;
+        unitPrice?: number | null;
+        total?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  discounts?:
+    | {
+        coupon?: (number | null) | Coupon;
+        label?: string | null;
+        percent?: number | null;
+        amount?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   expiresAt?: string | null;
   paidAt?: string | null;
   plan?: {
@@ -1125,6 +1200,11 @@ export interface Order {
     address?: string | null;
   };
   token: string;
+  bookings?: {
+    docs?: (number | Application)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   invoices?: {
     docs?: (number | Invoice)[];
     hasNextPage?: boolean;
@@ -1135,6 +1215,78 @@ export interface Order {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Minden kedvezmény itt van. Az automatikusak maguktól érvényesek, ha a feltételeik teljesülnek; egy tételen a százalékok összeadódnak. A már leadott rendelések nem változnak.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons".
+ */
+export interface Coupon {
+  id: number;
+  /**
+   * Ezt látja a vásárló a fizetésnél és a számlán, pl. „Morpheus hallgató”.
+   */
+  label: string;
+  active?: boolean | null;
+  value: {
+    type: 'percent';
+    amount: number;
+  };
+  scope: {
+    kinds: ('workshop' | 'beginner' | 'show' | 'monthlyFee')[];
+    /**
+     * Üresen: minden előadásra.
+     */
+    shows?: (number | Show)[] | null;
+  };
+  /**
+   * Mind teljesüljön. Üresen: mindig.
+   */
+  conditions?:
+    | (
+        | {
+            /**
+             * Csak belépve: pl. Hallgató a Morpheus hallgatóinak.
+             */
+            role: 'admin' | 'staff' | 'student' | 'guest';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'role';
+          }
+        | {
+            /**
+             * A hatókör tételeiből ennyi különböző van a rendelésben, pl. 2: a két kiválasztott előadás együtt.
+             */
+            count: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'minItems';
+          }
+        | {
+            /**
+             * Csak az a tétel kap kedvezményt, amelyből legalább ennyi van, pl. 10 jegy.
+             */
+            count: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'minQuantity';
+          }
+      )[]
+    | null;
+  trigger: 'automatic' | 'code';
+  /**
+   * A vásárló ezt adja meg. Kis- és nagybetű mindegy.
+   */
+  code?: string | null;
+  validFrom?: string | null;
+  validUntil?: string | null;
+  /**
+   * Üresen: bárkinek.
+   */
+  owner?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -1203,6 +1355,15 @@ export interface Payment {
         note?: string | null;
         id?: string | null;
       }[]
+    | null;
+  pricing?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
     | null;
   raw?:
     | {
@@ -2839,6 +3000,19 @@ export interface UiText {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seatReservations".
+ */
+export interface SeatReservation {
+  id: number;
+  show: number | Show;
+  seat: string;
+  application?: (number | null) | Application;
+  expiresAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "loginTokens".
  */
 export interface LoginToken {
@@ -3213,7 +3387,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid';
+        taskSlug: 'inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid' | 'paymentLink';
         taskID: string;
         input?:
           | {
@@ -3246,7 +3420,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid') | null;
+  taskSlug?: ('inline' | 'revalidateDates' | 'workshopCutoff' | 'orderPaid' | 'paymentLink') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -3322,6 +3496,10 @@ export interface PayloadLockedDocument {
         value: number | Order;
       } | null)
     | ({
+        relationTo: 'coupons';
+        value: number | Coupon;
+      } | null)
+    | ({
         relationTo: 'payments';
         value: number | Payment;
       } | null)
@@ -3364,6 +3542,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'uiTexts';
         value: number | UiText;
+      } | null)
+    | ({
+        relationTo: 'seatReservations';
+        value: number | SeatReservation;
       } | null)
     | ({
         relationTo: 'loginTokens';
@@ -3506,9 +3688,19 @@ export interface ShowsSelect<T extends boolean = true> {
   booking?:
     | T
     | {
+        seating?: T;
         price?: T;
         seats?: T;
+        maxPerBooking?: T;
         open?: T;
+        seatMap?: T;
+        blocked?:
+          | T
+          | {
+              seats?: T;
+              note?: T;
+              id?: T;
+            };
       };
   code?: T;
   info?:
@@ -4837,6 +5029,24 @@ export interface OrdersSelect<T extends boolean = true> {
   label?: T;
   price?: T;
   amountDue?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        quantity?: T;
+        unitPrice?: T;
+        total?: T;
+        id?: T;
+      };
+  discounts?:
+    | T
+    | {
+        coupon?: T;
+        label?: T;
+        percent?: T;
+        amount?: T;
+        id?: T;
+      };
   expiresAt?: T;
   paidAt?: T;
   plan?:
@@ -4857,8 +5067,61 @@ export interface OrdersSelect<T extends boolean = true> {
         address?: T;
       };
   token?: T;
+  bookings?: T;
   invoices?: T;
   payments?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons_select".
+ */
+export interface CouponsSelect<T extends boolean = true> {
+  label?: T;
+  active?: T;
+  value?:
+    | T
+    | {
+        type?: T;
+        amount?: T;
+      };
+  scope?:
+    | T
+    | {
+        kinds?: T;
+        shows?: T;
+      };
+  conditions?:
+    | T
+    | {
+        role?:
+          | T
+          | {
+              role?: T;
+              id?: T;
+              blockName?: T;
+            };
+        minItems?:
+          | T
+          | {
+              count?: T;
+              id?: T;
+              blockName?: T;
+            };
+        minQuantity?:
+          | T
+          | {
+              count?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  trigger?: T;
+  code?: T;
+  validFrom?: T;
+  validUntil?: T;
+  owner?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4883,6 +5146,7 @@ export interface PaymentsSelect<T extends boolean = true> {
         note?: T;
         id?: T;
       };
+  pricing?: T;
   raw?: T;
   log?:
     | T
@@ -4971,6 +5235,7 @@ export interface LegalPagesSelect<T extends boolean = true> {
 export interface VenuesSelect<T extends boolean = true> {
   name?: T;
   shortName?: T;
+  seatMap?: T;
   importId?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -5096,6 +5361,7 @@ export interface ApplicationsSelect<T extends boolean = true> {
     | T
     | {
         code?: T;
+        seat?: T;
         usedAt?: T;
         usedBy?: T;
         id?: T;
@@ -5125,6 +5391,18 @@ export interface ApplicationsSelect<T extends boolean = true> {
 export interface UiTextsSelect<T extends boolean = true> {
   lang?: T;
   texts?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seatReservations_select".
+ */
+export interface SeatReservationsSelect<T extends boolean = true> {
+  show?: T;
+  seat?: T;
+  application?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -5555,10 +5833,6 @@ export interface ApplicationSetting {
    * A résztvevő eddig mondhatja le a jelentkezését a fiókjában.
    */
   userCancelHours: number;
-  /**
-   * A Hallgató szerepkörű felhasználók belépve ennyivel kevesebbet fizetnek a Nyitott Műhelyért (0: nincs kedvezmény).
-   */
-  studentDiscountPercent: number;
   /**
    * A Teremnaptár „Hónap feltöltése” ezekkel hozza létre a Nyitott Műhely időpontjait (a nap, az idő és a terem ott még átírható).
    */
@@ -6458,7 +6732,6 @@ export interface ApplicationSettingsSelect<T extends boolean = true> {
       };
   workshopCutoffHours?: T;
   userCancelHours?: T;
-  studentDiscountPercent?: T;
   workshopDefaults?:
     | T
     | {
@@ -6936,6 +7209,16 @@ export interface TaskWorkshopCutoff {
  * via the `definition` "TaskOrderPaid".
  */
 export interface TaskOrderPaid {
+  input: {
+    orderId: number;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPaymentLink".
+ */
+export interface TaskPaymentLink {
   input: {
     orderId: number;
   };

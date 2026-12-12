@@ -13,6 +13,7 @@ import { buildConfig, type Payload } from 'payload';
 import sharp from 'sharp';
 import { serverUrl } from './lib/env';
 import { Applications } from './payload/collections/Applications';
+import { Coupons } from './payload/collections/Coupons';
 import { CourseGroups } from './payload/collections/CourseGroups';
 import { LoginTokens } from './payload/collections/LoginTokens';
 import { Media } from './payload/collections/Media';
@@ -21,6 +22,7 @@ import { Invoices, MockPayments, Orders, Payments } from './payload/collections/
 import { LegalPages, Productions, Shows } from './payload/collections/productions';
 import { RoomBookings } from './payload/collections/RoomBookings';
 import { Rooms, StudentLinks } from './payload/collections/Rooms';
+import { SeatReservations } from './payload/collections/SeatReservations';
 import { Sessions } from './payload/collections/Sessions';
 import {
   ContactPeople,
@@ -145,6 +147,7 @@ export default buildConfig({
     ContactPeople,
     CourseGroups,
     Applications,
+    SeatReservations,
     StudentLinks,
     Sessions,
     RoomBookings,
@@ -153,6 +156,7 @@ export default buildConfig({
     Users,
     LoginTokens,
     Orders,
+    Coupons,
     Payments,
     Invoices,
     MockPayments,
@@ -244,6 +248,17 @@ export default buildConfig({
           const { afterPaid } = await import('./lib/payments/after-paid');
           await afterPaid(req.payload, input.orderId);
           return { output: {} };
+        },
+      },
+      {
+        // a few minutes after an order is placed: its link by e-mail, unless paid by then — lib/payments
+        slug: 'paymentLink',
+        label: 'Fizetési link e-mailben (ha még nincs kifizetve)',
+        inputSchema: [{ name: 'orderId', type: 'number', required: true }],
+        retries: 2,
+        handler: async ({ input, req }) => {
+          const { sendPaymentLinkLater } = await import('./lib/payments/payment-link');
+          return { output: { result: await sendPaymentLinkLater(req.payload, input.orderId) } };
         },
       },
     ],

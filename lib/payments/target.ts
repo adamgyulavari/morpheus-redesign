@@ -14,7 +14,7 @@ import {
 } from '@/lib/applications/rules';
 import { courseFacts, courseInfo, NOBODY, takenBy, workshopFacts, workshopInfo } from '@/lib/applications/server';
 import { applicationSettings } from '@/lib/applications/settings';
-import { seatsTaken, showFacts, showInfo } from '@/lib/applications/shows';
+import { maxPerBookingOf, seatsTaken, showFacts, showInfo } from '@/lib/applications/shows';
 import { relId } from '@/payload/rel';
 import type { Application, Course, CourseGroup } from '@/payload-types';
 
@@ -89,7 +89,7 @@ export async function targetOf(payload: Payload, a: Application, now: Date): Pro
   if (a.kind === 'show') {
     const s = await payload.findByID({ collection: 'shows', id: relId(a.show) ?? 0, depth: 1 });
     const taken = (await seatsTaken(payload, [s.id])).get(s.id) ?? 0;
-    const { maxPerBooking } = (await billingSettings(payload)).showDefaults;
+    const maxPerBooking = maxPerBookingOf(s, (await billingSettings(payload)).showDefaults.maxPerBooking);
     const production = typeof s.production === 'object' ? s.production : null;
     return {
       info: showInfo(s, a.seats ?? 1),
@@ -116,4 +116,20 @@ export async function targetOf(payload: Payload, a: Application, now: Date): Pro
     depth: 0,
   });
   return courseTarget(payload, course, group, now);
+}
+
+/** Shows bought together, as one (an e-mail about their order): titles, dates and places side by side. */
+export function together(infos: readonly TargetInfo[]): TargetInfo {
+  const [first, ...rest] = infos;
+  if (!first) return { title: '' };
+  if (!rest.length) return first;
+  const joined = (pick: (t: TargetInfo) => string | undefined, sep: string) =>
+    [...new Set(infos.map(pick).filter((x): x is string => Boolean(x)))].join(sep) || undefined;
+  return {
+    ...first,
+    title: joined((t) => t.title, ' + ') ?? first.title,
+    when: joined((t) => t.when, '; '),
+    place: joined((t) => t.place, ' / '),
+    price: joined((t) => t.price, ' / '),
+  };
 }

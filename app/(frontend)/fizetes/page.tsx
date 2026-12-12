@@ -5,7 +5,7 @@ import { accountMetadata } from '@/components/account/meta';
 import CheckoutForm from '@/components/payments/CheckoutForm';
 import CheckoutNotice from '@/components/payments/CheckoutNotice';
 import CheckoutSummary from '@/components/payments/CheckoutSummary';
-import { workshopPrice, workshopState } from '@/lib/applications/rules';
+import { workshopState } from '@/lib/applications/rules';
 import { NOBODY, takenBy, workshopFacts, workshopInfo } from '@/lib/applications/server';
 import { applicationSettings } from '@/lib/applications/settings';
 import { getCurrentUser, payloadClient } from '@/lib/auth';
@@ -14,10 +14,10 @@ import { fill } from '@/lib/format';
 import { checkoutAction } from '@/lib/payments/actions';
 import { checkoutPath } from '@/lib/payments/links';
 import { checkoutMe } from '@/lib/payments/me';
+import { workshopPrice } from '@/lib/payments/prices';
 import { paymentProvider } from '@/lib/payments/providers';
 import { billingSettings } from '@/lib/payments/settings';
 import { sessionByCode } from '@/lib/payments/target';
-import { hasRole } from '@/payload/access';
 import type { Session } from '@/payload-types';
 
 // per visitor and per moment (places, holds), never cached
@@ -58,19 +58,22 @@ async function Body({ session: s, code }: { session: Session; code: string }) {
     return <CheckoutNotice text={t.closed} back={otherDates} />;
 
   const info = await workshopInfo(payload, s, settings);
-  const { price, listPrice, discountPercent } = workshopPrice(
-    s.workshop?.price ?? 0,
-    settings.studentDiscountPercent,
-    hasRole(viewer, 'student'),
-  );
+  const { priced } = await workshopPrice(payload, s, viewer);
   const needs = state.state === 'open' ? fill(ui.sessions.needed, { count: state.needed }) : ui.sessions.confirmed;
   return (
     <CheckoutForm
       kind="workshop"
       action={checkoutAction}
       hidden={{ alkalom: code }}
-      price={price}
-      discount={discountPercent ? { listPrice, note: fill(t.studentPrice, { percent: discountPercent }) } : undefined}
+      price={priced.total}
+      discount={
+        priced.discounts.length
+          ? {
+              listPrice: priced.list,
+              note: priced.discounts.map((d) => fill(t.discount, { label: d.label, percent: d.percent })).join(', '),
+            }
+          : undefined
+      }
       loginHref={`/belepes?vissza=${encodeURIComponent(checkoutPath(code))}`}
       provider={paymentProvider().brand}
       summary={

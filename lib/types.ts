@@ -93,7 +93,15 @@ export type Show = {
   /** Teltház: ticked by hand for a show sold elsewhere; booked on the site, when its seats are gone. */
   soldOut: boolean;
   /** Booked on the site (Saját foglalás): its booking link's code, a ticket's price (0: free), what is left. */
-  booking?: { code: string; price: number; state: 'open' | 'full' | 'closed'; left: number; maxPerBooking: number };
+  booking?: {
+    code: string;
+    price: number;
+    state: 'open' | 'full' | 'closed';
+    left: number;
+    maxPerBooking: number;
+    /** Numbered seats: booked on its seat page (also when free), not in the dialog. */
+    seated: boolean;
+  };
 };
 
 /** A show joined with what it references — the shape pages work with. */

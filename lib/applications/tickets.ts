@@ -6,11 +6,13 @@
 import { sql } from '@payloadcms/db-postgres';
 import type { Payload } from 'payload';
 import QRCode from 'qrcode';
-
+import type { SeatMap } from '@/lib/seating';
 import { dbOf } from '@/payload/db';
 import { siteUrl } from '@/payload/email';
 import { relId } from '@/payload/rel';
-import type { Application } from '@/payload-types';
+import type { Application, Show } from '@/payload-types';
+
+import { seatingOf, seatLabels } from './seats';
 
 import { showInfo, showStart } from './shows';
 
@@ -18,12 +20,18 @@ export const ticketPath = (code: string) => `/jegy/${encodeURIComponent(code)}`;
 
 const QR = { margin: 1, color: { dark: '#10292c', light: '#ffffff' } };
 
-/** The booking's tickets as images for an e-mail (inline attachments: cid). */
-export async function ticketImages(a: Pick<Application, 'id' | 'tickets'>) {
+/** The booking's tickets as images for an e-mail (inline attachments: cid), with their seats (a seated show). */
+export async function ticketImages(payload: Payload, a: Pick<Application, 'id' | 'tickets'>, show: Show) {
+  const seats = await seatLabels(
+    payload,
+    show,
+    (a.tickets ?? []).map((t) => t.seat),
+  );
   return Promise.all(
     (a.tickets ?? []).map(async (t, i) => ({
       cid: `jegy-${a.id}-${i + 1}@morpheus`,
       n: i + 1,
+      seat: seats?.[i],
       href: siteUrl(ticketPath(t.code)),
       png: await QRCode.toBuffer(siteUrl(ticketPath(t.code)), { ...QR, width: 360 }),
     })),
@@ -44,6 +52,8 @@ export type TicketView = {
   /** The show's start (ISO): the door's button asks again when it is more than an hour away. */
   startsAt: string;
   place?: string;
+  /** A seated show: the seat in words (or that it is still to be chosen), and the map to show it on. */
+  seat?: { label: string; id?: string; map: SeatMap };
   /** valid: may be used; used: already (when); invalid: the booking was cancelled, or the show is over. */
   state: 'valid' | 'used' | 'invalid';
   usedAt?: string;
@@ -68,7 +78,10 @@ export async function ticketByCode(payload: Payload, code: string, now = new Dat
   const info = showInfo(s);
   // the show's evening: valid until the next morning
   const over = now.getTime() > showStart(s).getTime() + 12 * 3_600_000;
+  const seating = seatingOf(s);
+  const label = seating ? (await seatLabels(payload, s, [ticket.seat]))?.[0] : undefined;
   return {
+    seat: seating && label ? { label, id: ticket.seat ?? undefined, map: seating.map } : undefined,
     code,
     n: i + 1,
     of: a.tickets?.length ?? 1,

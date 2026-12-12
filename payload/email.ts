@@ -87,7 +87,8 @@ type Layout = {
   /** Label / value rows under the paragraphs ("Mikor", "Hol"…); `was` shows a crossed-out old value. */
   details?: { label: string; value: string; was?: string }[];
   /** A show's tickets: each one's QR code (an inline attachment: `cid`), its caption and link. */
-  tickets?: { cid: string; caption: string; href: string }[];
+  /** QR tickets: the caption under each ("1. jegy"), and its seat at a seated show. */
+  tickets?: { cid: string; caption: string; href: string; seat?: string | null }[];
   /** The layout's own lines (E-mailek → Közös): under the button, the footer. */
   chrome: { buttonHelp: string; footer: string };
 };
@@ -134,9 +135,14 @@ export function emailLayout({
         .map(
           (
             t,
-          ) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 20px;text-align:center"><tr><td style="padding:16px;background:#ffffff;border:1px solid ${C.line};border-radius:16px">
-        <a href="${escapeHtml(t.href)}"><img src="cid:${escapeHtml(t.cid)}" width="180" height="180" alt="${escapeHtml(t.caption)}" style="display:block;border:0"></a>
-        <p style="margin:10px 0 0;font:600 14px/1.4 ${FONT};color:${C.ink}">${escapeHtml(t.caption)}</p>
+          ) => `<table role="presentation" cellpadding="0" cellspacing="0" width="212" style="width:212px;margin:0 auto 20px;text-align:center"><tr><td align="center" width="180" style="width:180px;padding:16px;background:#ffffff;border:1px solid ${C.line};border-radius:16px;text-align:center">
+        <a href="${escapeHtml(t.href)}"><img src="cid:${escapeHtml(t.cid)}" width="180" height="180" alt="${escapeHtml(t.caption)}" style="display:block;margin:0 auto;border:0"></a>
+        <p style="margin:10px 0 0;font:600 14px/1.4 ${FONT};color:${C.ink}">${escapeHtml(t.caption)}</p>${
+          t.seat
+            ? `
+        <p style="margin:4px 0 0;font:700 16px/1.4 ${FONT};color:${C.ink}">${escapeHtml(t.seat)}</p>`
+            : ''
+        }
       </td></tr></table>`,
         )
         .join('\n      ')
@@ -202,7 +208,7 @@ export function fromTemplate(
     /** Instead of the template's footnote (e.g. the login link's note). */
     footnote?: string;
     /** A show's tickets (their QR codes, attached inline by the sender). */
-    tickets?: { cid: string; n: number; href: string }[];
+    tickets?: { cid: string; n: number; href: string; seat?: string | null }[];
   } = {},
 ): { subject: string; html: string } {
   const t = texts.template(key);
@@ -217,7 +223,12 @@ export function fromTemplate(
       heading: fill(t.heading, vars),
       paragraphs: [...greeting, ...paragraphs(t.text, vars), ...(o.after ?? [])],
       details: o.details,
-      tickets: o.tickets?.map((t) => ({ cid: t.cid, href: t.href, caption: fill(c.labelTicket, { n: t.n }) })),
+      tickets: o.tickets?.map((t) => ({
+        cid: t.cid,
+        href: t.href,
+        caption: fill(c.labelTicket, { n: t.n }),
+        seat: t.seat,
+      })),
       button: o.href && t.button ? { label: fill(t.button, vars), href: o.href } : undefined,
       code: o.code ? { intro: fill(t.codeIntro, vars), value: o.code } : undefined,
       footnote: o.footnote ?? (t.footnote ? fill(t.footnote, vars) : undefined),

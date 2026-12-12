@@ -1,5 +1,5 @@
 /**
- * Money back. Every refund — ours (a late or a duplicate payment, staff's "Visszatérítés") or one
+ * Money back. Every refund — ours (a late payment whose place is gone, staff's "Visszatérítés") or one
  * made in the provider's dashboard — is a row on the payment, so the provider's refunded total
  * minus our rows is what was refunded elsewhere. Ours are written before the provider is asked:
  * its answer (the webhook) can arrive first and must not take it for a dashboard refund.
@@ -14,9 +14,9 @@ import { relId } from '@/payload/rel';
 import type { Order, Payment } from '@/payload-types';
 
 import { sendLateRefund, sendStaffAlert } from './notify';
-import { lockOrder, type Result } from './orders';
+import { lockOrder, orderApplications, type Result } from './orders';
 import { paymentProvider } from './providers';
-import { targetOf } from './target';
+import { targetOf, together } from './target';
 import { type ProviderStatus, paidOrLater } from './types';
 
 type RefundRow = NonNullable<Payment['refunds']>[number];
@@ -104,7 +104,7 @@ export async function afterOrderRefund(
 ) {
   const settings = await applicationSettings(payload);
   // a show's tickets refunded in full: the seats are free again
-  const freed = r.full && order.kind === 'show' && (await freeSeats(payload, relId(order.application)));
+  const freed = r.full && order.kind === 'show' && (await freeSeats(payload, order));
   if (r.full) {
     const { docs } = await payload.find({
       collection: 'invoices',
@@ -125,55 +125,43 @@ export async function afterOrderRefund(
   ]);
 }
 
-/** A refunded show booking: cancelled (no e-mail — the refund is what they hear about). */
-async function freeSeats(payload: Payload, applicationId: number | null): Promise<boolean> {
-  if (!applicationId) return false;
-  const a = await payload.findByID({ collection: 'applications', id: applicationId, depth: 0, disableErrors: true });
-  if (a?.kind !== 'show' || a.status !== 'registered') return false;
-  await payload.update({
-    collection: 'applications',
-    id: a.id,
-    data: { status: 'cancelled', cancelReason: 'Visszatérítve.' },
-  });
-  return true;
+/** A refunded order's show bookings (two shows bought together: both): cancelled (no e-mail — the refund is what they hear about). */
+async function freeSeats(payload: Payload, order: Pick<Order, 'id' | 'application'>): Promise<boolean> {
+  let freed = false;
+  for (const a of await orderApplications(payload, order)) {
+    if (a.kind !== 'show' || a.status !== 'registered') continue;
+    await payload.update({
+      collection: 'applications',
+      id: a.id,
+      data: { status: 'cancelled', cancelReason: 'Visszatérítve.' },
+    });
+    freed = true;
+  }
+  return freed;
 }
 
-/** A late or duplicate payment goes back in full; the person (late) and staff are told. */
-export async function refundAutomatically(
-  payload: Payload,
-  orderId: number,
-  paymentId: number,
-  amount: number,
-  why: 'late' | 'duplicate',
-) {
+/** A late payment whose place is gone (full) goes back in full; the person and staff are told. */
+export async function refundAutomatically(payload: Payload, orderId: number, paymentId: number, amount: number) {
   const settings = await applicationSettings(payload);
   const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 1 });
-  const done = await refundPayment(
-    payload,
-    paymentId,
-    amount,
-    why === 'late' ? 'késve érkezett, a hely betelt' : 'kétszer fizetve',
-  );
+  const done = await refundPayment(payload, paymentId, amount, 'késve érkezett, a hely betelt');
   if (!done.ok) {
     await sendStaffAlert(payload, settings, 'az automatikus visszatérítés nem sikerült', [
       `A rendelés #${orderId} egyik fizetését (${formatHuf(amount)}) vissza kellett volna utalni, de nem sikerült: ${done.reason} Kérjük, intézd kézzel.`,
     ]);
     return;
   }
-  // a duplicate: the order stays paid by its other payment
-  if (why === 'late') await markOrderRefunded(payload, orderId, true);
-  const application = typeof order.application === 'object' ? order.application : null;
-  if (why === 'late' && application)
-    await sendLateRefund(
-      payload,
-      applicantOf(application),
-      (await targetOf(payload, application, new Date())).info,
-      amount,
-    );
+  await markOrderRefunded(payload, orderId, true);
+  // two shows bought together: the e-mail names both
+  const all = await orderApplications(payload, order);
+  const first = all[0];
+  if (first) {
+    const infos = [];
+    for (const a of all) infos.push((await targetOf(payload, a, new Date())).info);
+    await sendLateRefund(payload, applicantOf(first), together(infos), amount);
+  }
   await sendStaffAlert(payload, settings, 'automatikus visszatérítés', [
-    why === 'late'
-      ? `A rendelés #${orderId} (${order.label}) fizetése a foglalási idő lejárta után érkezett, és a hely már betelt: ${formatHuf(amount)}-ot automatikusan visszautaltunk, a jelentkezőt értesítettük.`
-      : `A rendelés #${orderId} (${order.label}) kétszer lett kifizetve: a második fizetést (${formatHuf(amount)}) automatikusan visszautaltuk.`,
+    `A rendelés #${orderId} (${order.label}) fizetése a foglalási idő lejárta után érkezett, és a hely már betelt: ${formatHuf(amount)}-ot automatikusan visszautaltunk, a jelentkezőt értesítettük.`,
   ]);
 }
 

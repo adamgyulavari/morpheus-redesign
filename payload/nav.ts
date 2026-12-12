@@ -27,6 +27,7 @@ const GROUP_OF: Record<string, NavGroup> = {
   contactPeople: 'Emberek',
   // money: read-mostly lists (lib/payments)
   orders: 'Pénzügyek',
+  coupons: 'Pénzügyek',
   payments: 'Pénzügyek',
   invoices: 'Pénzügyek',
   // set up once, or the raw lists behind the dashboard and the room calendar

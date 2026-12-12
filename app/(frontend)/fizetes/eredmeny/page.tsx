@@ -18,9 +18,9 @@ export const generateMetadata = async () => accountMetadata((await getUi()).orde
 export default async function ResultPage({
   searchParams,
 }: {
-  searchParams: Promise<{ rendeles?: string; vissza?: string }>;
+  searchParams: Promise<{ rendeles?: string; vissza?: string; figyel?: string }>;
 }) {
-  const { rendeles: token = '', vissza } = await searchParams;
+  const { rendeles: token = '', vissza, figyel } = await searchParams;
   const order = await orderStatus(await payloadClient(), token);
   if (!order) notFound();
   const ui = await getUi();
@@ -29,7 +29,7 @@ export default async function ResultPage({
       eyebrow={ui.order.title}
       heading={order.kind === 'show' ? ui.showBooking.orderHeading : ui.order.heading}
     >
-      <OrderResult token={token} initial={order} returned={vissza === '1'} />
+      <OrderResult token={token} initial={order} returned={vissza === '1'} watching={figyel === '1'} />
     </AccountShell>
   );
 }

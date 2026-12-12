@@ -10,12 +10,18 @@ import { headers } from 'next/headers';
 import { getCurrentUser, payloadClient } from '@/lib/auth';
 import { allow, clientIp } from '@/payload/magic-link';
 import { uiTexts } from '@/payload/ui-texts';
-
 import { cancelOwn, moveOwn, type SignUpInput, signUp } from './server';
-import { bookFreeShow } from './show-bookings';
-import { showByCode } from './shows';
 
-export type SignUpState = { error?: string; done?: boolean; values?: Record<string, string> };
+import { bookFreeShow } from './show-bookings';
+import { ownTicketCount, showByCode } from './shows';
+
+export type SignUpState = {
+  error?: string;
+  done?: boolean;
+  values?: Record<string, string>;
+  /** A seated free show: some chosen seats went meanwhile — back to the map (the details stay). */
+  seatsGone?: boolean;
+};
 
 const MAX_PER_IP = 8;
 const MAX_PER_EMAIL = 4;
@@ -84,12 +90,13 @@ export async function bookShowAction(_: SignUpState, form: FormData): Promise<Si
   const r = await bookFreeShow(payload, viewer, {
     showId: show.id,
     seats: Number(values.jegyek) || 0,
+    seatIds: str(form, 'helyek').split(',').filter(Boolean),
     lastName: values.lastName,
     firstName: values.firstName,
     email: values.email,
     phone: values.phone,
   });
-  return r.ok ? { done: true } : { error: r.reason, values };
+  return r.ok ? { done: true } : { error: r.reason, values, seatsGone: 'seatsGone' in r && r.seatsGone };
 }
 
 export async function cancelApplicationAction(id: number): Promise<{ ok: boolean; reason?: string }> {
@@ -110,6 +117,15 @@ export async function moveApplicationAction(
 }
 
 /** For prefilling the form: the logged-in person, or null (the pages themselves are cached). */
+/** The sign-up dialog of a show: does the person already have tickets for it (a warning on top)? */
+export async function haveTicketsAction(code: string): Promise<boolean> {
+  const user = await getCurrentUser();
+  if (!user || typeof code !== 'string') return false;
+  const payload = await payloadClient();
+  const show = await showByCode(payload, code);
+  return show ? (await ownTicketCount(payload, show.id, user.id)) > 0 : false;
+}
+
 export async function whoAmI(): Promise<{ name: string; email: string; phone: string } | null> {
   const user = await getCurrentUser();
   return user

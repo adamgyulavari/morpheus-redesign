@@ -21,11 +21,14 @@ export default function OrderResult({
   token,
   initial,
   returned,
+  watching = false,
 }: {
   token: string;
   initial: OrderView;
   /** Back from the payment page (not the e-mailed link): wait for the provider first. */
   returned: boolean;
+  /** From "Már fizettem": no payment seen yet — say we keep watching (and paying is only if they didn't). */
+  watching?: boolean;
 }) {
   const [order, setOrder] = useState(initial);
   const [waitedOut, setWaitedOut] = useState(false);
@@ -99,6 +102,7 @@ export default function OrderResult({
         {unpaid && (
           <>
             <h2 className="font-display text-[34px] leading-tight">{order.lastFailed ? t.failed : t.waiting}</h2>
+            {watching && <p className="text-[17px] leading-relaxed">{tickets.unfinishedWatching}</p>}
             <p className="text-[17px] leading-relaxed">
               {[
                 order.lastFailed && t.noCharge,

@@ -39,6 +39,8 @@ export type TargetInfo = {
   cutoff?: Date;
   /** A show booking: how many tickets. */
   seats?: number;
+  /** A seated show: the seats in words, a line per row ("Földszint bal oldal, 3. sor, 1–2. szék"). */
+  seatLines?: string[];
 };
 
 const MY_ACCOUNT = '/fiokom';
@@ -58,7 +60,9 @@ export const details = (c: Common, t: TargetInfo, extra: Row[] = []): Row[] => [
   ...(t.when ? [{ label: c.labelWhen, value: t.when }] : []),
   ...(t.place ? [{ label: c.labelWhere, value: t.place }] : []),
   ...(t.price ? [{ label: c.labelPrice, value: t.price, was: t.priceWas }] : []),
-  ...(t.seats ? [{ label: c.labelSeats, value: String(t.seats) }] : []),
+  ...(t.seats
+    ? [{ label: c.labelSeats, value: [String(t.seats), t.seatLines?.join('; ')].filter(Boolean).join(' — ') }]
+    : []),
   ...extra,
 ];
 
@@ -77,7 +81,7 @@ export const varsOf = (a: Applicant, t: TargetInfo) => ({
 const forTickets = <K extends string>(t: TargetInfo, signup: K, ticket: string): string => (t.seats ? ticket : signup);
 
 /** A show's ticket image, attached inline (the e-mail shows it by its `cid`). */
-export type TicketImage = { cid: string; n: number; href: string; png: Buffer };
+export type TicketImage = { cid: string; n: number; href: string; png: Buffer; seat?: string | null };
 
 /** Sends (never throws: a failed e-mail is logged). `ics`: a calendar file attached; `images`: inline ones. */
 export async function send(
@@ -107,14 +111,14 @@ export async function send(
 }
 
 /** The account's address for the button: a login link for those who may not be logged in. */
-export async function myAccountLink(payload: Payload, userId: number, login: boolean) {
-  if (!login) return siteUrl(MY_ACCOUNT);
+export async function myAccountLink(payload: Payload, userId: number, login: boolean, path = MY_ACCOUNT) {
+  if (!login) return siteUrl(path);
   try {
     const { url } = await createLoginLink(payload, userId, { ttlMs: APPLICATION_LINK_TTL_MS });
-    return `${url}&next=${encodeURIComponent(MY_ACCOUNT)}`;
+    return `${url}&next=${encodeURIComponent(path)}`;
   } catch (err) {
     payload.logger.error({ err, msg: 'application e-mail: login link failed' });
-    return siteUrl(MY_ACCOUNT);
+    return siteUrl(path);
   }
 }
 

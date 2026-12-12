@@ -10,8 +10,9 @@ import { randomBytes } from 'node:crypto';
 import type { Payload, Where } from 'payload';
 
 import { fits } from '@/lib/applications/capacity';
-import { type Applicant, pricedAt, type TargetInfo } from '@/lib/applications/notify';
+import type { Applicant } from '@/lib/applications/notify';
 import { canBookShow, canSignUpWorkshop } from '@/lib/applications/rules';
+import { checkSeats, seatingOf, seatsRefused } from '@/lib/applications/seats';
 import {
   type ApplicantInput,
   applicantFor,
@@ -22,28 +23,52 @@ import {
   takenBy,
   validateInput,
   workshopFacts,
-  workshopInfo,
 } from '@/lib/applications/server';
 import { applicationSettings } from '@/lib/applications/settings';
-import { ownHeldSeats, seatsTaken, showFacts, showInfo, ticketPrice } from '@/lib/applications/shows';
+import {
+  maxPerBookingOf,
+  ownHeldBookings,
+  ownHeldSeats,
+  seatsTaken,
+  showByCode,
+  showFacts,
+  showInfo,
+  ticketPrice,
+} from '@/lib/applications/shows';
 import { say } from '@/lib/messages';
+import { type OrderPrice, plainPrice } from '@/lib/pricing/server';
 import { errorMessage } from '@/lib/rooms/server';
-import { hasRole } from '@/payload/access';
 import { siteUrl } from '@/payload/email';
 import { relId } from '@/payload/rel';
 import { uiTexts } from '@/payload/ui-texts';
 import type { Application, Order, User } from '@/payload-types';
 
 import { type Billing, clean, validateBilling } from './billing';
-import { sendPaymentLink } from './notify';
-import { cancelOrder } from './order-page';
-import { confirmOrder, lapsed, lockOrder, orderByToken, queueFollowUps, type Result, resultUrl } from './orders';
+import { cancelOrder, stillPayable } from './order-page';
+import {
+  confirmOrder,
+  lapsed,
+  lockOrder,
+  lockShows,
+  orderApplications,
+  orderByToken,
+  otherShowsOf,
+  queueFollowUps,
+  type Result,
+  resultUrl,
+} from './orders';
+import { queuePaymentLink } from './payment-link';
+import { accountPrice, pricingOf, repriced, showPair, showsPrice, workshopPrice } from './prices';
 import { paymentProvider } from './providers';
 import { billingSettings } from './settings';
 import { courseTarget, targetOf } from './target';
-import { accountPrice, repriced, workshopOrder } from './workshop-price';
 
-type Started = Result<{ token: string; checkoutUrl: string | null }>;
+type Started =
+  | Result<{ token: string; checkoutUrl: string | null }>
+  /** A seated show: some of the chosen seats went meanwhile (back to the map, the details kept). */
+  | { ok: false; reason: string; seatsGone: true }
+  /** A show: the person has an order for it not yet paid — they choose (change it, or wait for it). */
+  | { ok: false; reason: string; unfinished: true; also?: string };
 
 export type CheckoutInput = ApplicantInput & { sessionId: number; billing: Billing };
 
@@ -68,12 +93,11 @@ export async function checkout(
   const verdict = canSignUpWorkshop(workshopFacts(s, taken), now, settings);
   if (!verdict.ok) return { ok: false, reason: say(ui.signupRules, verdict) };
 
-  const priced = workshopOrder(s, settings.studentDiscountPercent, hasRole(viewer, 'student'));
+  const { order: price } = await workshopPrice(payload, s, viewer, now);
   return order(payload, viewer, input, begun, now, {
     again: { session: { equals: s.id } },
-    info: pricedAt(await workshopInfo(payload, s, settings), priced.amount, s.workshop?.price ?? 0),
     application: { kind: 'workshop', session: s.id },
-    order: { kind: 'workshop', ...priced },
+    order: { kind: 'workshop', ...price },
   });
 }
 
@@ -126,21 +150,34 @@ export async function checkoutCourse(
   const { parts, amount } = dueNow(option);
   return order(payload, viewer, input, begun, now, {
     again: { courseGroup: { equals: group.id } },
-    info: target.info,
     // the collection's hook sets the group's course
     application: { kind: 'beginner', courseGroup: group.id },
     order: {
       kind: 'beginner',
-      label: [course.title, courseInfo(group).title, option.label]
-        .join(' — ')
-        .concat(parts > 1 ? ` (1. részlet a ${parts}-ből)` : ''),
-      amount,
+      ...plainPrice(
+        [course.title, courseInfo(group).title, option.label]
+          .join(' — ')
+          .concat(parts > 1 ? ` (1. részlet a ${parts}-ből)` : ''),
+        amount,
+      ),
       plan: { label: option.label, total: option.amount, parts },
     },
   });
 }
 
-export type ShowCheckoutInput = ApplicantInput & { showId: number; seats: number; billing: Billing };
+export type ShowCheckoutInput = ApplicantInput & {
+  showId: number;
+  seats: number;
+  billing: Billing;
+  /** A seated show: the seats chosen on the map (claimed when the order is placed). */
+  seatIds?: string[];
+  /** "Módosítani szeretném": their unpaid order for this show is given up for this one. */
+  replace?: boolean;
+  /** A guest: the bookings of the unpaid order this browser started (only that one may be changed). */
+  started?: number[];
+  /** "Mindkét előadásra kérek jegyet": as many tickets for this show too (its code; the one the page offered). */
+  pair?: string;
+};
 
 /** Tickets for a show booked on the site (a free one is booked without the checkout). */
 export async function checkoutShow(
@@ -155,23 +192,72 @@ export async function checkoutShow(
   const s = await payload.findByID({ collection: 'shows', id: input.showId, depth: 1, disableErrors: true });
   if (s?.bookingMode !== 'internal' || ticketPrice(s) === 0)
     return { ok: false, reason: ui.checkoutErrors.showNotThisWay };
-  const { maxPerBooking } = (await billingSettings(payload)).showDefaults;
+  const maxPerBooking = maxPerBookingOf(s, (await billingSettings(payload)).showDefaults.maxPerBooking);
   // their own hold (another number of tickets) is replaced: its seats are theirs to take
   const own = await ownHeldSeats(payload, s.id, viewer?.email ?? input.email);
   const taken = ((await seatsTaken(payload, [s.id])).get(s.id) ?? 0) - own;
   const verdict = canBookShow(showFacts(s, taken), input.seats, maxPerBooking, now);
   if (!verdict.ok) return { ok: false, reason: say(ui.signupRules, verdict) };
-  const info = showInfo(s, input.seats);
+  // both shows: the very one the page offered, still a pair (its own hold counts as free), its tickets free too
+  const other = input.pair ? await showByCode(payload, input.pair) : null;
+  const pair = other
+    ? await showPair(payload, s, viewer, now, { only: other.id, email: viewer?.email ?? input.email })
+    : null;
+  if (input.pair && !pair) return { ok: false, reason: ui.showBooking.pairGone };
+  if (pair) {
+    const there = canBookShow(showFacts(pair.show, pair.taken), input.seats, pair.limit, now);
+    if (!there.ok) return { ok: false, reason: `${showInfo(pair.show).title}: ${say(ui.signupRules, there)}` };
+  }
+  const shows = pair ? [s, pair.show] : [s];
+  // a seated show: the chosen seats still free? (their own unfinished order, replaced, doesn't count);
+  // the booking claims them when it is saved, under the lock
+  const seated = seatingOf(s);
+  const ids = [...new Set(input.seatIds ?? [])];
+  // an order for this show not yet paid (perhaps paid, the answer not here yet): never given up
+  // unasked — the person says whether to change it or to wait for it
+  const who = viewer ? { userId: viewer.id } : { email: input.email };
+  const held = (await Promise.all(shows.map((x) => ownHeldBookings(payload, x.id, who)))).flat();
+  // only the ones that may still be paid ask; dead ones (hold gone, no live payment) are replaced unasked
+  const mine = await stillPayable(payload, held, now);
+  if (mine.length) {
+    // only its owner changes it: signed in, or the browser that started it — not anyone typing the address
+    const theirs = viewer !== null || mine.every((id) => input.started?.includes(id));
+    if (!theirs) return { ok: false, reason: ui.showBooking.unfinishedSignIn };
+    if (!input.replace) {
+      // bought with another show: changing it gives that one up too (said by the checkbox)
+      const apps = await payload.find({ collection: 'applications', where: { id: { in: mine } }, depth: 1 });
+      const also = await otherShowsOf(
+        payload,
+        apps.docs.flatMap((a) => (typeof a.order === 'object' && a.order ? [a.order] : [])),
+        shows.map((x) => x.id),
+      );
+      return { ok: false, reason: ui.showBooking.unfinishedFound, unfinished: true, also };
+    }
+  }
+  if (seated) {
+    if (ids.length !== input.seats) return { ok: false, reason: ui.seating.choose };
+    const check = await checkSeats(payload, s, ids, { except: held });
+    if (!check.ok)
+      return 'reason' in check
+        ? { ok: false, reason: ui.showBooking.closed }
+        : { ok: false, reason: ui.seating.gone, seatsGone: true };
+  }
   return order(payload, viewer, input, begun, now, {
-    // back with the same number of tickets: the same order; another number replaces it
-    again: { and: [{ show: { equals: s.id } }, { seats: { equals: input.seats } }] },
-    replaces: { show: { equals: s.id } },
-    info,
+    // "Módosítani szeretném": their unpaid order is cancelled for this one (its seats are free to take again)
+    replaces: input.replace || held.length > mine.length ? { show: { in: shows.map((x) => x.id) } } : undefined,
+    context: seated ? { seatIds: ids } : undefined,
     application: { kind: 'show', show: s.id, seats: input.seats },
+    also: pair ? [{ kind: 'show', show: pair.show.id, seats: input.seats }] : undefined,
     order: {
       kind: 'show',
-      label: `${info.title} — ${info.when} (${input.seats} jegy)`,
-      amount: ticketPrice(s) * input.seats,
+      ...(
+        await showsPrice(
+          payload,
+          shows.map((show) => ({ show, seats: input.seats })),
+          viewer,
+          now,
+        )
+      ).order,
     },
   });
 }
@@ -192,15 +278,20 @@ async function begin(
   return { ok: true, billing: clean(input.billing), holdMinutes: rules.holdMinutes };
 }
 
+type NewApplication = Pick<Application, 'kind'> &
+  Partial<Pick<Application, 'session' | 'courseGroup' | 'course' | 'show' | 'seats'>>;
+
 type NewOrder = {
-  /** The person's applications for the same thing. */
-  again: Where;
+  /** The person's applications for the same thing (its unpaid order is paid again), if any counts. */
+  again?: Where;
+  /** For the application's hooks: a seated show's chosen seats (`seatIds`). */
+  context?: Record<string, unknown>;
   /** Their other unpaid orders this one replaces (a show with another number of tickets). */
   replaces?: Where;
-  info: TargetInfo;
-  application: Pick<Application, 'kind'> &
-    Partial<Pick<Application, 'session' | 'courseGroup' | 'course' | 'show' | 'seats'>>;
-  order: { kind: Order['kind']; label: string; amount: number; plan?: Order['plan'] };
+  application: NewApplication;
+  /** More applications bought with it in the same order (two shows together), held alike. */
+  also?: NewApplication[];
+  order: OrderPrice & { kind: Order['kind']; plan?: Order['plan'] };
 };
 
 /**
@@ -221,10 +312,14 @@ async function order(
     await payload.update({ collection: 'users', id: applicant.userId, data: { billing } }).catch(() => {});
 
   // back again with an unpaid order (held or lapsed): the same order at this page's price, a new payment
-  const again = await heldOrderOf(payload, applicant.userId, d.again);
+  const again = d.again && (await heldOrderOf(payload, applicant.userId, d.again));
   if (again) return payOrder(payload, await repriced(payload, again, d.order), applicant.email, now);
-  const replaced = d.replaces && (await heldOrderOf(payload, applicant.userId, d.replaces));
-  if (replaced) await cancelOrder(payload, replaced.token);
+  // all of them (two shows: perhaps an unpaid order on each)
+  for (let i = 0; d.replaces && i < 5; i++) {
+    const replaced = await heldOrderOf(payload, applicant.userId, d.replaces);
+    if (!replaced) break;
+    await cancelOrder(payload, replaced.token);
+  }
   return placeOrder(payload, applicant, billing, holdMinutes, now, d);
 }
 
@@ -256,6 +351,11 @@ async function placeOrder(
   let order: Order;
   try {
     order = await inTransaction(payload, async (req) => {
+      // two shows: both locked first, in one order (two buyers of the same pair don't wait on each other)
+      await lockShows(
+        req,
+        [d.application, ...(d.also ?? [])].map((a) => relId(a.show)),
+      );
       const application = await payload.create({
         collection: 'applications',
         data: {
@@ -268,6 +368,7 @@ async function placeOrder(
           holdUntil: holdUntil.toISOString(),
         },
         req,
+        context: d.context,
       });
       const o = await payload.create({
         collection: 'orders',
@@ -278,6 +379,8 @@ async function placeOrder(
           label: d.order.label,
           price: d.order.amount,
           amountDue: d.order.amount,
+          items: d.order.items,
+          discounts: d.order.discounts,
           status: 'pending',
           expiresAt: holdUntil.toISOString(),
           billing,
@@ -287,9 +390,33 @@ async function placeOrder(
         req,
       });
       await payload.update({ collection: 'applications', id: application.id, data: { order: o.id }, req });
+      // bought with it: held alike, the same order (their places counted under the same lock)
+      for (const more of d.also ?? [])
+        await payload
+          .create({
+            collection: 'applications',
+            data: {
+              ...more,
+              user: applicant.userId,
+              name: applicant.name,
+              email: applicant.email,
+              phone: applicant.phone,
+              status: 'held',
+              holdUntil: holdUntil.toISOString(),
+              order: o.id,
+            },
+            req,
+          })
+          .catch(async (err) => {
+            // which show it was (the first one's refusal speaks of the page's own show)
+            const show = await payload.findByID({ collection: 'shows', id: relId(more.show) ?? 0, depth: 1, req });
+            throw new Error(`${showInfo(show).title}: ${errorMessage(err)}`);
+          });
       return o;
     });
   } catch (err) {
+    // a seated show: someone got one of the seats between the check and the save
+    if (seatsRefused(err)) return { ok: false, reason: (await uiTexts(payload)).seating.gone, seatsGone: true };
     return { ok: false, reason: errorMessage(err) };
   }
 
@@ -297,12 +424,8 @@ async function placeOrder(
     await completeWithoutPayment(payload, order.id);
     return { ok: true, token: order.token, checkoutUrl: null };
   }
-  // a backup: the order page, to pay later if the payment page was closed
-  await sendPaymentLink(payload, applicant, d.info, {
-    amount: order.amountDue,
-    holdUntil: holdUntil.toISOString(),
-    href: resultUrl(order.token),
-  });
+  // a backup a few minutes later (unless paid by then): the order page, if the payment page was closed
+  await queuePaymentLink(payload, order.id, now);
   return startPayment(payload, order, applicant.email);
 }
 
@@ -314,28 +437,37 @@ async function payOrder(payload: Payload, order: Order, email: string, now: Date
   if (!lapsed(order, now)) return startPayment(payload, order, email);
   const ui = await uiTexts(payload);
   const t = ui.checkoutErrors;
-  const applicationId = relId(order.application);
-  const a = applicationId
-    ? await payload.findByID({ collection: 'applications', id: applicationId, depth: 0, disableErrors: true })
-    : null;
-  if (a?.status !== 'held') return { ok: false, reason: t.holdGone };
+  // all of the order's applications (two shows bought together: both) are taken again, or none
+  const all = await orderApplications(payload, order);
+  if (!all.length || all.some((a) => a.status !== 'held')) return { ok: false, reason: t.holdGone };
   const rules = await billingSettings(payload);
   if (!rules.online) return { ok: false, reason: ui.checkout.paused };
-  const { verdict } = await targetOf(payload, a, now);
-  if (!verdict.ok) return { ok: false, reason: say(ui.signupRules, verdict) };
+  for (const a of all) {
+    const { verdict } = await targetOf(payload, a, now);
+    if (!verdict.ok) return { ok: false, reason: say(ui.signupRules, verdict) };
+  }
   const holdUntil = new Date(now.getTime() + rules.holdMinutes * 60_000).toISOString();
   const renewed = await inTransaction(payload, async (req) => {
     const o = await lockOrder(req, order.id);
     if (o.status !== 'pending') return null;
     // pre-checked: a refusal inside the hook would roll the whole transaction back
-    if (!(await fits(req, a, a.id))) return null;
-    await payload.update({ collection: 'applications', id: a.id, data: { holdUntil }, req });
+    await lockShows(
+      req,
+      all.map((a) => relId(a.show)),
+    );
+    for (const a of all) if (!(await fits(req, a, a.id))) return null;
+    for (const a of all) await payload.update({ collection: 'applications', id: a.id, data: { holdUntil }, req });
     return payload.update({ collection: 'orders', id: o.id, data: { expiresAt: holdUntil }, req });
+  }).catch((err) => {
+    // a seated show whose seats went meanwhile (only the seat hook's refusal: anything else as before)
+    if (order.kind === 'show' && seatsRefused(err)) return 'seatsGone' as const;
+    throw err;
   });
+  if (renewed === 'seatsGone') return { ok: false, reason: ui.showBooking.renewSeatsGone };
   if (!renewed)
     return {
       ok: false,
-      reason: a.kind === 'show' ? t.showSoldOut : a.kind === 'workshop' ? t.sessionFull : t.groupFull,
+      reason: order.kind === 'show' ? t.showSoldOut : order.kind === 'workshop' ? t.sessionFull : t.groupFull,
     };
   return startPayment(payload, renewed, email);
 }
@@ -370,6 +502,7 @@ async function startPayment(payload: Payload, order: Order, email: string): Prom
         provider: provider.name,
         providerPaymentId: p.providerPaymentId,
         amount: order.amountDue,
+        pricing: pricingOf(order),
         status: 'open',
         log: [{ at: new Date().toISOString(), source: 'create', status: 'open' }],
       },

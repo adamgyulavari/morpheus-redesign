@@ -4,6 +4,8 @@
  */
 import type { CollectionConfig } from 'payload';
 
+import { seatMapProblems } from '@/lib/seating';
+
 import { contentAccess } from '../access';
 import { date, emphasised, eyebrow, image, importId, link, paragraphs, text, textarea, time } from '../fields';
 import { collectionRevalidation } from '../revalidate';
@@ -25,6 +27,21 @@ export const Venues: CollectionConfig = {
       required: true,
       description: 'Listákban ez jelenik meg, pl. „Frankel Leó út 6.”',
     }),
+    {
+      // lib/seating's format; a seated show freezes its own copy (Saját foglalás → Ültetés)
+      name: 'seatMap',
+      label: 'Nézőtér (ülésrend)',
+      type: 'json',
+      validate: (value: unknown) => {
+        if (value == null) return true;
+        const problems = seatMapProblems(value);
+        return problems.length ? problems.slice(0, 5).join(' ') : true;
+      },
+      admin: {
+        description:
+          'Számozott helyes előadásokhoz. Ha van, az előadás-időpontnál választható az „Ültetés: számozott helyek”. A módosítást a még jegy nélküli időpontok akkor veszik át, amikor újra mented őket; a már eladott jegyű időpontok a saját nézőterüket tartják.',
+      },
+    },
     importId,
   ],
 };

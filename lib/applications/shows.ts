@@ -38,6 +38,30 @@ export async function ownHeldSeats(payload: Payload, showId: number, email: stri
   return Number(rows[0]?.n ?? 0);
 }
 
+/** Someone's own unfinished orders on a show (held, also lapsed): a new checkout replaces them. */
+export async function ownHeldBookings(
+  payload: Payload,
+  showId: number,
+  who: { userId: number } | { email: string },
+): Promise<number[]> {
+  const db = await dbOf(payload);
+  // an account: by its id (as the one-held-per-show index); a guest: by the address typed in
+  const person = 'userId' in who ? sql`user_id = ${who.userId}` : sql`lower(email) = ${who.email.trim().toLowerCase()}`;
+  const { rows } = await db.execute(sql`
+    SELECT id FROM applications
+    WHERE kind = 'show' AND show_id = ${showId} AND ${person} AND status = 'held'`);
+  return rows.map((r) => Number(r.id));
+}
+
+/** How many tickets the person already has for the show (bookings made, paid or free). */
+export async function ownTicketCount(payload: Payload, showId: number, userId: number): Promise<number> {
+  const db = await dbOf(payload);
+  const { rows } = await db.execute(sql`
+    SELECT coalesce(sum(coalesce(seats, 1)), 0) AS n FROM applications
+    WHERE kind = 'show' AND show_id = ${showId} AND user_id = ${userId} AND status = 'registered'`);
+  return Number(rows[0]?.n ?? 0);
+}
+
 /** The stored day (noon, Budapest) and the time: the moment it starts. */
 export const showStart = (s: Pick<Show, 'date' | 'time'>) => at(String(s.date).slice(0, 10), s.time);
 
@@ -72,6 +96,12 @@ export function showFacts(s: Show, taken: number): ShowFacts {
 
 /** A ticket's price (0: free registration). */
 export const ticketPrice = (s: Pick<Show, 'booking'>) => Math.max(0, Math.round(s.booking?.price ?? 0));
+
+/** At most this many tickets in one booking: the show's own limit, else the default (Fizetési beállítások). */
+export const maxPerBookingOf = (s: Pick<Show, 'booking'>, fallback: number) => {
+  const own = s.booking?.maxPerBooking;
+  return typeof own === 'number' && own >= 1 ? Math.round(own) : fallback;
+};
 
 /** The show by its public code (its booking link), if it is booked on the site. */
 export async function showByCode(payload: Payload, code: string) {
