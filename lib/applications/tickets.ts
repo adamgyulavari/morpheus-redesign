@@ -52,6 +52,7 @@ export type TicketView = {
   /** The show's start (ISO): the door's button asks again when it is more than an hour away. */
   startsAt: string;
   place?: string;
+  placeLines?: string[];
   /** A seated show: the seat in words (or that it is still to be chosen), and the map to show it on. */
   seat?: { label: string; id?: string; map: SeatMap };
   /** valid: may be used; used: already (when); invalid: the booking was cancelled, or the show is over. */
@@ -90,6 +91,7 @@ export async function ticketByCode(payload: Payload, code: string, now = new Dat
     when: info.when ?? '',
     startsAt: showStart(s).toISOString(),
     place: info.place,
+    placeLines: info.placeLines,
     state: ticket.usedAt ? 'used' : a.status === 'registered' && !over ? 'valid' : 'invalid',
     usedAt: ticket.usedAt ?? undefined,
   };

@@ -26,9 +26,14 @@ export function venueLabel(v: VenueParts): string {
   return city && !name.toLowerCase().includes(city.toLowerCase()) ? `${name}, ${city}` : name;
 }
 
-/** E-mails and calendar entries: where to go — the hall and its full address. */
+/** Where to go: the hall and its full address, each on its own line (the checkout, e-mails, the ticket). */
+export function venuePlaceLines(v: VenueParts): string[] {
+  return [clean(v.name), addressLine(v)].filter(Boolean);
+}
+
+/** The same on one line (calendar entries, llms.txt, after a title). */
 export function venuePlace(v: VenueParts): string {
-  return [clean(v.name), addressLine(v)].filter(Boolean).join(', ');
+  return venuePlaceLines(v).join(', ');
 }
 
 /** Where there is little room (the home page's next show, the account's tickets). */

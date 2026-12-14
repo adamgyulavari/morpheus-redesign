@@ -31,6 +31,8 @@ export type TargetInfo = {
   /** Workshop: when; course: its dates. */
   when?: string;
   place?: string;
+  /** The place on lines of its own (the hall, its address), where it stands alone. */
+  placeLines?: string[];
   price?: string;
   /** The full price, crossed out next to `price` (a student's Nyitott Műhely). */
   priceWas?: string;
@@ -58,7 +60,7 @@ export type Row = { label: string; value: string; was?: string };
 export const details = (c: Common, t: TargetInfo, extra: Row[] = []): Row[] => [
   { label: c.labelWhat, value: t.title },
   ...(t.when ? [{ label: c.labelWhen, value: t.when }] : []),
-  ...(t.place ? [{ label: c.labelWhere, value: t.place }] : []),
+  ...(t.place ? [{ label: c.labelWhere, value: t.placeLines?.join('\n') ?? t.place }] : []),
   ...(t.price ? [{ label: c.labelPrice, value: t.price, was: t.priceWas }] : []),
   ...(t.seats
     ? [{ label: c.labelSeats, value: [String(t.seats), t.seatLines?.join('; ')].filter(Boolean).join(' — ') }]
@@ -200,7 +202,7 @@ export async function sendMoved(payload: Payload, a: Applicant, from: TargetInfo
     vars: { regi: from.when },
     rows: [
       { label: c.labelWhen, value: to.when ?? '', was: from.when },
-      ...(to.place ? [{ label: c.labelWhere, value: to.place }] : []),
+      ...(to.place ? [{ label: c.labelWhere, value: to.placeLines?.join('\n') ?? to.place }] : []),
     ],
   });
 }

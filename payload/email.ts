@@ -111,7 +111,7 @@ export function emailLayout({
         .map(
           (d) => `<tr>
         <td style="padding:10px 12px 10px 0;border-bottom:1px solid ${C.line};font:600 14px/1.5 ${FONT};color:${C.muted};vertical-align:top;white-space:nowrap">${escapeHtml(d.label)}</td>
-        <td style="padding:10px 0;border-bottom:1px solid ${C.line};font:16px/1.5 ${FONT};color:${C.ink}">${escapeHtml(d.value)}${
+        <td style="padding:10px 0;border-bottom:1px solid ${C.line};font:16px/1.5 ${FONT};color:${C.ink}">${escapeHtml(d.value).replace(/\n/g, '<br>')}${
           d.was
             ? `<br><span style="font-size:14px;color:${C.muted};text-decoration:line-through">${escapeHtml(d.was)}</span>`
             : ''

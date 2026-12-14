@@ -10,7 +10,7 @@ import { showDateLine } from '@/lib/dates';
 import { formatHuf } from '@/lib/format';
 import { icsFile } from '@/lib/rooms/ics';
 import { at } from '@/lib/rooms/time';
-import { venuePlace } from '@/lib/venues';
+import { venuePlace, venuePlaceLines } from '@/lib/venues';
 import { dbOf } from '@/payload/db';
 import type { Show } from '@/payload-types';
 
@@ -125,6 +125,7 @@ export function showInfo(s: Show, seats?: number): TargetInfo {
     title: production?.title ?? s.title ?? '',
     when: showDateLine(String(s.date).slice(0, 10), s.time),
     place: venue ? venuePlace(venue) : undefined,
+    placeLines: venue ? venuePlaceLines(venue) : undefined,
     price: price ? `${formatHuf(price)} / jegy` : undefined,
     seats,
   };

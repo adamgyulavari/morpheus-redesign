@@ -1,6 +1,7 @@
 [
   {
     "id": "frankel",
+    "name": "Morpheus Színműhely",
     "address": { "postalCode": "1027", "city": "Budapest", "street": "Frankel Leó út 6." },
     "shortName": "Frankel Leó út 6."
   },

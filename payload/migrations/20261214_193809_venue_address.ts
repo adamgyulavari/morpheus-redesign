@@ -7,11 +7,14 @@ import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-po
  *   part before it is the hall (or none);
  * - an address as the short name (Pomáz, Dunakeszi on the live site): the name is the hall, no short name;
  * - otherwise "Hall, Town": the town after the last comma.
+ * Our own rooms (Frankel Leó út) get the theatre's name as the hall's.
  * A short name equal to the old name or the hall goes (the hall, or the address, shows instead).
  */
 
 type Row = { id: number; name: string | null; short_name: string | null };
 type Parts = { hall: string | null; postalCode: string | null; city: string; street: string | null };
+
+const OURS = 'Morpheus Színműhely';
 
 const ADDRESS = /^(.*?)(?:,\s*)?(\d{4})\s+([^,]+),\s*(.+)$/;
 
@@ -59,6 +62,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   for (const row of rows as Row[]) {
     const p = split(row.name ?? '', row.short_name);
     if (p.short === p.hall) p.short = null;
+    // our own rooms: the theatre's name (as on Google Maps)
+    if (!p.hall && p.street?.startsWith('Frankel Leó')) p.hall = OURS;
     await db.execute(sql`
       UPDATE "venues" SET
         "name" = ${p.hall},
@@ -74,7 +79,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
-  // back to "full name / address" and "short name" (both required)
+  // back to "full name / address" and "short name" (both required); our rooms as before, the address alone
+  await db.execute(sql`UPDATE "venues" SET "name" = NULL WHERE "name" = ${OURS} AND "address_street" LIKE 'Frankel Leó%'`);
   await db.execute(sql`
     UPDATE "venues" SET
       "name" = concat_ws(', ', NULLIF("name", ''), NULLIF(concat_ws(', ',

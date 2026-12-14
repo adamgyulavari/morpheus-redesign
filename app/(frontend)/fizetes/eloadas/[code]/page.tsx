@@ -32,7 +32,7 @@ import { showOffer, showPair } from '@/lib/payments/prices';
 import { paymentProvider } from '@/lib/payments/providers';
 import { billingSettings } from '@/lib/payments/settings';
 import { unfinishedOrder } from '@/lib/payments/unfinished';
-import { venuePlace } from '@/lib/venues';
+import { venuePlace, venuePlaceLines } from '@/lib/venues';
 
 /** The seats left show only below this many. */
 const FEW_SEATS = 10;
@@ -108,7 +108,7 @@ export default async function ShowCheckoutPage({ params }: Props) {
           price={price}
           offer={offer}
           title={showDateLine(String(s.date).slice(0, 10), s.time)}
-          lines={venue ? [venuePlace(venue)] : []}
+          lines={venue ? venuePlaceLines(venue) : []}
           action={showCheckoutAction}
           loginHref={loginHref}
           provider={paymentProvider().brand}
@@ -162,7 +162,7 @@ export default async function ShowCheckoutPage({ params }: Props) {
           summary={
             <CheckoutSummary
               title={showDateLine(String(s.date).slice(0, 10), s.time)}
-              lines={venue ? [venuePlace(venue)] : []}
+              lines={venue ? venuePlaceLines(venue) : []}
               meta={[
                 ticketText(price, ui),
                 state.left < FEW_SEATS ? fill(ui.sessions.left, { count: String(state.left) }) : '',
