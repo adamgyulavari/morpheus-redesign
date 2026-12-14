@@ -5,7 +5,7 @@
  */
 import { serverUrl } from './env';
 import { at } from './rooms/time';
-import type { Block, ShowWithRelations, SiteSettings } from './types';
+import type { Block, ShowWithRelations, SiteSettings, Venue } from './types';
 
 type Thing = Record<string, unknown>;
 
@@ -23,6 +23,17 @@ export function postalAddress(address: string): Thing | string {
   if (!parts) return address;
   const [, postalCode, addressLocality, streetAddress] = parts;
   return { '@type': 'PostalAddress', streetAddress, postalCode, addressLocality, addressCountry: 'HU' };
+}
+
+/** A venue's address as schema.org has it (its parts as entered). */
+function venueAddress(a: Venue['address']): Thing {
+  return {
+    '@type': 'PostalAddress',
+    ...(a.street ? { streetAddress: a.street } : {}),
+    ...(a.postalCode ? { postalCode: a.postalCode } : {}),
+    ...(a.city ? { addressLocality: a.city } : {}),
+    addressCountry: 'HU',
+  };
 }
 
 /** The theatre (a company that also teaches): name, address, e-mail and phone, logo, its social profiles. */
@@ -82,7 +93,11 @@ export const showEvents = (shows: ShowWithRelations[], settings: SiteSettings): 
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       url: page,
       image: absolute(production.poster.src),
-      location: { '@type': 'Place', name: show.venue.shortName, address: postalAddress(show.venue.name) },
+      location: {
+        '@type': 'Place',
+        name: show.venue.hall ?? show.venue.name,
+        address: venueAddress(show.venue.address),
+      },
       performer: group(settings),
       organizer: group(settings),
       offers: offers(show, page),

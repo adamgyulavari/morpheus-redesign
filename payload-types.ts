@@ -1078,13 +1078,22 @@ export interface Show {
 export interface Venue {
   id: number;
   /**
-   * Pl. „1027 Budapest, Frankel Leó út 6.”
+   * A terem vagy intézmény neve, pl. „Pomázi Művelődési Ház és Könyvtár”. Üresen a cím látszik helyette (pl. a saját termeinknél).
    */
-  name: string;
+  name?: string | null;
+  address: {
+    postalCode?: string | null;
+    city: string;
+    /**
+     * Pl. „Huszár u. 3.”
+     */
+    street?: string | null;
+  };
   /**
-   * Listákban ez jelenik meg, pl. „Frankel Leó út 6.”
+   * Ahol kevés a hely (a nyitóoldal kiemelt előadásai, a fiók jegyei), pl. „Frankel Leó út 6.”. Üresen a név.
    */
-  shortName: string;
+  shortName?: string | null;
+  title?: string | null;
   /**
    * Számozott helyes előadásokhoz. Ha van, az előadás-időpontnál választható az „Ültetés: számozott helyek”. A módosítást a még jegy nélküli időpontok akkor veszik át, amikor újra mented őket; a már eladott jegyű időpontok a saját nézőterüket tartják.
    */
@@ -5234,7 +5243,15 @@ export interface LegalPagesSelect<T extends boolean = true> {
  */
 export interface VenuesSelect<T extends boolean = true> {
   name?: T;
+  address?:
+    | T
+    | {
+        postalCode?: T;
+        city?: T;
+        street?: T;
+      };
   shortName?: T;
+  title?: T;
   seatMap?: T;
   importId?: T;
   updatedAt?: T;

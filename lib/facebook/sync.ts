@@ -59,7 +59,7 @@ export async function syncFromFacebook(payload: Payload, notify: boolean, events
   const today = todayInBudapest();
   const [{ docs: productions }, { docs: venues }, { docs: shows }] = await Promise.all([
     payload.find({ collection: 'productions', depth: 0, draft: true, select: { title: true }, ...all }),
-    payload.find({ collection: 'venues', depth: 0, select: { name: true }, ...all }),
+    payload.find({ collection: 'venues', depth: 0, select: { name: true, address: true }, ...all }),
     payload.find({ collection: 'shows', where: { date: { greater_than_equal: today } }, depth: 0, ...all }),
   ]);
   const result: SyncResult = { created: [], updated: [], unchanged: 0, hidden: [], problems: [], rooms: [] };

@@ -34,6 +34,7 @@ import type { OpenWorkshop } from './applications/server';
 import { todayInBudapest } from './dates';
 import { fill, formatHuf } from './format';
 import { clockOf, dayOf, weekdayOf } from './rooms/time';
+import { venueLabel, venuePlace, venueShort } from './venues';
 import { parseYoutube } from './youtube';
 
 type Size = keyof NonNullable<P.Media['sizes']>;
@@ -141,7 +142,18 @@ export function segmentsFromRichText(state: SerializedEditorState | null | undef
 
 // ── collections ─────────────────────────────────────────────────────────────
 
-export const venue = (v: P.Venue): Venue => ({ id: String(v.id), name: v.name, shortName: v.shortName });
+export const venue = (v: P.Venue): Venue => ({
+  id: String(v.id),
+  name: venueLabel(v),
+  shortName: venueShort(v),
+  place: venuePlace(v),
+  hall: v.name?.trim() || undefined,
+  address: {
+    postalCode: v.address?.postalCode ?? undefined,
+    city: v.address?.city ?? undefined,
+    street: v.address?.street ?? undefined,
+  },
+});
 
 function inviteVideo(v: P.Production['inviteVideo']): Production['inviteVideo'] {
   // a YouTube link, when given, wins over the upload
