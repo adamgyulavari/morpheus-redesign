@@ -40,7 +40,10 @@ export const mcpConfig: MCPPluginConfig = {
       enabled: edit,
       description: 'Az előadások időpontjai: dátum, idő, helyszín, jegylink vagy saját foglalás.',
     },
-    venues: { enabled: edit, description: 'Helyszínek: teljes cím és rövid név.' },
+    venues: {
+      enabled: edit,
+      description: 'Helyszínek: név (terem), cím (irányítószám, település, utca), rövid név, nézőtér.',
+    },
     courses: { enabled: change, description: 'Kurzusok (kezdő, szakmai): leírások, árak, jelentkezési szövegek.' },
     workshops: { enabled: edit, description: 'Workshopok és táborok.' },
     instructors: { enabled: edit, description: 'Oktatók: név, szerep, bemutatkozás, fotó.' },

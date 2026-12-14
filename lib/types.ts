@@ -75,7 +75,18 @@ export type Production = {
   updatedAt: string;
 };
 
-export type Venue = { id: string; name: string; shortName: string };
+export type Venue = {
+  id: string;
+  /** As lists show it: the hall (and its town), or the address (lib/venues: venueLabel). */
+  name: string;
+  /** Where there is little room. */
+  shortName: string;
+  /** The hall and its full address (e-mails, llms.txt). */
+  place: string;
+  /** The hall's own name, if it has one. */
+  hall?: string;
+  address: { postalCode?: string; city?: string; street?: string };
+};
 
 export type Show = {
   id: string;

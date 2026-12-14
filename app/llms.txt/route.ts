@@ -48,7 +48,7 @@ export async function GET() {
               show.production.detailPage
                 ? `${base}/repertoar/${show.production.slug}`
                 : `${base}${settings.urls.upcomingShows}`,
-              show.venue.name,
+              show.venue.place,
             ),
           ),
           '',

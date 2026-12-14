@@ -57,7 +57,13 @@ export default async function TicketPage({ params }: Props) {
           {t.place && (
             <>
               <dt className="text-muted">{b.ticketWhere}</dt>
-              <dd>{t.place}</dd>
+              <dd>
+                {(t.placeLines ?? [t.place]).map((l) => (
+                  <span key={l} className="block">
+                    {l}
+                  </span>
+                ))}
+              </dd>
             </>
           )}
           <dt className="text-muted">{b.ticketName}</dt>

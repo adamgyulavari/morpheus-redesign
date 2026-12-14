@@ -1,12 +1,13 @@
 [
   {
     "id": "frankel",
-    "name": "1027 Budapest, Frankel Leó út 6.",
+    "name": "Morpheus Színműhely",
+    "address": { "postalCode": "1027", "city": "Budapest", "street": "Frankel Leó út 6." },
     "shortName": "Frankel Leó út 6."
   },
   {
     "id": "hanko-gyomro",
-    "name": "Hankó István Művészeti Központ, Gyömrő",
-    "shortName": "Hankó István Művészeti Központ, Gyömrő"
+    "name": "Hankó István Művészeti Központ",
+    "address": { "city": "Gyömrő" }
   }
 ]

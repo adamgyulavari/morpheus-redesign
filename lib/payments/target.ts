@@ -130,6 +130,8 @@ export function together(infos: readonly TargetInfo[]): TargetInfo {
     title: joined((t) => t.title, ' + ') ?? first.title,
     when: joined((t) => t.when, '; '),
     place: joined((t) => t.place, ' / '),
+    // on lines of their own only when it's one place
+    placeLines: new Set(infos.map((t) => t.place)).size === 1 ? first.placeLines : undefined,
     price: joined((t) => t.price, ' / '),
   };
 }

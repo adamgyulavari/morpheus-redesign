@@ -9,9 +9,9 @@ import { dateRange, monthDayShort, weekday } from '@/lib/dates';
 import { placeText } from '@/lib/rooms/format';
 import { roomNameMap } from '@/lib/rooms/occupancy';
 import { clockOf, dayOf } from '@/lib/rooms/time';
+import { venueShort } from '@/lib/venues';
 import { relId } from '@/payload/rel';
 import type { Course, CourseGroup, User } from '@/payload-types';
-
 import { APPLICATION_KINDS } from './labels';
 import { allowedActions, upcomingWorkshops } from './server';
 import { applicationSettings } from './settings';
@@ -67,7 +67,7 @@ async function titles(payload: Payload, collection: 'productions' | 'venues', id
     pagination: false,
     ...(collection === 'productions' ? { draft: true } : {}),
   });
-  return new Map(docs.map((d) => [d.id, 'title' in d ? d.title : d.shortName]));
+  return new Map(docs.map((d) => [d.id, 'shortName' in d ? venueShort(d) : (d.title ?? '')]));
 }
 
 /** `since`: the dates and shows after it (the calendar feed's reaches back); by default now. */
