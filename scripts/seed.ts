@@ -208,7 +208,11 @@ async function seed() {
 
   type Any = Obj & { id: string };
 
-  await each('venue', 'venues', await json<Any[]>('venues.json'), (v) => ({ name: v.name, shortName: v.shortName }));
+  await each('venue', 'venues', await json<Any[]>('venues.json'), (v) => ({
+    name: v.name,
+    address: v.address,
+    shortName: v.shortName,
+  }));
   await each('contactPerson', 'contactPeople', await json<Any[]>('contact-people.json'), async (c, i) => ({
     name: c.name,
     role: c.role,

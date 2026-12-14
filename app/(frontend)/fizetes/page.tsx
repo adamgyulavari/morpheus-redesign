@@ -79,7 +79,7 @@ async function Body({ session: s, code }: { session: Session; code: string }) {
       summary={
         <CheckoutSummary
           title={info.when ?? info.title}
-          lines={info.place ? [info.place] : []}
+          lines={info.placeLines ?? (info.place ? [info.place] : [])}
           meta={[needs, state.left != null ? fill(ui.sessions.left, { count: state.left }) : '']
             .filter(Boolean)
             .join(' · ')}

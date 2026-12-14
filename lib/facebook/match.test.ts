@@ -11,8 +11,13 @@ const productions = [
   { id: 11, title: 'Premier' },
 ];
 const venues = [
-  { id: 1, name: '1027 Budapest, Frankel Leó út 6.' },
-  { id: 2, name: 'Hankó István Művészeti Központ, Gyömrő' },
+  { id: 1, address: { postalCode: '1027', city: 'Budapest', street: 'Frankel Leó út 6.' } },
+  { id: 2, name: 'Hankó István Művészeti Központ', address: { city: 'Gyömrő' } },
+  {
+    id: 3,
+    name: 'VOKE József Attila Művelődési Központ',
+    address: { postalCode: '2120', city: 'Dunakeszi', street: 'Barátság útja 29.' },
+  },
 ];
 
 describe('matching Facebook events', () => {
@@ -29,6 +34,9 @@ describe('matching Facebook events', () => {
   it('the venue: by name, with or without "ÚJ CÍMÜNK:" and the town', () => {
     expect(matchVenue('ÚJ CÍMÜNK: 1027 Budapest, Frankel Leó út 6., Budapest, Hungary', venues)?.id).toBe(1);
     expect(matchVenue('Hankó István Művészeti Központ', venues)?.id).toBe(2);
+    expect(matchVenue('VOKE József Attila Művelődési Központ', venues)?.id).toBe(3);
+    expect(matchVenue('Dunakeszi, Barátság útja 29.', venues)?.id).toBe(3);
+    expect(matchVenue('Gyömrő', venues)).toBeUndefined();
     expect(matchVenue('Katona József Színház', venues)).toBeUndefined();
     expect(matchVenue(undefined, venues)).toBeUndefined();
   });

@@ -5,6 +5,7 @@
 import type { CollectionConfig } from 'payload';
 
 import { seatMapProblems } from '@/lib/seating';
+import { venueLabel } from '@/lib/venues';
 
 import { contentAccess } from '../access';
 import { date, emphasised, eyebrow, image, importId, link, paragraphs, text, textarea, time } from '../fields';
@@ -15,18 +16,52 @@ export const Venues: CollectionConfig = {
   labels: { singular: 'Helyszín', plural: 'Helyszínek' },
   access: contentAccess,
   admin: {
-    useAsTitle: 'name',
-    defaultColumns: ['name', 'shortName'],
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'shortName'],
     description: 'Ahol az előadásokat tartjuk.',
   },
-  defaultSort: 'name',
-  hooks: collectionRevalidation('venues'),
+  defaultSort: 'title',
+  hooks: {
+    ...collectionRevalidation('venues'),
+    beforeChange: [
+      // the admin's (and the pickers') title: as the lists show it
+      ({ data, originalDoc }) => {
+        if (data)
+          data.title = venueLabel({ ...originalDoc, ...data, address: { ...originalDoc?.address, ...data.address } });
+        return data;
+      },
+    ],
+  },
   fields: [
-    text('name', 'Teljes név / cím', { required: true, description: 'Pl. „1027 Budapest, Frankel Leó út 6.”' }),
-    text('shortName', 'Rövid név', {
-      required: true,
-      description: 'Listákban ez jelenik meg, pl. „Frankel Leó út 6.”',
+    text('name', 'Név', {
+      description:
+        'A terem vagy intézmény neve, pl. „Pomázi Művelődési Ház és Könyvtár”. Üresen a cím látszik helyette (pl. a saját termeinknél).',
     }),
+    {
+      name: 'address',
+      label: 'Cím',
+      type: 'group',
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { ...text('postalCode', 'Irányítószám'), admin: { width: '25%' } },
+            { ...text('city', 'Település', { required: true }), admin: { width: '75%' } },
+          ],
+        },
+        text('street', 'Utca, házszám', { description: 'Pl. „Huszár u. 3.”' }),
+      ],
+    },
+    text('shortName', 'Rövid név', {
+      description:
+        'Ahol kevés a hely (a nyitóoldal kiemelt előadásai, a fiók jegyei), pl. „Frankel Leó út 6.”. Üresen a név.',
+    }),
+    {
+      // set from the fields above (beforeChange)
+      name: 'title',
+      type: 'text',
+      admin: { hidden: true },
+    },
     {
       // lib/seating's format; a seated show freezes its own copy (Saját foglalás → Ültetés)
       name: 'seatMap',
