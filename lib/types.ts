@@ -107,6 +107,8 @@ export type Show = {
   booking?: {
     code: string;
     price: number;
+    /** Seats in price categories: the lowest and highest ticket price (`price` stays the show's own: 0 is a free show). */
+    priceRange?: { min: number; max: number };
     state: 'open' | 'full' | 'closed';
     left: number;
     maxPerBooking: number;

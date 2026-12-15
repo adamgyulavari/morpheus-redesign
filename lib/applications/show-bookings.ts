@@ -5,7 +5,7 @@
  * ticket list of a show: showTicketList.
  */
 import type { Payload } from 'payload';
-
+import { formatHufRange } from '@/lib/format';
 import { say } from '@/lib/messages';
 import { billingSettings } from '@/lib/payments/settings';
 import { errorMessage } from '@/lib/rooms/server';
@@ -13,7 +13,6 @@ import { prepare, seatLabel } from '@/lib/seating';
 import { relId } from '@/payload/rel';
 import { uiTexts } from '@/payload/ui-texts';
 import type { Application, Show, User } from '@/payload-types';
-
 import { APPLICATION_KINDS } from './labels';
 import { seatsMissing } from './late-seats';
 import { sendShowRegistered, sendStaffNew } from './notify';
@@ -21,7 +20,17 @@ import { canBookShow, takesPlace } from './rules';
 import { blockedIds, checkSeats, seatingOf, seatLines, seatOwners, seatsRefused } from './seats';
 import { type ApplicantInput, applicantFor, type Result, validateInput } from './server';
 import { applicationSettings } from './settings';
-import { maxPerBookingOf, seatsTaken, showFacts, showIcs, showInfo, showStart, ticketPrice } from './shows';
+
+import {
+  maxPerBookingOf,
+  seatsTaken,
+  showFacts,
+  showIcs,
+  showInfo,
+  showStart,
+  ticketPrice,
+  ticketPrices,
+} from './shows';
 import { ticketImages, ticketPath } from './tickets';
 
 export type ShowBookingInput = ApplicantInput & {
@@ -215,6 +224,8 @@ export async function showTicketList(payload: Payload, showId: number, now = new
     hidden: Boolean(show.hidden),
     started: showStart(show) <= now,
     price: ticketPrice(show),
+    // "3 900–5 900 Ft" (price categories) or "4 500 Ft"
+    priceText: formatHufRange(ticketPrices(show)),
     seats: show.booking?.seats ?? 0,
     taken: bookings.reduce((sum, booking) => sum + (booking.seats ?? 1), 0),
     arrived: tickets.filter((ticket) => ticket.usedAt).length,

@@ -31,12 +31,14 @@ import {
   type SeatTheme,
   sameSeatsKey,
   seatLabel,
+  seatPrice,
   themeOf,
   together,
   type Wish,
   wishOptions,
 } from '@/lib/seating';
 
+import SeatLines from './SeatLines';
 import StageView from './StageView';
 
 type Mode = 'together' | 'single';
@@ -68,8 +70,9 @@ type Props = {
   nextLabel?: string;
 };
 
-const WISH_TEXT: Record<Wish, 'wishBest' | 'wishNear' | 'wishCentre' | 'wishAisle' | 'wishBalcony'> = {
+const WISH_TEXT: Record<Wish, 'wishBest' | 'wishCheap' | 'wishNear' | 'wishCentre' | 'wishAisle' | 'wishBalcony'> = {
   best: 'wishBest',
+  cheap: 'wishCheap',
   near: 'wishNear',
   centre: 'wishCentre',
   aisle: 'wishAisle',
@@ -100,17 +103,27 @@ export default function SeatPicker({
   const { seating: t } = useUi();
   const p = useMemo(() => prepare(map), [map]);
   const theme = useMemo(() => themeOf(map), [map]);
+  // seats in price categories, priced: "Legjobb ár" finds the cheapest
+  const priceOf = useMemo(
+    () =>
+      map.categories?.length && fixed === undefined && price > 0
+        ? (s: PlacedSeat) => seatPrice(map, s, price)
+        : undefined,
+    [map, fixed, price],
+  );
   const [taken, setTaken] = useState(() => new Set(unavailable));
   const [count, setCount] = useState(() => fixed ?? Math.min(max, startCount || initial.length || 2));
   const [mode, setMode] = useState<Mode>('together');
   const [picked, setPicked] = useState<string[]>(() =>
-    initial.length ? initial : (wishOptions(p, new Set(unavailable), fixed ?? Math.min(max, 2))[0]?.seats ?? []),
+    initial.length
+      ? initial
+      : (wishOptions(p, new Set(unavailable), fixed ?? Math.min(max, 2), priceOf)[0]?.seats ?? []),
   );
   const [zoomed, setZoomed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
-  const options = useMemo(() => wishOptions(p, taken, count), [p, taken, count]);
+  const options = useMemo(() => wishOptions(p, taken, count, priceOf), [p, taken, count, priceOf]);
   const key = sameSeatsKey(picked);
   const chosenWish = options.find((o) => sameSeatsKey(o.seats) === key)?.wish;
   const ready = picked.length === count;
@@ -136,7 +149,7 @@ export default function SeatPicker({
     // the group stays where it is, a seat more or less (only with nothing chosen yet, the best seats)
     setPicked(
       !picked.length
-        ? (wishOptions(p, taken, n)[0]?.seats ?? [])
+        ? (wishOptions(p, taken, n, priceOf)[0]?.seats ?? [])
         : mode === 'together'
           ? resizeBlock(p, taken, n, picked)
           : picked.slice(0, n),
@@ -177,14 +190,19 @@ export default function SeatPicker({
       const next = new Set([...taken, ...r.taken]);
       setTaken(next);
       setPicked(
-        mode === 'together' ? (wishOptions(p, next, count)[0]?.seats ?? []) : picked.filter((id) => !next.has(id)),
+        mode === 'together'
+          ? (wishOptions(p, next, count, priceOf)[0]?.seats ?? [])
+          : picked.filter((id) => !next.has(id)),
       );
     }
   };
 
   const ui = useUi();
-  const pricedNow = offer && picked.length ? priceFor(offer, picked.length) : null;
-  const total = formatHuf(pricedNow ? pricedNow.total : price * picked.length);
+  const categoryOf = (id: string) => p.byId.get(id)?.category;
+  const pricedNow = offer && picked.length ? priceFor(offer, picked.map(categoryOf)) : null;
+  const total = formatHuf(
+    pricedNow ? pricedNow.total : picked.reduce((sum, id) => sum + seatPrice(map, p.byId.get(id), price), 0),
+  );
   const note = pricedNow ? discountNote(pricedNow, (d) => fill(ui.checkout.discount, d)) : '';
   // no prices: new seats for paid tickets, or a free show
   const priced = fixed === undefined && price > 0;
@@ -192,11 +210,7 @@ export default function SeatPicker({
     <div aria-live="polite" className="flex flex-col gap-1">
       <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{t.chosen}</span>
       {lines.length ? (
-        lines.map((l) => (
-          <span key={l} className="text-[16px] font-semibold leading-snug">
-            {l}
-          </span>
-        ))
+        <SeatLines p={p} ids={picked} price={priced ? price : undefined} />
       ) : (
         <span className="text-[15px] text-ink2">{picked.length ? '' : t.none}</span>
       )}
@@ -281,7 +295,7 @@ export default function SeatPicker({
           {summary}
           {priced && (
             <div className="flex items-baseline justify-between gap-3 border-t border-line pt-4">
-              <span className="text-[16px] font-semibold">{picked.length || count} ×</span>
+              <span className="text-[16px] font-semibold">{ui.checkout.due}</span>
               <span className="flex flex-col items-end gap-1.5">
                 <span className="font-display text-[32px] leading-none">{total}</span>
                 {note && <span className="text-[13px] font-semibold leading-none text-teal">{note}</span>}
@@ -295,7 +309,11 @@ export default function SeatPicker({
 
       <div className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-3 lg:p-5">
         <div className="flex items-center justify-between gap-3 pl-1">
-          <Legend theme={theme} />
+          <Legend
+            theme={theme}
+            categories={priced ? map.categories : undefined}
+            plain={priced && map.seats.some((s) => !s.category) ? price : undefined}
+          />
           {/* one toggle; on a phone the zoom is a full-screen layer with its own "Kész" */}
           <button
             type="button"
@@ -337,7 +355,7 @@ export default function SeatPicker({
 
       {/* a phone: the choice and the way on stay at the bottom of the screen */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-3 rounded-t-[20px] border-t border-line bg-paper px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(16,41,44,0.12)] lg:hidden">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <span aria-live="polite" className="min-w-0 text-[15px] font-semibold leading-snug">
             {error || lines.join(' · ') || t.none}
           </span>
@@ -664,6 +682,29 @@ function ZoomView({
       }),
     [p, size],
   );
+  // the mini map's blocks: each section, split into its price categories' bands (rows in a row)
+  const blocks = useMemo(() => {
+    const color = (id?: string) => p.map.categories?.find((c) => c.id === id)?.color ?? theme.free;
+    return p.map.sections.flatMap((sec) => {
+      const rows = new Map<string, typeof p.seats>();
+      for (const s of p.seats.filter((x) => x.section === sec.id)) rows.set(s.row, [...(rows.get(s.row) ?? []), s]);
+      const bands: { key: string; fill: string; seats: typeof p.seats }[] = [];
+      for (const row of [...rows.values()].sort((a, b) => (a[0]?.y ?? 0) - (b[0]?.y ?? 0))) {
+        const fill = color(row[0]?.category);
+        const last = bands[bands.length - 1];
+        if (last && last.fill === fill) last.seats.push(...row);
+        else bands.push({ key: `${sec.id}-${row[0]?.row}`, fill, seats: [...row] });
+      }
+      return bands.map((b) => ({
+        key: b.key,
+        fill: b.fill,
+        x0: Math.min(...b.seats.map((s) => s.x)),
+        x1: Math.max(...b.seats.map((s) => s.x)) + size,
+        y0: Math.min(...b.seats.map((s) => s.y)),
+        y1: Math.max(...b.seats.map((s) => s.y)) + size,
+      }));
+    });
+  }, [p, size, theme.free]);
   const cx = (view.left + view.w / 2 - GUTTER) / z;
   const cy = (view.top + view.h / 2 - 12) / z;
   const here = sections.reduce(
@@ -863,25 +904,29 @@ function ZoomView({
                 }}
               />
             ))}
-          {sections.map((s) => (
+          {blocks.map((b) => (
             <span
-              key={s.name}
+              key={b.key}
               className="absolute rounded-[2px]"
               style={{
-                left: s.x0 * m,
-                top: s.y0 * m,
-                width: Math.max(2, (s.x1 - s.x0) * m),
-                height: Math.max(2, (s.y1 - s.y0) * m),
-                background: theme.free,
+                left: b.x0 * m,
+                top: b.y0 * m,
+                width: Math.max(2, (b.x1 - b.x0) * m),
+                height: Math.max(2, (b.y1 - b.y0) * m),
+                background: b.fill,
               }}
             />
           ))}
-          {first && (
-            <span
-              className="absolute h-1.5 w-1.5 rounded-full"
-              style={{ left: first.cx * m - 3, top: first.cy * m - 3, background: theme.selected }}
-            />
-          )}
+          {/* every chosen seat (one by one, they may be far apart; side by side they make a short bar) */}
+          {p.seats
+            .filter((s) => mine.has(s.id))
+            .map((s) => (
+              <span
+                key={s.id}
+                className="absolute h-1.5 w-1.5 rounded-full"
+                style={{ left: s.cx * m - 3, top: s.cy * m - 3, background: theme.selected }}
+              />
+            ))}
           <span
             className="absolute rounded-[3px] border-[1.5px]"
             style={{
@@ -899,8 +944,19 @@ function ZoomView({
   );
 }
 
-function Legend({ theme }: { theme: SeatTheme }) {
+function Legend({
+  theme,
+  categories = [],
+  plain,
+}: {
+  theme: SeatTheme;
+  /** Price categories: each with its color and price instead of the one "free". */
+  categories?: SeatMap['categories'];
+  /** With categories: the price of the seats in none. */
+  plain?: number;
+}) {
   const { seating: t } = useUi();
+  const priceOf = (n: number | undefined) => (n === undefined ? '' : ` · ${formatHuf(n)}`);
   const item = (label: string, style: React.CSSProperties) => (
     <span className="flex items-center gap-1.5">
       <span className="h-3.5 w-3.5 rounded" style={style} />
@@ -909,7 +965,18 @@ function Legend({ theme }: { theme: SeatTheme }) {
   );
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1.5 px-1 text-[13px] text-ink2">
-      {item(t.free, { background: theme.free, border: `1.5px solid ${theme.freeOutline}` })}
+      {categories.length
+        ? categories.map((c) => (
+            <span key={c.id} className="contents">
+              {item(`${c.name}${priceOf(c.price)}`, {
+                background: c.color ?? theme.free,
+                border: `1.5px solid ${c.outline ?? theme.freeOutline}`,
+              })}
+            </span>
+          ))
+        : null}
+      {(!categories.length || plain !== undefined) &&
+        item(`${t.free}${priceOf(plain)}`, { background: theme.free, border: `1.5px solid ${theme.freeOutline}` })}
       {item(t.mine, { background: theme.selected })}
       {item(t.taken, { background: theme.taken })}
     </div>

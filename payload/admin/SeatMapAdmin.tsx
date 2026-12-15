@@ -8,6 +8,7 @@
  */
 import { useMemo } from 'react';
 
+import { formatHuf } from '@/lib/format';
 import { describeSeats, type PlacedSeat, prepare, type SeatMap, type SeatTexts, seatLabel } from '@/lib/seating';
 
 export type SeatKind = 'free' | 'blocked' | 'paid' | 'free-booking' | 'complimentary' | 'waiting';
@@ -44,6 +45,9 @@ export default function SeatMapAdmin({ map, texts, kinds, who, picked, lit, onPi
   const kindOf = (id: string): SeatKind => kinds[id] ?? 'free';
   // what is picked must be one kind: free (to block or give) or blocked (to let go)
   const pickKind = picked.length ? kindOf(picked[0] as string) : null;
+  // price categories: a free seat in its category's color (Árkategóriák)
+  const categories = new Map((map.categories ?? []).map((c) => [c.id, c]));
+  const categoryOf = (s: PlacedSeat) => (s.category ? categories.get(s.category) : undefined);
 
   const click = (s: PlacedSeat, shift: boolean) => {
     const k = kindOf(s.id);
@@ -76,6 +80,19 @@ export default function SeatMapAdmin({ map, texts, kinds, who, picked, lit, onPi
           </span>
         ))}
       </div>
+      {categories.size > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 12 }}>
+          {[...categories.values()].map((c) => (
+            <span key={c.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <svg width={12} height={12} aria-hidden="true">
+                <rect x={0.5} y={0.5} width={11} height={11} rx={3} fill={c.color} stroke={c.outline} />
+              </svg>
+              {c.name}
+              {c.price !== undefined ? ` · ${formatHuf(c.price)}` : ''}
+            </span>
+          ))}
+        </div>
+      )}
       <svg
         viewBox={`0 0 ${map.width} ${map.height}`}
         role="img"
@@ -114,7 +131,9 @@ export default function SeatMapAdmin({ map, texts, kinds, who, picked, lit, onPi
           const k = kindOf(s.id);
           const on = pickedSet.has(s.id);
           const hot = litSet.has(s.id);
-          const title = [seatLabel(s, texts), who[s.id] ?? KIND[k].label].join(' — ');
+          const category = categoryOf(s);
+          const title = [seatLabel(s, texts), category?.name, who[s.id] ?? KIND[k].label].filter(Boolean).join(' — ');
+          const free = k === 'free' && category;
           return (
             // biome-ignore lint/a11y/useSemanticElements: an SVG seat; the list below is the accessible way
             <g
@@ -132,8 +151,8 @@ export default function SeatMapAdmin({ map, texts, kinds, who, picked, lit, onPi
                 width={size - 2}
                 height={size - 2}
                 rx={5}
-                fill={on ? PICKED : KIND[k].fill}
-                stroke={on ? PICKED : hot ? '#10292c' : KIND[k].stroke}
+                fill={on ? PICKED : free ? category.color : KIND[k].fill}
+                stroke={on ? PICKED : hot ? '#10292c' : free ? category.outline : KIND[k].stroke}
                 strokeWidth={hot ? 3.5 : 1.5}
               />
               <text

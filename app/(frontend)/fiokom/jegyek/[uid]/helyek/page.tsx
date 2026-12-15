@@ -3,8 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import AccountShell from '@/components/account/AccountShell';
 import { accountMetadata } from '@/components/account/meta';
 import LateSeats from '@/components/seating/LateSeats';
-import { bookingWithoutSeats } from '@/lib/applications/late-seats';
-import { seatState } from '@/lib/applications/seats';
+import { bookingWithoutSeats, lateSeatState } from '@/lib/applications/late-seats';
 import { showInfo } from '@/lib/applications/shows';
 import { payloadClient, requireUser } from '@/lib/auth';
 import { getUi } from '@/lib/data';
@@ -27,9 +26,9 @@ export default async function LateSeatsPage({ params }: Props) {
   const payload = await payloadClient();
   const found = await bookingWithoutSeats(payload, uid, user.id);
   if (!found) redirect(`/fiokom/jegyek/${uid}`);
-  const { a, show, seating, missing, kept, total } = found;
-  // its own seats are free to choose again (all of them: the party can move to sit together)
-  const state = await seatState(payload, show, [a.id]);
+  const { show, seating, missing, kept, total } = found;
+  // its own seats are free again; other price categories than paid for are not
+  const state = await lateSeatState(payload, found);
   if (!state || !show.code) notFound();
   const ui = await getUi();
   const info = showInfo(show);

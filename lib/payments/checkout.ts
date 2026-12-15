@@ -44,7 +44,7 @@ import { uiTexts } from '@/payload/ui-texts';
 import type { Application, Order, User } from '@/payload-types';
 
 import { type Billing, clean, validateBilling } from './billing';
-import { cancelOrder, stillPayable } from './order-page';
+import { cancelOrder, latestPayment, stillPayable } from './order-page';
 import {
   confirmOrder,
   lapsed,
@@ -67,6 +67,8 @@ type Started =
   | Result<{ token: string; checkoutUrl: string | null }>
   /** A seated show: some of the chosen seats went meanwhile (back to the map, the details kept). */
   | { ok: false; reason: string; seatsGone: true }
+  /** A seated show's order that can't be paid any more (its seats went): start again from the map. */
+  | { ok: false; reason: string; restart: true }
   /** A show: the person has an order for it not yet paid — they choose (change it, or wait for it). */
   | { ok: false; reason: string; unfinished: true; also?: string };
 
@@ -253,7 +255,8 @@ export async function checkoutShow(
       ...(
         await showsPrice(
           payload,
-          shows.map((show) => ({ show, seats: input.seats })),
+          // seated: its seats' price categories
+          shows.map((show) => ({ show, seats: input.seats, seatIds: seated && show.id === s.id ? ids : undefined })),
           viewer,
           now,
         )
@@ -463,7 +466,7 @@ async function payOrder(payload: Payload, order: Order, email: string, now: Date
     if (order.kind === 'show' && seatsRefused(err)) return 'seatsGone' as const;
     throw err;
   });
-  if (renewed === 'seatsGone') return { ok: false, reason: ui.showBooking.renewSeatsGone };
+  if (renewed === 'seatsGone') return { ok: false, reason: ui.showBooking.renewSeatsGone, restart: true };
   if (!renewed)
     return {
       ok: false,
@@ -479,6 +482,13 @@ export async function retryPayment(payload: Payload, token: string, now = new Da
   const user = await payload.findByID({ collection: 'users', id: relId(o.user) ?? 0, depth: 0 });
   // a workshop: the account's price now (a student's, also when not logged in)
   const priced = await accountPrice(payload, o);
+  if (priced === 'seatsGone') {
+    // its seats (their prices) can't be told: dropped, the seats are chosen again — unless a payment
+    // is still open or processing at the provider (its webhook decides)
+    const last = await latestPayment(payload, o);
+    if (last?.status !== 'open' && last?.status !== 'pending') await cancelOrder(payload, token);
+    return { ok: false, reason: (await uiTexts(payload)).showBooking.renewSeatsGone, restart: true };
+  }
   return payOrder(payload, priced ? await repriced(payload, o, priced) : o, user.email, now);
 }
 

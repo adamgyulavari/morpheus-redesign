@@ -22,7 +22,7 @@ import type * as P from '@/payload-types';
 import type { CourseGroup } from '@/payload-types';
 import { courseSignupState, showState } from './applications/rules';
 import { courseFacts, SIGNUP_ON, takenBy, upcomingWorkshops } from './applications/server';
-import { bookedHere, maxPerBookingOf, seatsTaken, showFacts, ticketPrice } from './applications/shows';
+import { bookedHere, maxPerBookingOf, seatsTaken, showFacts, ticketPrice, ticketPrices } from './applications/shows';
 
 import * as map from './cms-map';
 import { todayInBudapest } from './dates';
@@ -176,6 +176,7 @@ async function bookingsOf(p: Payload, docs: P.Show[]): Promise<Map<number, NonNu
         {
           code: d.code as string,
           price: ticketPrice(d),
+          ...priceRangeOf(d),
           state: state.state,
           left: state.state === 'open' ? state.left : 0,
           maxPerBooking: maxPerBookingOf(d, showDefaults.maxPerBooking),
@@ -216,6 +217,12 @@ const findUpcomingShows = cache(async (): Promise<ShowWithRelations[]> => {
     return [{ ...show, id, production, venue }];
   });
 });
+
+/** A seated show's price categories: its range (one price: none). */
+const priceRangeOf = (d: Parameters<typeof ticketPrices>[0]) => {
+  const range = ticketPrices(d);
+  return range.max > range.min ? { priceRange: range } : {};
+};
 
 /** Shows from today on (Budapest time), soonest first, joined with their production and venue. */
 export async function getUpcomingShows(limit?: number): Promise<ShowWithRelations[]> {

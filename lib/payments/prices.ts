@@ -7,10 +7,10 @@
 import type { Payload, PayloadRequest } from 'payload';
 
 import { showState } from '@/lib/applications/rules';
-import { seatingOf } from '@/lib/applications/seats';
+import { seatingOf, seatsOfApplication } from '@/lib/applications/seats';
 import { maxPerBookingOf, ownHeldSeats, seatsTaken, showFacts, showInfo, ticketPrice } from '@/lib/applications/shows';
 import { type PriceLine, priceOrder, withDiscounts } from '@/lib/pricing/engine';
-import type { PriceOffer } from '@/lib/pricing/offer';
+import { type OfferCategory, type PriceOffer, ticketLines } from '@/lib/pricing/offer';
 import { activeCoupons, buyerOf, type OrderPrice, orderPrice, priceLines, samePrice } from '@/lib/pricing/server';
 import { whenText } from '@/lib/rooms/format';
 import { relId } from '@/payload/rel';
@@ -40,34 +40,38 @@ export async function workshopPrice(
   return { priced, order: orderPrice(priced) };
 }
 
-/** A show's line: its tickets at the ticket price (the order's name says how many). */
-const showLine = (s: Show, seats: number): PriceLine => {
-  const info = showInfo(s, seats);
-  return {
-    kind: 'show',
-    show: s.id,
-    label: `${info.title} — ${info.when} (${seats} jegy)`,
-    quantity: seats,
-    unitPrice: ticketPrice(s),
-  };
+/** A show's ticket, its count not yet in the label: "Az ördög — 2027. 02. 06. 18:00" at its own price. */
+const showTicket = (s: Show): Omit<PriceLine, 'quantity'> => {
+  const info = showInfo(s);
+  return { kind: 'show', show: s.id, label: `${info.title} — ${info.when}`, unitPrice: ticketPrice(s) };
 };
 
-/** This many tickets for the show, for this person. */
-export const showPrice = (payload: Payload, s: Show, seats: number, user: Buyer, now = new Date()) =>
-  showsPrice(payload, [{ show: s, seats }], user, now);
+/** A seated show's price categories (none: one price for every seat). */
+export const offerCategories = (s: Show): OfferCategory[] =>
+  (seatingOf(s)?.map.categories ?? []).map((c) => ({ id: c.id, name: c.name, unitPrice: c.price ?? ticketPrice(s) }));
+
+/** A booking's lines: its tickets at the show's price, or (seats in price categories) a line per category. */
+function showLines(s: Show, seats: number, seatIds?: readonly string[]): PriceLine[] {
+  const seating = seatingOf(s);
+  const categories = offerCategories(s);
+  if (!seating || !categories.length || seatIds?.length !== seats) return ticketLines(showTicket(s), seats);
+  const categoryOf = new Map(seating.map.seats.map((x) => [x.id, x.category]));
+  return ticketLines(
+    showTicket(s),
+    seatIds.map((id) => categoryOf.get(id)),
+    categories,
+  );
+}
+
+export type ShowTickets = { show: Show; seats: number; seatIds?: readonly string[] };
 
 /** Tickets for shows bought together (two shows: their pair's coupon), for this person. */
-export async function showsPrice(
-  payload: Payload,
-  shows: readonly { show: Show; seats: number }[],
-  user: Buyer,
-  now = new Date(),
-) {
-  const lines = shows.map((x) => showLine(x.show, x.seats));
+export async function showsPrice(payload: Payload, shows: readonly ShowTickets[], user: Buyer, now = new Date()) {
+  const lines = shows.flatMap((x) => showLines(x.show, x.seats, x.seatIds));
   const priced = await priceLines(payload, lines, user, now);
-  // two shows: both in the order's name ("… (2 jegy) + … (2 jegy) (Két előadás, −10%)")
-  const label = lines.length > 1 ? withDiscounts(lines.map((l) => l.label).join(' + '), priced.discounts) : undefined;
-  return { priced, order: orderPrice(priced, label) };
+  // the order's name: each show once, with its count ("… (2 jegy) + … (2 jegy) (Két előadás, −10%)")
+  const names = shows.map((x) => `${showTicket(x.show).label} (${x.seats} jegy)`);
+  return { priced, order: orderPrice(priced, withDiscounts(names.join(' + '), priced.discounts)) };
 }
 
 /**
@@ -114,7 +118,7 @@ export async function showPair(
     const state = showState(showFacts(o, takenThere), now);
     if (state.state !== 'open') continue;
     // the coupon applies to the two together (its dates, its other conditions, this person)
-    const lines = [showLine(s, 1), showLine(o, 1)];
+    const lines = [...showLines(s, 1), ...showLines(o, 1)];
     const applying = coupons.filter((c) => c.scope.shows.includes(o.id));
     const priced = priceOrder({ lines, coupons: applying, buyer: buyerOf(user), now });
     const percent = priced.discounts.reduce((sum, d) => sum + d.percent, 0);
@@ -135,39 +139,45 @@ export async function showOffer(
   now = new Date(),
   pair?: Show,
 ): Promise<PriceOffer> {
-  const ticket = (show: Show) => {
-    const { quantity: _, ...line } = showLine(show, 1);
-    return line;
-  };
   const ids = pair ? [s.id, pair.id] : [s.id];
   const coupons = (await activeCoupons(payload)).filter(
     (c) =>
       c.scope.kinds.includes('show') && (c.scope.shows.length === 0 || ids.some((id) => c.scope.shows.includes(id))),
   );
   return {
-    line: ticket(s),
-    ...(pair ? { pair: ticket(pair) } : {}),
+    line: showTicket(s),
+    ...(pair ? { pair: showTicket(pair) } : {}),
+    ...(offerCategories(s).length ? { categories: offerCategories(s) } : {}),
     coupons,
     buyer: buyerOf(user),
     now: now.toISOString(),
   };
 }
 
-/** What an unpaid order costs its account now (a workshop, a show); null: it keeps its price. */
-export async function accountPrice(payload: Payload, order: Order): Promise<OrderPrice | null> {
+/**
+ * What an unpaid order costs its account now (a workshop, a show); null: it keeps its price.
+ * `seatsGone`: a seated show's seats (their price categories) can't be told any more — the order
+ * is to be dropped and the seats chosen again.
+ */
+export async function accountPrice(payload: Payload, order: Order): Promise<OrderPrice | null | 'seatsGone'> {
   if (order.status !== 'pending' || (order.kind !== 'workshop' && order.kind !== 'show')) return null;
   const all = await orderApplications(payload, order);
   const application = all[0];
   if (order.kind === 'show') {
     // every show of the order (two bought together: the pair's discount again)
-    const shows: { show: Show; seats: number }[] = [];
+    const shows: ShowTickets[] = [];
     for (const a of all) {
       const showId = relId(a.show);
       const show = showId
         ? await payload.findByID({ collection: 'shows', id: showId, depth: 1, disableErrors: true })
         : null;
       if (!show || !a.seats) return null;
-      shows.push({ show, seats: a.seats });
+      // seated: its seats (their price categories), the ones it holds or held
+      const rows = seatingOf(show) ? await seatsOfApplication(payload, a.id) : [];
+      const active = rows.filter((r) => r.active);
+      const seatIds = (active.length === a.seats ? active : rows.slice(0, a.seats)).map((r) => r.seat);
+      if (offerCategories(show).length && seatIds.length !== a.seats) return 'seatsGone';
+      shows.push({ show, seats: a.seats, seatIds });
     }
     if (!shows.length) return null;
     const owner = await payload.findByID({

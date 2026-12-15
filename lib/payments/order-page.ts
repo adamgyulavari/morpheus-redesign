@@ -31,7 +31,7 @@ export type OrderView = {
   againPath: string | null;
 };
 
-const latestPayment = async (payload: Payload, o: Order) =>
+export const latestPayment = async (payload: Payload, o: Order) =>
   (
     await payload.find({
       collection: 'payments',
@@ -62,7 +62,17 @@ export async function orderStatus(payload: Payload, token: string, now = new Dat
     ? await payload.findByID({ collection: 'applications', id: applicationId, depth: 0, disableErrors: true })
     : null;
   // a workshop: what "Fizetés" will charge the account now (retryPayment reprices it the same way)
-  const priced = await accountPrice(payload, order);
+  let priced = await accountPrice(payload, order);
+  if (priced === 'seatsGone') {
+    // its seats (their prices) can't be told: dropped, the seats are chosen again ("Újra") — unless a
+    // payment is still open or processing at the provider (its webhook decides: paid, or failed)
+    const inFlight = payment?.status === 'open' || payment?.status === 'pending';
+    if (!inFlight) {
+      await cancelOrder(payload, order.token);
+      order = (await orderByToken(payload, token)) ?? order;
+    }
+    priced = null;
+  }
   return {
     status: order.status,
     kind: order.kind,

@@ -135,9 +135,10 @@ export async function orderStatusAction(token: string) {
 }
 
 /** "Újrapróbálom": a new payment for the same order. */
-export async function retryPaymentAction(token: string): Promise<{ error?: string }> {
+export async function retryPaymentAction(token: string): Promise<{ error?: string; restart?: boolean }> {
   const r = await retryPayment(await payloadClient(), token);
-  if (!r.ok) return { error: r.reason };
+  // its seats went: no paying it — the page offers to choose seats again
+  if (!r.ok) return { error: r.reason, ...('restart' in r ? { restart: true } : {}) };
   redirect(r.checkoutUrl ?? resultUrl(r.token));
 }
 

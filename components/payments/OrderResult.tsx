@@ -33,6 +33,8 @@ export default function OrderResult({
   const [order, setOrder] = useState(initial);
   const [waitedOut, setWaitedOut] = useState(false);
   const [error, setError] = useState('');
+  /** "Fizetés" found its seats gone: the way on is choosing seats again (no paying, no "Mégse"). */
+  const [restart, setRestart] = useState(false);
   const [pending, start] = useTransition();
   const ui = useUi();
   const tickets = ui.showBooking;
@@ -61,6 +63,7 @@ export default function OrderResult({
       setError('');
       const r = await retryPaymentAction(token);
       if (r?.error) setError(r.error);
+      if (r?.restart) setRestart(true);
     });
   const cancel = () =>
     start(async () => {
@@ -112,14 +115,20 @@ export default function OrderResult({
                 .filter(Boolean)
                 .join(' ')}
             </p>
-            <div className="flex flex-wrap gap-3">
-              <button type="button" className="btn btn-md btn-primary" disabled={pending} onClick={retry}>
-                {pending ? ui.common.wait : fill(ui.checkout.pay, { amount: formatHuf(order.amountDue) })}
-              </button>
-              <button type="button" className="btn btn-md btn-outline" disabled={pending} onClick={cancel}>
-                {ui.common.cancel}
-              </button>
-            </div>
+            {restart ? (
+              <Link href={again} className="btn btn-md btn-primary self-start">
+                {ui.seating.startOver}
+              </Link>
+            ) : (
+              <div className="flex flex-wrap gap-3">
+                <button type="button" className="btn btn-md btn-primary" disabled={pending} onClick={retry}>
+                  {pending ? ui.common.wait : fill(ui.checkout.pay, { amount: formatHuf(order.amountDue) })}
+                </button>
+                <button type="button" className="btn btn-md btn-outline" disabled={pending} onClick={cancel}>
+                  {ui.common.cancel}
+                </button>
+              </div>
+            )}
           </>
         )}
         {order.status === 'canceled' && (
