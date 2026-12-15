@@ -355,7 +355,7 @@ export default function SeatPicker({
 
       {/* a phone: the choice and the way on stay at the bottom of the screen */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-3 rounded-t-[20px] border-t border-line bg-paper px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(16,41,44,0.12)] lg:hidden">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <span aria-live="polite" className="min-w-0 text-[15px] font-semibold leading-snug">
             {error || lines.join(' · ') || t.none}
           </span>
