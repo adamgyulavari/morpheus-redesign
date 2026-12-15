@@ -11,7 +11,7 @@ import { applicantOf } from '@/lib/applications/server';
 import { relId } from '@/payload/rel';
 
 import { sendPaymentLink } from './notify';
-import { FOLLOW_UP_QUEUE, lapsed, orderApplications, resultUrl } from './orders';
+import { boughtPrices, FOLLOW_UP_QUEUE, lapsed, orderApplications, resultUrl } from './orders';
 import { targetOf, together } from './target';
 
 /** How long after the order the link is sent (a payment finished within it needs none). */
@@ -54,7 +54,12 @@ export async function sendPaymentLinkLater(payload: Payload, orderId: number, no
         disableErrors: true,
       });
       const seats = show ? (await seatsOfApplication(payload, a.id)).map((r) => r.seat) : [];
-      infos.push({ ...info, seatLines: show ? await seatLines(payload, show, seats) : undefined });
+      infos.push({
+        ...info,
+        // seats in price categories: what these cost, not the show's range
+        price: boughtPrices(order, relId(a.show)) ?? info.price,
+        seatLines: show ? await seatLines(payload, show, seats) : undefined,
+      });
     } else if (a.kind === 'workshop') {
       // a lower price (a student's): the full one crossed out
       const list = (order.items ?? []).reduce((sum, i) => sum + (i.unitPrice ?? 0) * (i.quantity ?? 1), 0);

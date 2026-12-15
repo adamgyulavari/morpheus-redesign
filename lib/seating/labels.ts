@@ -29,21 +29,32 @@ export function seatLabel(seat: Pick<PlacedSeat, 'sectionName' | 'row' | 'seat'>
  * "…, 1., 3. szék" otherwise; one line per row.
  */
 export function describeSeats(p: PreparedMap, ids: readonly string[], texts: SeatTexts): string[] {
+  return describeSeatRows(p, ids, texts).map((r) => r.text);
+}
+
+/** The same, with each line's seats (their prices, beside it). */
+export function describeSeatRows(
+  p: PreparedMap,
+  ids: readonly string[],
+  texts: SeatTexts,
+): { text: string; seats: PlacedSeat[] }[] {
   const rows = new Map<string, PlacedSeat[]>();
   for (const s of inOrder(p, ids)) {
     const key = `${s.section}|${s.row}`;
     rows.set(key, [...(rows.get(key) ?? []), s]);
   }
-  return [...rows.values()].map((seats) => {
-    const first = seats[0] as PlacedSeat;
-    if (seats.length === 1) return seatLabel(first, texts);
-    const names = seats.map((s) => s.seat);
-    const numbers = names.every((n) => /^\d+$/.test(n)) ? names.map(Number).sort((a, b) => a - b) : null;
-    const consecutive = numbers?.every((n, i) => i === 0 || n === (numbers[i - 1] ?? 0) + 1);
-    const list =
-      numbers && consecutive
-        ? `${numbers[0]}–${numbers[numbers.length - 1]}.`
-        : (numbers ? numbers.map(String) : names).map(ordinal).join(', ');
-    return fill(texts.row, { section: first.sectionName, row: ordinal(first.row), seats: list });
-  });
+  return [...rows.values()].map((seats) => ({ text: rowText(seats, texts), seats }));
+}
+
+function rowText(seats: PlacedSeat[], texts: SeatTexts): string {
+  const first = seats[0] as PlacedSeat;
+  if (seats.length === 1) return seatLabel(first, texts);
+  const names = seats.map((s) => s.seat);
+  const numbers = names.every((n) => /^\d+$/.test(n)) ? names.map(Number).sort((a, b) => a - b) : null;
+  const consecutive = numbers?.every((n, i) => i === 0 || n === (numbers[i - 1] ?? 0) + 1);
+  const list =
+    numbers && consecutive
+      ? `${numbers[0]}–${numbers[numbers.length - 1]}.`
+      : (numbers ? numbers.map(String) : names).map(ordinal).join(', ');
+  return fill(texts.row, { section: first.sectionName, row: ordinal(first.row), seats: list });
 }

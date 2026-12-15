@@ -133,7 +133,7 @@ export default function ShowTickets({ showId }: { showId: number }) {
   return (
     <div className={s.admin} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <p className={s.muted} style={{ margin: 0 }}>
-        {show.when} · {show.place} · {show.price ? `${show.price} Ft / jegy` : 'ingyenes'}
+        {show.when} · {show.place} · {show.price ? `${show.priceText} / jegy` : 'ingyenes'}
         {show.hidden && ' · elrejtve'} · <a href={`/admin/collections/shows/${show.id}`}>az előadás adatai</a>
       </p>
       {toast && (

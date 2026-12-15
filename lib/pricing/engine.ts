@@ -14,6 +14,8 @@ export type PriceLine = {
   kind: OrderKind;
   /** A show's line: which show (a coupon may be for some shows only). */
   show?: number | null;
+  /** A seated show's price category (its seats cost its price). */
+  category?: string;
   label: string;
   quantity: number;
   /** The list price of one. */
@@ -25,7 +27,7 @@ export type Condition =
   | { type: 'role'; role: string }
   /** At least this many different items of the scope in the order (e.g. two shows together). */
   | { type: 'minItems'; count: number }
-  /** A line of at least this many (e.g. 10 tickets): only such lines are discounted. */
+  /** At least this many of one item (e.g. 10 tickets for a show, in any price category): only its lines are discounted. */
   | { type: 'minQuantity'; count: number };
 
 export type CouponRule = {
@@ -89,7 +91,10 @@ export function coveredLines(c: CouponRule, lines: readonly PriceLine[], buyer: 
     if (cond.type === 'role') {
       if (!buyer.roles.includes(cond.role)) return [];
     } else if (cond.type === 'minQuantity') {
-      covered = covered.filter(({ line }) => line.quantity >= cond.count);
+      // a show's tickets together, whatever their categories
+      const of = new Map<string, number>();
+      for (const { line, i } of covered) of.set(itemOf(line, i), (of.get(itemOf(line, i)) ?? 0) + line.quantity);
+      covered = covered.filter(({ line, i }) => (of.get(itemOf(line, i)) ?? 0) >= cond.count);
     } else if (cond.type === 'minItems') {
       if (new Set(covered.map(({ line, i }) => itemOf(line, i))).size < cond.count) return [];
     }

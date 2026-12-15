@@ -5,6 +5,12 @@ export function formatHuf(amount: number): string {
   return `${new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 }).format(amount)} Ft`;
 }
 
+/** "3 900–5 900 Ft" (one price: "3 900 Ft"). */
+export function formatHufRange({ min, max }: { min: number; max: number }): string {
+  if (min === max) return formatHuf(min);
+  return `${new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 }).format(min)}–${formatHuf(max)}`;
+}
+
 /**
  * Price for a course card / fact: "140 000 Ft-tól" when there are options (`from`: Felületi
  * szövegek → course.priceFrom), "45 000 Ft / hó" for a single recurring fee.

@@ -70,7 +70,14 @@ export function orderPrice(priced: Priced, label?: string): OrderPrice {
   return {
     label: label ?? (only ? withDiscounts(only.label, only.discounts) : priced.lines.map((l) => l.label).join(', ')),
     amount: priced.total,
-    items: priced.lines.map((l) => ({ label: l.label, quantity: l.quantity, unitPrice: l.unitPrice, total: l.total })),
+    items: priced.lines.map((l) => ({
+      label: l.label,
+      quantity: l.quantity,
+      unitPrice: l.unitPrice,
+      total: l.total,
+      ...(l.show != null ? { show: l.show } : {}),
+      ...(l.category ? { category: l.category } : {}),
+    })),
     discounts: priced.discounts.map((d) => ({
       coupon: d.coupon,
       label: d.label,
@@ -89,8 +96,11 @@ export const plainPrice = (label: string, amount: number, quantity = 1): OrderPr
 });
 
 /** The same price (nothing to write)? */
-export const samePrice = (order: Pick<Order, 'label' | 'amountDue' | 'discounts'>, p: OrderPrice) =>
+export const samePrice = (order: Pick<Order, 'label' | 'amountDue' | 'discounts' | 'items'>, p: OrderPrice) =>
   order.amountDue === p.amount &&
   order.label === p.label &&
+  // the lines too (seats in price categories: the same total from another mix)
+  JSON.stringify((order.items ?? []).map((i) => [i.quantity, i.unitPrice, i.category ?? null])) ===
+    JSON.stringify(p.items.map((i) => [i.quantity, i.unitPrice, i.category ?? null])) &&
   JSON.stringify((order.discounts ?? []).map((d) => [relId(d.coupon), d.amount])) ===
     JSON.stringify(p.discounts.map((d) => [relId(d.coupon), d.amount]));

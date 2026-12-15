@@ -17,8 +17,9 @@ import { useUi } from '@/components/UiStrings';
 import type { CheckoutState } from '@/lib/payments/actions';
 import { checkSeatsAction, seatStateAction } from '@/lib/payments/seat-actions';
 import type { PriceOffer } from '@/lib/pricing/offer';
-import { describeSeats, prepare, type SeatMap } from '@/lib/seating';
+import { prepare, type SeatMap, seatPrice } from '@/lib/seating';
 
+import SeatLines from './SeatLines';
 import SeatPicker from './SeatPicker';
 
 type FormProps = ComponentProps<typeof CheckoutForm>;
@@ -70,6 +71,8 @@ export default function SeatedCheckout({
   const [mapKey, setMapKey] = useState(0);
   const [lost, setLost] = useState<string>();
   const [booked, setBooked] = useState(false);
+  // the seats at their prices (a price category's, or the show's)
+  const total = seats.reduce((sum, id) => sum + seatPrice(map, p.byId.get(id), price), 0);
 
   const next = async (ids: string[]) => {
     const r = await checkSeatsAction(code, ids);
@@ -106,11 +109,7 @@ export default function SeatedCheckout({
 
   const chosen = (
     <div className="flex flex-col gap-1 rounded-2xl bg-sand/60 px-4 py-3">
-      {describeSeats(p, seats, t).map((l) => (
-        <span key={l} className="text-[15px] font-semibold leading-snug">
-          {l}
-        </span>
-      ))}
+      <SeatLines p={p} ids={seats} price={free ? undefined : price} size={15} />
       {!booked && (
         <button
           type="button"
@@ -185,8 +184,8 @@ export default function SeatedCheckout({
               action={checkout}
               kind="show"
               hidden={{ eloadas: code, jegyek: String(seats.length), helyek: seats.join(',') }}
-              price={price * seats.length}
-              offer={offer && { ...offer, quantity: seats.length }}
+              price={total}
+              offer={offer && { ...offer, seats: seats.map((id) => p.byId.get(id)?.category) }}
               summary={
                 <div className="flex flex-col gap-3">
                   <CheckoutSummary title={title} lines={lines} />

@@ -7,11 +7,12 @@
  */
 import { headers } from 'next/headers';
 
-import { bookingWithoutSeats, giveLateSeats } from '@/lib/applications/late-seats';
+import { bookingWithoutSeats, giveLateSeats, lateSeatState, quotaText } from '@/lib/applications/late-seats';
 import { canBookShow } from '@/lib/applications/rules';
 import { checkSeats, seatState } from '@/lib/applications/seats';
 import { maxPerBookingOf, ownHeldBookings, seatsTaken, showByCode, showFacts } from '@/lib/applications/shows';
 import { getCurrentUser, payloadClient } from '@/lib/auth';
+import { fill } from '@/lib/format';
 import { say } from '@/lib/messages';
 import { allow, clientIp } from '@/payload/magic-link';
 import { uiTexts } from '@/payload/ui-texts';
@@ -73,7 +74,7 @@ export async function lateSeatStateAction(uid: string): Promise<SeatView | null>
   if (!user || typeof uid !== 'string') return null;
   const payload = await payloadClient();
   const found = await bookingWithoutSeats(payload, uid, user.id);
-  return found ? seatState(payload, found.show, [found.a.id]) : null;
+  return found ? lateSeatState(payload, found) : null;
 }
 
 /** Paid late, seats gone: the new seats for the tickets without one (lib/applications/late-seats). */
@@ -88,5 +89,12 @@ export async function lateSeatsAction(uid: string, seats: string[]): Promise<{ o
   const r = await giveLateSeats(payload, found.a, found.show, seats);
   if (r.ok) return r;
   if (r.closed) return { ok: false, error: ui.showBooking.closed };
+  if (r.categories)
+    return {
+      ok: false,
+      error: fill(ui.seating.lateCategories, {
+        categories: found.quota ? quotaText(found.seating.map, found.quota) : '',
+      }),
+    };
   return r.taken ? { ok: false, error: ui.seating.gone, taken: r.taken } : { ok: false, error: ui.seating.choose };
 }

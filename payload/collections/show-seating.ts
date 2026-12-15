@@ -3,10 +3,12 @@
  * is taken — from then on frozen, so a later change to the venue can't move anyone. The places are
  * the map's seats less the blocked ones.
  */
+
+import { randomBytes } from 'node:crypto';
 import { type PayloadRequest, ValidationError } from 'payload';
 
-import { blockedIds, seatsInUse } from '@/lib/applications/seats';
-import { type SeatMap, seatMapProblems } from '@/lib/seating';
+import { blockedIds, seatsInUse, seatsOfBookings } from '@/lib/applications/seats';
+import { applyCategories, type CategoryColor, type CategoryRule, type SeatMap, seatMapProblems } from '@/lib/seating';
 import type { Show } from '@/payload-types';
 
 import { relId } from '../rel';
@@ -67,6 +69,55 @@ export async function freezeSeating(req: PayloadRequest, data: ShowData, origina
     map = { ...(fromVenue as SeatMap), theme: map?.theme ?? fromVenue?.theme };
   }
   if (!map) return;
+
+  // the price categories: each seat its area's (again on every save, so a change of the areas or prices takes).
+  // A new row gets its id now (Payload would give it one only after this hook): the seats point to it.
+  booking.priceCategories = (booking.priceCategories ?? []).map((c) =>
+    c.id ? c : { ...c, id: randomBytes(12).toString('hex') },
+  );
+  const rules: CategoryRule[] = booking.priceCategories.map((c, i) => ({
+    id: c.id ?? `kategoria-${i + 1}`,
+    name: c.name?.trim() || `${i + 1}.`,
+    price: c.price ?? 0,
+    color: (c.color as CategoryColor | null | undefined) ?? null,
+    areas: (c.areas ?? []).map((a) => ({
+      sections: Array.isArray(a.sections) ? a.sections.filter((x): x is string => typeof x === 'string') : [],
+      rows: a.rows,
+    })),
+  }));
+  if (rules.length && !(booking.price ?? 0))
+    fail('booking.price', 'Árkategóriákhoz kell jegyár (0: ingyenes előadás); ez a kategória nélküli székek ára.', req);
+  const categorised = applyCategories(map, rules);
+  if (categorised.problems.length) fail('booking.priceCategories', categorised.problems.join(' '), req);
+  // a seat someone has (or a held booking may still claim) keeps its category: a late payment's new
+  // seats are chosen by it. Categories brought in for the first time are free to cover sold seats
+  // (those orders have none). A category re-made under the same name counts as the same.
+  const old = before?.seating === 'seated' ? (before.seatMap as unknown as SeatMap | null) : null;
+  if (old?.categories?.length && originalDoc?.id) {
+    const had = await seatsOfBookings(req, originalDoc.id);
+    const nameOf = (m: SeatMap, id?: string) => (id ? m.categories?.find((c) => c.id === id)?.name : undefined);
+    const was = new Map(old.seats.map((s) => [s.id, s.category]));
+    const same = (s: { id: string; category?: string }) => {
+      const prev = was.get(s.id);
+      if ((prev ?? '') === (s.category ?? '')) return true;
+      const name = nameOf(old, prev);
+      return Boolean(name) && name === nameOf(categorised.map, s.category);
+    };
+    const moved = categorised.map.seats.filter((s) => had.has(s.id) && !same(s));
+    if (moved.length)
+      fail(
+        'booking.priceCategories',
+        `Ezek a székek már foglaltak, nem kerülhetnek másik árkategóriába (a kategória ára módosítható): ${moved
+          .slice(0, 5)
+          .map(
+            (s) =>
+              `${categorised.map.sections.find((x) => x.id === s.section)?.name ?? s.section}, ${s.row}. sor ${s.seat}`,
+          )
+          .join(', ')}${moved.length > 5 ? ` és még ${moved.length - 5}` : ''}.`,
+        req,
+      );
+  }
+  map = categorised.map;
 
   const seatIds = new Set(map.seats.map((s) => s.id));
   const blocked = (booking.blocked ?? []).map((b) => ({

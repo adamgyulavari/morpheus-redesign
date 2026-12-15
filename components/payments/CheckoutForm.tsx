@@ -27,7 +27,7 @@ import { fill, formatHuf } from '@/lib/format';
 import type { CheckoutState } from '@/lib/payments/actions';
 import type { CheckoutMe } from '@/lib/payments/me';
 import type { PaymentProvider } from '@/lib/payments/types';
-import { discountNote, type PriceOffer, priceFor } from '@/lib/pricing/offer';
+import { discountNote, type PriceOffer, priceFor, type Tickets } from '@/lib/pricing/offer';
 
 /** A way to pay (a kezdő course's price option): what is due now, of the total. */
 export type PayOption = { id: string; label: string; due: number; total: number; parts: number; note?: string };
@@ -45,8 +45,8 @@ type Props = {
   options?: PayOption[];
   /** A lower price for this person (a student's Nyitott Műhely): the full price crossed out, and why. */
   discount?: { listPrice: number; note: string };
-  /** Tickets: priced here for the count shown (its coupons, e.g. from 10 tickets); `quantity`: a fixed count (seats chosen on the map). */
-  offer?: PriceOffer & { quantity?: number };
+  /** Tickets: priced here for the count shown (its coupons, e.g. from 10 tickets); `seats`: the seats chosen on the map (their price categories). */
+  offer?: PriceOffer & { seats?: Tickets };
   /** Tickets: another show may be bought with it ("Mindkét előadásra kérek jegyet", sent as `mindketto`). */
   pair?: ShowPair;
   defaultOption?: string;
@@ -101,7 +101,7 @@ export default function CheckoutForm({
   const [seats, setSeats] = useState(Number(state.values?.jegyek) || 1);
   const [both, setBoth] = useState(Boolean(pair) && Boolean(state.values?.mindketto));
   const counting = perSeat && (both && pair ? { ...perSeat, max: pair.max, tooMany: pair.tooMany } : perSeat);
-  const priced = offer ? priceFor(offer, perSeat ? seats : (offer.quantity ?? 1), both) : null;
+  const priced = offer ? priceFor(offer, perSeat ? seats : (offer.seats ?? 1), both) : null;
   const due = options ? (chosen?.due ?? 0) : priced ? priced.total : price * (perSeat ? seats : 1);
   const v = (name: string) => state.values?.[name];
   const { checkout: t, profile, common, showBooking } = useUi();

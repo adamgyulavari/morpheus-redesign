@@ -18,6 +18,7 @@ import { ShowStatusCell as ShowStatusCell_3a84ff842c5a9b1edfa26dc53201e131 } fro
 import { LabelCell as LabelCell_21f9fa68161440d369c1130479826003 } from '@/payload/admin/ShowCells'
 import { TicketsCell as TicketsCell_21f9fa68161440d369c1130479826003 } from '@/payload/admin/ShowCells'
 import { BookingDefaults as BookingDefaults_6b0724eccb3891323bd3e1c4aa49db40 } from '@/payload/admin/BookingDefaults'
+import { SectionPicker as SectionPicker_0fc47ec7a90d387baec9d54af1a79f88 } from '@/payload/admin/SectionPicker'
 import { FacebookSync as FacebookSync_c50f154f8ecb23785210e5c45ecead4f } from '@/payload/admin/FacebookSync'
 import { BlockFocus as BlockFocus_8044bd553ea8fc36f5b82d54e1ee7bbe } from '@/payload/admin/BlockFocus'
 import { BlockHelp as BlockHelp_67188de3ac65399b97c6103a7a4ea54b } from '@/payload/admin/BlockHelp'
@@ -66,6 +67,7 @@ export const importMap = {
   "@/payload/admin/ShowCells#LabelCell": LabelCell_21f9fa68161440d369c1130479826003,
   "@/payload/admin/ShowCells#TicketsCell": TicketsCell_21f9fa68161440d369c1130479826003,
   "@/payload/admin/BookingDefaults#BookingDefaults": BookingDefaults_6b0724eccb3891323bd3e1c4aa49db40,
+  "@/payload/admin/SectionPicker#SectionPicker": SectionPicker_0fc47ec7a90d387baec9d54af1a79f88,
   "@/payload/admin/FacebookSync#FacebookSync": FacebookSync_c50f154f8ecb23785210e5c45ecead4f,
   "@/payload/admin/BlockFocus#BlockFocus": BlockFocus_8044bd553ea8fc36f5b82d54e1ee7bbe,
   "@/payload/admin/BlockHelp#BlockHelp": BlockHelp_67188de3ac65399b97c6103a7a4ea54b,
