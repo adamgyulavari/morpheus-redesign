@@ -31,11 +31,12 @@ export type CategoryRule = {
   areas: readonly CategoryArea[];
 };
 
-/** A row list ("1-6, 9") as a test; null: it can't be read. */
+/** A row list ("1-6, 9", also as ordinals: "1.-6., 9.") as a test; null: it can't be read. */
 export function rowsMatcher(text: string | null | undefined): ((row: string) => boolean) | null {
   const parts = (text ?? '')
     .split(/[,;]/)
-    .map((p) => p.trim())
+    // "1.-6." and "9." as written in Hungarian: the dots go
+    .map((p) => p.replace(/\.(?=\s*(?:[-–—]|$))/g, '').trim())
     .filter(Boolean);
   if (!parts.length) return () => true;
   const tests: ((row: string) => boolean)[] = [];
@@ -44,6 +45,8 @@ export function rowsMatcher(text: string | null | undefined): ((row: string) => 
     if (range) {
       const [from, to] = [Number(range[1]), Number(range[2])].sort((a, b) => a - b) as [number, number];
       tests.push((row) => /^\d+$/.test(row.trim()) && Number(row) >= from && Number(row) <= to);
+    } else if (/^\d+$/.test(part)) {
+      tests.push((row) => /^\d+$/.test(row.trim()) && Number(row) === Number(part));
     } else if (/^[\p{L}\d]+$/u.test(part)) {
       tests.push((row) => row.trim().toLowerCase() === part.toLowerCase());
     } else return null;

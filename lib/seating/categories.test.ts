@@ -48,6 +48,8 @@ describe('price categories', () => {
     expect(rowsMatcher('')?.('17')).toBe(true);
     expect(rowsMatcher('B')?.('b')).toBe(true);
     expect(rowsMatcher('1-')).toBeNull();
+    const ordinals = rowsMatcher('1.-6., 9.');
+    expect(['1', '6', '7', '9', '09'].map((r) => ordinals?.(r))).toEqual([true, true, false, true, true]);
   });
 
   it("gives each seat its area's category, the rest the show's price", () => {

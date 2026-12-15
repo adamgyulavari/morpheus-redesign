@@ -62,7 +62,13 @@ export async function orderStatus(payload: Payload, token: string, now = new Dat
     ? await payload.findByID({ collection: 'applications', id: applicationId, depth: 0, disableErrors: true })
     : null;
   // a workshop: what "Fizetés" will charge the account now (retryPayment reprices it the same way)
-  const priced = await accountPrice(payload, order);
+  let priced = await accountPrice(payload, order);
+  if (priced === 'seatsGone') {
+    // its seats (their prices) can't be told: dropped, the seats are chosen again ("Újra")
+    await cancelOrder(payload, order.token);
+    order = (await orderByToken(payload, token)) ?? order;
+    priced = null;
+  }
   return {
     status: order.status,
     kind: order.kind,

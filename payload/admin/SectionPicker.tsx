@@ -1,6 +1,6 @@
 'use client';
 
-import { useField, useFormFields } from '@payloadcms/ui';
+import { useDocumentInfo, useField, useFormFields } from '@payloadcms/ui';
 import type { JSONFieldClientProps } from 'payload';
 import { useEffect, useState } from 'react';
 
@@ -8,7 +8,8 @@ import type { SeatMap } from '@/lib/seating/types';
 
 /**
  * A price category's area: which parts of the hall (Földszint bal oldal, Erkély közép…), ticked
- * from the show's seat map — or, before its first save as seated, its venue's. None: all of them.
+ * from the show's seat map — or its venue's: before its first save as seated, or when the venue was
+ * changed in the form (the save takes the new venue's map). None: all of them.
  * Inline styles: the admin has none of the site's CSS.
  */
 export function SectionPicker({ path, field }: JSONFieldClientProps) {
@@ -16,10 +17,14 @@ export function SectionPicker({ path, field }: JSONFieldClientProps) {
   const own = useFormFields(([fields]) => fields['booking.seatMap']?.value as SeatMap | null | undefined);
   const venue = useFormFields(([fields]) => fields.venue?.value as number | { id: number } | null | undefined);
   const venueId = typeof venue === 'object' ? venue?.id : venue;
+  const saved = useDocumentInfo().initialData?.venue as number | { id: number } | null | undefined;
+  const savedId = typeof saved === 'object' ? saved?.id : saved;
+  // the show's own map, unless another venue was chosen meanwhile
+  const ownMap = own?.sections && venueId === savedId ? own : null;
   const [fromVenue, setFromVenue] = useState<SeatMap | null>(null);
 
   useEffect(() => {
-    if (own?.sections || !venueId) return;
+    if (ownMap || !venueId) return;
     let live = true;
     fetch(`/api/venues/${venueId}?depth=0`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
@@ -28,9 +33,9 @@ export function SectionPicker({ path, field }: JSONFieldClientProps) {
     return () => {
       live = false;
     };
-  }, [own, venueId]);
+  }, [ownMap, venueId]);
 
-  const sections = (own?.sections ? own : fromVenue)?.sections ?? [];
+  const sections = (ownMap ?? fromVenue)?.sections ?? [];
   const chosen = new Set(Array.isArray(value) ? value : []);
   const toggle = (id: string) => {
     const next = new Set(chosen);

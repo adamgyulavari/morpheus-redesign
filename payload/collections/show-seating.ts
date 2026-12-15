@@ -83,6 +83,23 @@ export async function freezeSeating(req: PayloadRequest, data: ShowData, origina
     fail('booking.price', 'Árkategóriákhoz kell jegyár (0: ingyenes előadás); ez a kategória nélküli székek ára.', req);
   const categorised = applyCategories(map, rules);
   if (categorised.problems.length) fail('booking.priceCategories', categorised.problems.join(' '), req);
+  // a seat someone has keeps its category (a late payment's new seats are chosen by it)
+  if (inUse.size && before?.seating === 'seated' && before.seatMap) {
+    const was = new Map((before.seatMap as unknown as SeatMap).seats.map((s) => [s.id, s.category ?? '']));
+    const moved = categorised.map.seats.filter((s) => inUse.has(s.id) && (s.category ?? '') !== was.get(s.id));
+    if (moved.length)
+      fail(
+        'booking.priceCategories',
+        `Ezek a székek már foglaltak, nem kerülhetnek másik árkategóriába (a kategória ára módosítható): ${moved
+          .slice(0, 5)
+          .map(
+            (s) =>
+              `${categorised.map.sections.find((x) => x.id === s.section)?.name ?? s.section}, ${s.row}. sor ${s.seat}`,
+          )
+          .join(', ')}${moved.length > 5 ? ` és még ${moved.length - 5}` : ''}.`,
+        req,
+      );
+  }
   map = categorised.map;
 
   const seatIds = new Set(map.seats.map((s) => s.id));

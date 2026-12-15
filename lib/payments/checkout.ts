@@ -480,6 +480,11 @@ export async function retryPayment(payload: Payload, token: string, now = new Da
   const user = await payload.findByID({ collection: 'users', id: relId(o.user) ?? 0, depth: 0 });
   // a workshop: the account's price now (a student's, also when not logged in)
   const priced = await accountPrice(payload, o);
+  if (priced === 'seatsGone') {
+    // its seats (their prices) can't be told: dropped, the seats are chosen again
+    await cancelOrder(payload, token);
+    return { ok: false, reason: (await uiTexts(payload)).showBooking.renewSeatsGone };
+  }
   return payOrder(payload, priced ? await repriced(payload, o, priced) : o, user.email, now);
 }
 

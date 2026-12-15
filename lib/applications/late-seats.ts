@@ -49,6 +49,22 @@ export function quotaText(map: SeatMap, quota: Map<string, number>): string {
   return [...quota].map(([id, n]) => `${n} × ${name(id)}`).join(', ');
 }
 
+/**
+ * The paid categories when they can still be had (enough free seats in each, its own counting as
+ * free); null otherwise — a category sold out meanwhile: any seats will do rather than none.
+ */
+export function usableQuota(
+  map: SeatMap,
+  quota: Map<string, number> | null,
+  unavailable: ReadonlySet<string>,
+): Map<string, number> | null {
+  if (!quota) return null;
+  const free = new Map<string, number>();
+  for (const s of map.seats)
+    if (!unavailable.has(s.id)) free.set(s.category ?? '', (free.get(s.category ?? '') ?? 0) + 1);
+  return [...quota].every(([k, n]) => (free.get(k) ?? 0) >= n) ? quota : null;
+}
+
 /** The seats of categories not paid for (to grey out on the map). */
 export function outsideQuota(map: SeatMap, quota: Map<string, number> | null): string[] {
   if (!quota) return [];
@@ -85,7 +101,8 @@ export async function lateSeatState(
 ): Promise<{ unavailable: string[] } | null> {
   const state = await seatState(payload, found.show, [found.a.id]);
   if (!state) return null;
-  return { unavailable: [...new Set([...state.unavailable, ...outsideQuota(found.seating.map, found.quota)])] };
+  const quota = usableQuota(found.seating.map, found.quota, new Set(state.unavailable));
+  return { unavailable: [...new Set([...state.unavailable, ...outsideQuota(found.seating.map, quota)])] };
 }
 
 export type LateSeatsResult = { ok: true } | { ok: false; taken?: string[]; closed?: boolean; categories?: boolean };
@@ -105,8 +122,11 @@ export async function giveLateSeats(
   if (wanted.length !== (a.tickets ?? []).length) return { ok: false };
   // seats in price categories: as many in each as were paid for
   const seating = seatingOf(show);
-  if (seating && !matchesPaid(seating.map, wanted, await paidCategories(payload, a)))
-    return { ok: false, categories: true };
+  if (seating) {
+    const state = await seatState(payload, show, [a.id]);
+    const quota = usableQuota(seating.map, await paidCategories(payload, a), new Set(state?.unavailable ?? []));
+    if (!matchesPaid(seating.map, wanted, quota)) return { ok: false, categories: true };
+  }
   return inTransaction(payload, async (req) => {
     if (!(await lockShow(req, show.id))) return { ok: false, closed: true };
     const check = await checkSeats(payload, show, wanted, { req, except: [a.id] });

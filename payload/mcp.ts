@@ -38,7 +38,8 @@ export const mcpConfig: MCPPluginConfig = {
     },
     shows: {
       enabled: edit,
-      description: 'Az előadások időpontjai: dátum, idő, helyszín, jegylink vagy saját foglalás.',
+      description:
+        'Az előadások időpontjai: dátum, idő, helyszín, jegylink vagy saját foglalás (jegyár, férőhely; számozott helyeknél árkategóriák területenként).',
     },
     venues: {
       enabled: edit,

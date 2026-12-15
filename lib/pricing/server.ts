@@ -96,8 +96,11 @@ export const plainPrice = (label: string, amount: number, quantity = 1): OrderPr
 });
 
 /** The same price (nothing to write)? */
-export const samePrice = (order: Pick<Order, 'label' | 'amountDue' | 'discounts'>, p: OrderPrice) =>
+export const samePrice = (order: Pick<Order, 'label' | 'amountDue' | 'discounts' | 'items'>, p: OrderPrice) =>
   order.amountDue === p.amount &&
   order.label === p.label &&
+  // the lines too (seats in price categories: the same total from another mix)
+  JSON.stringify((order.items ?? []).map((i) => [i.quantity, i.unitPrice, i.category ?? null])) ===
+    JSON.stringify(p.items.map((i) => [i.quantity, i.unitPrice, i.category ?? null])) &&
   JSON.stringify((order.discounts ?? []).map((d) => [relId(d.coupon), d.amount])) ===
     JSON.stringify(p.discounts.map((d) => [relId(d.coupon), d.amount]));

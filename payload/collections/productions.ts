@@ -548,7 +548,7 @@ export const Shows: CollectionConfig = {
           admin: {
             condition: (_, s) => s?.seating === 'seated',
             description:
-              'Számozott helyeknél a székek ára területenként, pl. „A”: a földszint 1–6. sora és az erkély 1–2. sora. A kategóriába nem tartozó székek a fenti jegyárat kapják. Mentéskor ellenőrizzük, hogy minden kategóriának van széke, és egy szék sem tartozik kettőbe. Az ár módosítása csak az ezután induló vásárlásokra hat.',
+              'Számozott helyeknél a székek ára területenként, pl. „A”: a földszint 1–6. sora és az erkély 1–2. sora. A kategóriába nem tartozó székek a fenti jegyárat kapják. Mentéskor ellenőrizzük, hogy minden kategóriának van széke, és egy szék sem tartozik kettőbe. A már foglalt székek nem kerülhetnek másik kategóriába, de a kategória ára módosítható: az új ár a még ki nem fizetett rendelésekre is vonatkozik, a kifizetettekre nem.',
           },
           fields: [
             {

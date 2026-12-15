@@ -7,10 +7,21 @@ import { sql } from '@payloadcms/db-postgres';
 import type { Payload, PayloadRequest } from 'payload';
 
 import { showInfo } from '@/lib/applications/shows';
+import { formatHuf } from '@/lib/format';
 import { dbOf } from '@/payload/db';
 import { siteUrl } from '@/payload/email';
 import { relId } from '@/payload/rel';
 import type { Application, Order } from '@/payload-types';
+
+/**
+ * What a show's tickets of the order cost, its seats in price categories: "2 × 5 900 Ft, 1 × 4 900 Ft"
+ * (the order's lines for the show, at list price). Undefined: one price (the show's "… / jegy" says it).
+ */
+export function boughtPrices(order: Pick<Order, 'items'>, showId: number | null | undefined): string | undefined {
+  const lines = (order.items ?? []).filter((i) => i.show != null && i.show === showId);
+  if (!lines.some((i) => i.category)) return undefined;
+  return lines.map((i) => `${i.quantity ?? 1} × ${formatHuf(i.unitPrice ?? 0)}`).join(', ');
+}
 
 export type Result<T = object> = ({ ok: true } & T) | { ok: false; reason: string };
 

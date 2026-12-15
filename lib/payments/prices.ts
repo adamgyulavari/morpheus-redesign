@@ -65,10 +65,6 @@ function showLines(s: Show, seats: number, seatIds?: readonly string[]): PriceLi
 
 export type ShowTickets = { show: Show; seats: number; seatIds?: readonly string[] };
 
-/** This many tickets for the show (seated: these seats), for this person. */
-export const showPrice = (payload: Payload, s: Show, seats: number, user: Buyer, now = new Date()) =>
-  showsPrice(payload, [{ show: s, seats }], user, now);
-
 /** Tickets for shows bought together (two shows: their pair's coupon), for this person. */
 export async function showsPrice(payload: Payload, shows: readonly ShowTickets[], user: Buyer, now = new Date()) {
   const lines = shows.flatMap((x) => showLines(x.show, x.seats, x.seatIds));
@@ -158,8 +154,12 @@ export async function showOffer(
   };
 }
 
-/** What an unpaid order costs its account now (a workshop, a show); null: it keeps its price. */
-export async function accountPrice(payload: Payload, order: Order): Promise<OrderPrice | null> {
+/**
+ * What an unpaid order costs its account now (a workshop, a show); null: it keeps its price.
+ * `seatsGone`: a seated show's seats (their price categories) can't be told any more — the order
+ * is to be dropped and the seats chosen again.
+ */
+export async function accountPrice(payload: Payload, order: Order): Promise<OrderPrice | null | 'seatsGone'> {
   if (order.status !== 'pending' || (order.kind !== 'workshop' && order.kind !== 'show')) return null;
   const all = await orderApplications(payload, order);
   const application = all[0];
@@ -176,6 +176,7 @@ export async function accountPrice(payload: Payload, order: Order): Promise<Orde
       const rows = seatingOf(show) ? await seatsOfApplication(payload, a.id) : [];
       const active = rows.filter((r) => r.active);
       const seatIds = (active.length === a.seats ? active : rows.slice(0, a.seats)).map((r) => r.seat);
+      if (offerCategories(show).length && seatIds.length !== a.seats) return 'seatsGone';
       shows.push({ show, seats: a.seats, seatIds });
     }
     if (!shows.length) return null;
