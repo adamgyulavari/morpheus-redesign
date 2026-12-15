@@ -242,7 +242,7 @@ const TEXTS = {
   }
 };
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TABLE "email_texts" (
   	"id" serial PRIMARY KEY NOT NULL,
@@ -428,7 +428,26 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "application_settings" DROP COLUMN "texts_cancelled_minimum";
   ALTER TABLE "application_settings" DROP COLUMN "texts_cancellation";
   ALTER TABLE "application_settings" DROP COLUMN "texts_accepted";`);
-  await payload.updateGlobal({ slug: 'emailTexts', data: TEXTS as never, req });
+  // their first version, in plain SQL (the local API would use today's schema, which a database
+  // built from empty doesn't have yet): one column per text, its path in snake_case
+  const snake = (k: string) => k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+  const columns: [string, string][] = [];
+  const walk = (o: Record<string, unknown>, at: string[]) => {
+    for (const [k, v] of Object.entries(o))
+      if (typeof v === 'string') columns.push([[...at, k].map(snake).join('_'), v]);
+      else walk(v as Record<string, unknown>, [...at, k]);
+  };
+  walk(TEXTS, []);
+  await db.execute(sql`DELETE FROM "email_texts"`);
+  await db.execute(
+    sql`INSERT INTO "email_texts" (${sql.join(
+      columns.map(([c]) => sql.identifier(c)),
+      sql`, `,
+    )}) VALUES (${sql.join(
+      columns.map(([, v]) => sql`${v}`),
+      sql`, `,
+    )})`,
+  );
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {

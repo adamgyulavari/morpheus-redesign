@@ -1,5 +1,9 @@
 node_modules/
 .next/
+.next-e2e*/
+/e2e/.data.json
+/test-results/
+/playwright-report/
 out/
 next-env.d.ts
 *.tsbuildinfo
