@@ -682,6 +682,29 @@ function ZoomView({
       }),
     [p, size],
   );
+  // the mini map's blocks: each section, split into its price categories' bands (rows in a row)
+  const blocks = useMemo(() => {
+    const color = (id?: string) => p.map.categories?.find((c) => c.id === id)?.color ?? theme.free;
+    return p.map.sections.flatMap((sec) => {
+      const rows = new Map<string, typeof p.seats>();
+      for (const s of p.seats.filter((x) => x.section === sec.id)) rows.set(s.row, [...(rows.get(s.row) ?? []), s]);
+      const bands: { key: string; fill: string; seats: typeof p.seats }[] = [];
+      for (const row of [...rows.values()].sort((a, b) => (a[0]?.y ?? 0) - (b[0]?.y ?? 0))) {
+        const fill = color(row[0]?.category);
+        const last = bands[bands.length - 1];
+        if (last && last.fill === fill) last.seats.push(...row);
+        else bands.push({ key: `${sec.id}-${row[0]?.row}`, fill, seats: [...row] });
+      }
+      return bands.map((b) => ({
+        key: b.key,
+        fill: b.fill,
+        x0: Math.min(...b.seats.map((s) => s.x)),
+        x1: Math.max(...b.seats.map((s) => s.x)) + size,
+        y0: Math.min(...b.seats.map((s) => s.y)),
+        y1: Math.max(...b.seats.map((s) => s.y)) + size,
+      }));
+    });
+  }, [p, size, theme.free]);
   const cx = (view.left + view.w / 2 - GUTTER) / z;
   const cy = (view.top + view.h / 2 - 12) / z;
   const here = sections.reduce(
@@ -881,38 +904,19 @@ function ZoomView({
                 }}
               />
             ))}
-          {p.map.categories?.length
-            ? // price categories: each seat a dot in its category's color (the dearer rows show where)
-              p.seats.map((s) => {
-                const c = s.category ? p.map.categories?.find((x) => x.id === s.category) : undefined;
-                return (
-                  <span
-                    key={s.id}
-                    className="absolute"
-                    style={{
-                      left: s.x * m,
-                      top: s.y * m,
-                      width: Math.max(1.5, size * m),
-                      height: Math.max(1.5, size * m),
-                      background: c?.outline ?? theme.freeOutline,
-                      opacity: taken.has(s.id) ? 0.25 : 0.85,
-                    }}
-                  />
-                );
-              })
-            : sections.map((s) => (
-                <span
-                  key={s.name}
-                  className="absolute rounded-[2px]"
-                  style={{
-                    left: s.x0 * m,
-                    top: s.y0 * m,
-                    width: Math.max(2, (s.x1 - s.x0) * m),
-                    height: Math.max(2, (s.y1 - s.y0) * m),
-                    background: theme.free,
-                  }}
-                />
-              ))}
+          {blocks.map((b) => (
+            <span
+              key={b.key}
+              className="absolute rounded-[2px]"
+              style={{
+                left: b.x0 * m,
+                top: b.y0 * m,
+                width: Math.max(2, (b.x1 - b.x0) * m),
+                height: Math.max(2, (b.y1 - b.y0) * m),
+                background: b.fill,
+              }}
+            />
+          ))}
           {first && (
             <span
               className="absolute h-1.5 w-1.5 rounded-full"
