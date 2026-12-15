@@ -69,8 +69,9 @@ type Props = {
   nextLabel?: string;
 };
 
-const WISH_TEXT: Record<Wish, 'wishBest' | 'wishNear' | 'wishCentre' | 'wishAisle' | 'wishBalcony'> = {
+const WISH_TEXT: Record<Wish, 'wishBest' | 'wishCheap' | 'wishNear' | 'wishCentre' | 'wishAisle' | 'wishBalcony'> = {
   best: 'wishBest',
+  cheap: 'wishCheap',
   near: 'wishNear',
   centre: 'wishCentre',
   aisle: 'wishAisle',
@@ -101,17 +102,27 @@ export default function SeatPicker({
   const { seating: t } = useUi();
   const p = useMemo(() => prepare(map), [map]);
   const theme = useMemo(() => themeOf(map), [map]);
+  // seats in price categories, priced: "Legjobb ár" finds the cheapest
+  const priceOf = useMemo(
+    () =>
+      map.categories?.length && fixed === undefined && price > 0
+        ? (s: PlacedSeat) => seatPrice(map, s, price)
+        : undefined,
+    [map, fixed, price],
+  );
   const [taken, setTaken] = useState(() => new Set(unavailable));
   const [count, setCount] = useState(() => fixed ?? Math.min(max, startCount || initial.length || 2));
   const [mode, setMode] = useState<Mode>('together');
   const [picked, setPicked] = useState<string[]>(() =>
-    initial.length ? initial : (wishOptions(p, new Set(unavailable), fixed ?? Math.min(max, 2))[0]?.seats ?? []),
+    initial.length
+      ? initial
+      : (wishOptions(p, new Set(unavailable), fixed ?? Math.min(max, 2), priceOf)[0]?.seats ?? []),
   );
   const [zoomed, setZoomed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
-  const options = useMemo(() => wishOptions(p, taken, count), [p, taken, count]);
+  const options = useMemo(() => wishOptions(p, taken, count, priceOf), [p, taken, count, priceOf]);
   const key = sameSeatsKey(picked);
   const chosenWish = options.find((o) => sameSeatsKey(o.seats) === key)?.wish;
   const ready = picked.length === count;
@@ -137,7 +148,7 @@ export default function SeatPicker({
     // the group stays where it is, a seat more or less (only with nothing chosen yet, the best seats)
     setPicked(
       !picked.length
-        ? (wishOptions(p, taken, n)[0]?.seats ?? [])
+        ? (wishOptions(p, taken, n, priceOf)[0]?.seats ?? [])
         : mode === 'together'
           ? resizeBlock(p, taken, n, picked)
           : picked.slice(0, n),
@@ -178,7 +189,9 @@ export default function SeatPicker({
       const next = new Set([...taken, ...r.taken]);
       setTaken(next);
       setPicked(
-        mode === 'together' ? (wishOptions(p, next, count)[0]?.seats ?? []) : picked.filter((id) => !next.has(id)),
+        mode === 'together'
+          ? (wishOptions(p, next, count, priceOf)[0]?.seats ?? [])
+          : picked.filter((id) => !next.has(id)),
       );
     }
   };
@@ -871,19 +884,38 @@ function ZoomView({
                 }}
               />
             ))}
-          {sections.map((s) => (
-            <span
-              key={s.name}
-              className="absolute rounded-[2px]"
-              style={{
-                left: s.x0 * m,
-                top: s.y0 * m,
-                width: Math.max(2, (s.x1 - s.x0) * m),
-                height: Math.max(2, (s.y1 - s.y0) * m),
-                background: theme.free,
-              }}
-            />
-          ))}
+          {p.map.categories?.length
+            ? // price categories: each seat a dot in its category's color (the dearer rows show where)
+              p.seats.map((s) => {
+                const c = s.category ? p.map.categories?.find((x) => x.id === s.category) : undefined;
+                return (
+                  <span
+                    key={s.id}
+                    className="absolute"
+                    style={{
+                      left: s.x * m,
+                      top: s.y * m,
+                      width: Math.max(1.5, size * m),
+                      height: Math.max(1.5, size * m),
+                      background: c?.outline ?? theme.freeOutline,
+                      opacity: taken.has(s.id) ? 0.25 : 0.85,
+                    }}
+                  />
+                );
+              })
+            : sections.map((s) => (
+                <span
+                  key={s.name}
+                  className="absolute rounded-[2px]"
+                  style={{
+                    left: s.x0 * m,
+                    top: s.y0 * m,
+                    width: Math.max(2, (s.x1 - s.x0) * m),
+                    height: Math.max(2, (s.y1 - s.y0) * m),
+                    background: theme.free,
+                  }}
+                />
+              ))}
           {first && (
             <span
               className="absolute h-1.5 w-1.5 rounded-full"

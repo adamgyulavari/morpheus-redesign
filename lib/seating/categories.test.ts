@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { applyCategories, priceRange, rowsMatcher, seatPrice } from './categories';
+import { prepare, wishOptions } from './model';
 import type { SeatMap } from './types';
 
 /** Two floor sides of 3 rows, a balcony of 2 rows; 2 seats a row. */
@@ -107,5 +108,25 @@ describe('price categories', () => {
     const { map: m } = applyCategories(withOld, []);
     expect(m.categories).toBeUndefined();
     expect(m.seats.some((s) => s.category)).toBe(false);
+  });
+});
+
+describe('"Legjobb ár": the cheapest seats', () => {
+  const { map: priced } = applyCategories(map, [
+    { id: 'a', name: 'A', price: 5900, areas: [{ sections: ['bal', 'jobb'], rows: '2-3' }] },
+    { id: 'c', name: 'C', price: 3900, areas: [{ sections: ['bal', 'jobb'], rows: '1' }, { sections: ['erkely'] }] },
+  ]);
+  const p = prepare(priced);
+  const priceOf = (s: { category?: string }) => seatPrice(priced, s, 4900);
+
+  it('offered with prices, landing on the cheapest block', () => {
+    const cheap = wishOptions(p, new Set(), 2, priceOf).find((o) => o.wish === 'cheap');
+    expect(cheap?.seats.every((id) => priceOf(priced.seats.find((s) => s.id === id) ?? {}) === 3900)).toBe(true);
+    // of the cheap ones, the floor's (the balcony ranks after it)
+    expect(cheap?.seats[0]).toMatch(/^(bal|jobb)-1-/);
+  });
+
+  it('not offered without prices', () => {
+    expect(wishOptions(p, new Set(), 2).some((o) => o.wish === 'cheap')).toBe(false);
   });
 });

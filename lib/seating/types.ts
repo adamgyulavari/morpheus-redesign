@@ -106,5 +106,6 @@ export const DEFAULT_THEME: SeatTheme = {
 export const themeOf = (map: Pick<SeatMap, 'theme'>): SeatTheme => ({ ...DEFAULT_THEME, ...map.theme });
 
 /** What the picker asks for: the place to look for seats. */
-export type Wish = 'best' | 'near' | 'centre' | 'aisle' | 'balcony';
-export const WISHES: readonly Wish[] = ['best', 'near', 'centre', 'aisle', 'balcony'];
+/** `cheap`: the lowest price (seats in price categories), the best of those. */
+export type Wish = 'best' | 'cheap' | 'near' | 'centre' | 'aisle' | 'balcony';
+export const WISHES: readonly Wish[] = ['best', 'cheap', 'near', 'centre', 'aisle', 'balcony'];

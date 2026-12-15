@@ -129,10 +129,19 @@ export function freeBlocks(p: PreparedMap, unavailable: ReadonlySet<string>, n: 
 
 const middle = (block: PlacedSeat[]) => ((block[0]?.cx ?? 0) + (block[block.length - 1]?.cx ?? 0)) / 2;
 
+/** A seat's ticket price (seats in price categories); without one, "cheap" isn't offered. */
+export type PriceOf = (seat: PlacedSeat) => number;
+
 /** How good a block is for a wish (lower is better), or null when it doesn't fit the wish. */
-function score(p: PreparedMap, block: PlacedSeat[], wish: Wish): number | null {
+function score(p: PreparedMap, block: PlacedSeat[], wish: Wish, priceOf?: PriceOf): number | null {
   const first = block[0];
   if (!first) return null;
+  // the cheapest block, and of those the best
+  if (wish === 'cheap') {
+    if (!priceOf) return null;
+    const best = score(p, block, 'best');
+    return best === null ? null : block.reduce((sum, s) => sum + priceOf(s), 0) * 1000 + best;
+  }
   const balcony = first.level === 'balcony';
   if (wish === 'balcony' && !balcony) return null;
   if (wish === 'aisle' && !block.some((s) => s.aisle)) return null;
@@ -147,11 +156,17 @@ function score(p: PreparedMap, block: PlacedSeat[], wish: Wish): number | null {
 }
 
 /** The best free block of `n` seats for a wish ([] when there is none). */
-export function bestSeats(p: PreparedMap, unavailable: ReadonlySet<string>, n: number, wish: Wish = 'best'): string[] {
+export function bestSeats(
+  p: PreparedMap,
+  unavailable: ReadonlySet<string>,
+  n: number,
+  wish: Wish = 'best',
+  priceOf?: PriceOf,
+): string[] {
   let best: PlacedSeat[] | null = null;
   let bestScore = Number.POSITIVE_INFINITY;
   for (const block of freeBlocks(p, unavailable, n)) {
-    const s = score(p, block, wish);
+    const s = score(p, block, wish, priceOf);
     if (s !== null && s < bestScore) {
       bestScore = s;
       best = block;
@@ -167,12 +182,18 @@ export type WishOption = { wish: Wish; seats: string[] };
  * the aisle down the middle, "central" and "by the aisle" are often the best seats themselves).
  * "best" comes first whenever anything is free.
  */
-export function wishOptions(p: PreparedMap, unavailable: ReadonlySet<string>, n: number): WishOption[] {
+export function wishOptions(
+  p: PreparedMap,
+  unavailable: ReadonlySet<string>,
+  n: number,
+  priceOf?: PriceOf,
+): WishOption[] {
   const seen = new Set<string>();
   const out: WishOption[] = [];
   for (const wish of WISHES) {
     if (wish === 'balcony' && !p.hasBalcony) continue;
-    const seats = bestSeats(p, unavailable, n, wish);
+    if (wish === 'cheap' && !priceOf) continue;
+    const seats = bestSeats(p, unavailable, n, wish, priceOf);
     const key = sameSeatsKey(seats);
     if (!seats.length || seen.has(key)) continue;
     seen.add(key);

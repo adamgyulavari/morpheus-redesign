@@ -185,6 +185,7 @@ const SITE = {
       count: 'Hány jegy (mező)',
       wishes: 'Kívánságok: cím',
       wishBest: 'Kívánság: a legjobb helyek',
+      wishCheap: 'Kívánság: a legolcsóbb helyek (árkategóriáknál)',
       wishNear: 'Kívánság: közel a színpadhoz',
       wishCentre: 'Kívánság: középen',
       wishAisle: 'Kívánság: folyosó mellett',
