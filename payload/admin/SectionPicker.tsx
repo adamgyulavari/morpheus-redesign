@@ -21,14 +21,16 @@ export function SectionPicker({ path, field }: JSONFieldClientProps) {
   const savedId = typeof saved === 'object' ? saved?.id : saved;
   // the show's own map, unless another venue was chosen meanwhile
   const ownMap = own?.sections && venueId === savedId ? own : null;
-  const [fromVenue, setFromVenue] = useState<SeatMap | null>(null);
+  // the venue's map, with the venue it is of (another venue chosen: not shown until its own is in)
+  const [loaded, setLoaded] = useState<{ venue: number; map: SeatMap | null } | null>(null);
+  const fromVenue = loaded && loaded.venue === venueId ? loaded.map : null;
 
   useEffect(() => {
     if (ownMap || !venueId) return;
     let live = true;
     fetch(`/api/venues/${venueId}?depth=0`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((v) => live && setFromVenue((v?.seatMap as SeatMap | null) ?? null))
+      .then((v) => live && setLoaded({ venue: venueId, map: (v?.seatMap as SeatMap | null) ?? null }))
       .catch(() => undefined);
     return () => {
       live = false;
@@ -41,7 +43,9 @@ export function SectionPicker({ path, field }: JSONFieldClientProps) {
     const next = new Set(chosen);
     if (next.has(id)) next.delete(id);
     else next.add(id);
-    setValue(sections.map((s) => s.id).filter((x) => next.has(x)));
+    // in the map's order; ones not on this map (yet) are kept — the save says if they are wrong
+    const known = sections.map((s) => s.id);
+    setValue([...known.filter((x) => next.has(x)), ...[...next].filter((x) => !known.includes(x))]);
   };
 
   return (

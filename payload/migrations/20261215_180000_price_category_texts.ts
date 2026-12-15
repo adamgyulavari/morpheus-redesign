@@ -1,8 +1,10 @@
 import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-postgres';
 
-// Felületi szövegek: a late payment's new seats in other price categories than paid for. Only the
+// Felületi szövegek: a late payment's new seats in other price categories than paid for; the order
+// page's way back to the seats when they went. Only the
 // missing ones are added; a text already there stays.
 const TEXTS = {
+  startOver: 'Helyek választása újra',
   lateCategories:
     'A jegyeid ilyen helyekre szólnak: {categories}. Ugyanennyit válassz mindegyikből (a többi most nem választható).',
 };

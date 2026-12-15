@@ -54,7 +54,8 @@ export function ticketLines(
   );
   if (lines.length === 1 && !lines[0]?.category)
     return [{ ...line, label: `${line.label} (${count(tickets.length)})`, quantity: tickets.length }];
-  return lines.sort((a, b) => b.unitPrice - a.unitPrice);
+  // the dearest first; at one price, by category (the same order whichever seat came first)
+  return lines.sort((a, b) => b.unitPrice - a.unitPrice || (a.category ?? '').localeCompare(b.category ?? ''));
 }
 
 /** `tickets` for the show; `both`: as many for the other show too. */

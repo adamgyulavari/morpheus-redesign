@@ -60,6 +60,18 @@ export async function seatsInUse(req: PayloadRequest, showId: number): Promise<S
   return takenSeats(req.payload, showId, { req });
 }
 
+/**
+ * The seats a booking has or may still get: ones held or sold now, and a held booking's lapsed ones
+ * (its payment may still arrive and claim them back).
+ */
+export async function seatsOfBookings(req: PayloadRequest, showId: number): Promise<Set<string>> {
+  const db = await dbOf(req.payload, req);
+  const { rows } = await db.execute(sql`
+    SELECT DISTINCT r.seat FROM seat_reservations r JOIN applications a ON a.id = r.application_id
+    WHERE r.show_id = ${showId} AND (${ACTIVE} OR a.status = 'held')`);
+  return new Set(rows.map((r) => String(r.seat)));
+}
+
 export type SeatCheck = { ok: true } | { ok: false; taken: string[] } | { ok: false; reason: 'closed' };
 
 /**
