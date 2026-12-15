@@ -7,6 +7,8 @@ import type { NextConfig } from 'next';
  */
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // the end-to-end tests build into their own folder (e2e/env.ts), next to the development one
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   // Redirects (old addresses → pages) are content: the Átirányítások collection in the admin.
   // One login for everyone: the admin's sends to the site's (/belepes: Google, login link, password),
   // back to where Payload was going (its `redirect`, an /admin path; /belepes checks it).

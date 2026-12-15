@@ -262,9 +262,10 @@ export default buildConfig({
         },
       },
     ],
+    // every minute (JOBS_CRON: the end-to-end tests run it every few seconds)
     autoRun: [
-      { cron: '* * * * *', queue: 'schedules' },
-      { cron: '* * * * *', queue: 'payments' },
+      { cron: process.env.JOBS_CRON || '* * * * *', queue: 'schedules' },
+      { cron: process.env.JOBS_CRON || '* * * * *', queue: 'payments' },
     ],
     // only inside the web server — not in CLI runs (migrate, seed)
     shouldAutoRun: () => Boolean(process.env.NEXT_RUNTIME),

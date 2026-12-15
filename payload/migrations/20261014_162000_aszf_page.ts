@@ -1,4 +1,6 @@
-import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres';
+import { randomBytes } from 'node:crypto';
+
+import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-postgres';
 
 // The ÁSZF the checkout links to (/aszf, /aszf#lemondasi-feltetelek): a placeholder text for
 // Morpheus to replace in the admin (Jogi dokumentumok → Általános Szerződési Feltételek). The
@@ -52,32 +54,39 @@ export const body = {
   },
 };
 
-export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
-  const exists = await payload.find({ collection: 'legalPages', where: { slug: { equals: 'aszf' } }, limit: 1, req });
-  const doc =
-    exists.docs[0] ??
-    (await payload.create({
-      collection: 'legalPages',
-      data: { title: 'Általános Szerződési Feltételek', slug: 'aszf', body: body as never, _status: 'published' },
-      req,
-    }));
-  const page = await payload.find({ collection: 'pages', where: { path: { equals: '/aszf' } }, limit: 1, req });
-  if (!page.docs.length)
-    await payload.create({
-      collection: 'pages',
-      data: {
-        title: 'ÁSZF',
-        path: '/aszf',
-        layout: 'site',
-        meta: {
-          title: 'Általános Szerződési Feltételek — Morpheus Színműhely',
-          description: 'A jelentkezés, a fizetés és a lemondás feltételei.',
-        },
-        blocks: [{ blockType: 'legalDocument', document: doc.id }],
-        _status: 'published',
-      } as never,
-      req,
-    });
+// Plain SQL (not the local API): the API would use today's schema, which a database being built
+// from empty doesn't have yet at this point.
+export async function up({ db }: MigrateUpArgs): Promise<void> {
+  const title = 'Általános Szerződési Feltételek';
+  const found = await db.execute(sql`SELECT id FROM legal_pages WHERE slug = 'aszf' LIMIT 1`);
+  let doc = found.rows[0]?.id as number | undefined;
+  if (doc === undefined) {
+    const made = await db.execute(sql`
+      INSERT INTO legal_pages (title, body, slug, _status) VALUES (${title}, ${JSON.stringify(body)}::jsonb, 'aszf', 'published')
+      RETURNING id`);
+    doc = (made.rows[0] as { id: number }).id;
+    await db.execute(sql`
+      INSERT INTO _legal_pages_v (parent_id, version_title, version_body, version_slug, version__status, version_updated_at, version_created_at, latest)
+      VALUES (${doc}, ${title}, ${JSON.stringify(body)}::jsonb, 'aszf', 'published', now(), now(), true)`);
+  }
+  const page = await db.execute(sql`SELECT id FROM pages WHERE path = '/aszf' LIMIT 1`);
+  if (page.rows.length) return;
+  const metaTitle = 'Általános Szerződési Feltételek — Morpheus Színműhely';
+  const metaDescription = 'A jelentkezés, a fizetés és a lemondás feltételei.';
+  const made = await db.execute(sql`
+    INSERT INTO pages (title, path, layout, meta_title, meta_description, _status)
+    VALUES ('ÁSZF', '/aszf', 'site', ${metaTitle}, ${metaDescription}, 'published') RETURNING id`);
+  const id = (made.rows[0] as { id: number }).id;
+  const block = randomBytes(12).toString('hex');
+  await db.execute(sql`
+    INSERT INTO pages_blocks_legal_document (_order, _parent_id, _path, id, document_id)
+    VALUES (1, ${id}, 'blocks', ${block}, ${doc})`);
+  const v = await db.execute(sql`
+    INSERT INTO _pages_v (parent_id, version_title, version_path, version_layout, version_meta_title, version_meta_description, version__status, version_updated_at, version_created_at, latest)
+    VALUES (${id}, 'ÁSZF', '/aszf', 'site', ${metaTitle}, ${metaDescription}, 'published', now(), now(), true) RETURNING id`);
+  await db.execute(sql`
+    INSERT INTO _pages_v_blocks_legal_document (_order, _parent_id, _path, document_id, _uuid)
+    VALUES (1, ${(v.rows[0] as { id: number }).id}, 'version.blocks', ${doc}, ${block})`);
 }
 
 export async function down({ payload, req }: MigrateDownArgs): Promise<void> {
