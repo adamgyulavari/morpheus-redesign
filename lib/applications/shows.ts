@@ -7,15 +7,17 @@ import { sql } from '@payloadcms/db-postgres';
 import type { Payload, PayloadRequest } from 'payload';
 
 import { showDateLine } from '@/lib/dates';
-import { formatHuf } from '@/lib/format';
+import { formatHufRange } from '@/lib/format';
 import { icsFile } from '@/lib/rooms/ics';
 import { at } from '@/lib/rooms/time';
+import { priceRange } from '@/lib/seating';
 import { venuePlace, venuePlaceLines } from '@/lib/venues';
 import { dbOf } from '@/payload/db';
 import type { Show } from '@/payload-types';
 
 import type { TargetInfo } from './notify';
 import type { ShowFacts } from './rules';
+import { seatingOf } from './seats';
 import { inList, TAKES_PLACE } from './sql';
 
 /** Seats taken per show (booked, or awaiting payment within the hold). */
@@ -98,6 +100,13 @@ export function showFacts(s: Show, taken: number): ShowFacts {
 /** A ticket's price (0: free registration). */
 export const ticketPrice = (s: Pick<Show, 'booking'>) => Math.max(0, Math.round(s.booking?.price ?? 0));
 
+/** The lowest and highest ticket price: a seated show's price categories, else its one price. */
+export function ticketPrices(s: Pick<Show, 'bookingMode' | 'booking'>): { min: number; max: number } {
+  const base = ticketPrice(s);
+  const seating = seatingOf(s);
+  return seating?.map.categories?.length ? priceRange(seating.map, base) : { min: base, max: base };
+}
+
 /** At most this many tickets in one booking: the show's own limit, else the default (Fizetési beállítások). */
 export const maxPerBookingOf = (s: Pick<Show, 'booking'>, fallback: number) => {
   const own = s.booking?.maxPerBooking;
@@ -120,13 +129,13 @@ export async function showByCode(payload: Payload, code: string) {
 export function showInfo(s: Show, seats?: number): TargetInfo {
   const production = typeof s.production === 'object' ? s.production : null;
   const venue = typeof s.venue === 'object' ? s.venue : null;
-  const price = ticketPrice(s);
+  const prices = ticketPrices(s);
   return {
     title: production?.title ?? s.title ?? '',
     when: showDateLine(String(s.date).slice(0, 10), s.time),
     place: venue ? venuePlace(venue) : undefined,
     placeLines: venue ? venuePlaceLines(venue) : undefined,
-    price: price ? `${formatHuf(price)} / jegy` : undefined,
+    price: prices.max ? `${formatHufRange(prices)} / jegy` : undefined,
     seats,
   };
 }

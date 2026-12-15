@@ -253,7 +253,8 @@ export async function checkoutShow(
       ...(
         await showsPrice(
           payload,
-          shows.map((show) => ({ show, seats: input.seats })),
+          // seated: its seats' price categories
+          shows.map((show) => ({ show, seats: input.seats, seatIds: seated && show.id === s.id ? ids : undefined })),
           viewer,
           now,
         )

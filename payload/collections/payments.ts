@@ -118,6 +118,11 @@ export const Orders: CollectionConfig = {
             { name: 'total', label: 'Fizetendő (Ft)', type: 'number', min: 0 },
           ],
         },
+        {
+          // a show's line: which show, and a seated show's price category (a late payment's new seats keep them)
+          type: 'row',
+          fields: [{ name: 'show', label: 'Előadás (id)', type: 'number' }, text('category', 'Árkategória (id)')],
+        },
       ],
     },
     {

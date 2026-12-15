@@ -6,7 +6,7 @@
 import { type PayloadRequest, ValidationError } from 'payload';
 
 import { blockedIds, seatsInUse } from '@/lib/applications/seats';
-import { type SeatMap, seatMapProblems } from '@/lib/seating';
+import { applyCategories, type CategoryColor, type CategoryRule, type SeatMap, seatMapProblems } from '@/lib/seating';
 import type { Show } from '@/payload-types';
 
 import { relId } from '../rel';
@@ -67,6 +67,23 @@ export async function freezeSeating(req: PayloadRequest, data: ShowData, origina
     map = { ...(fromVenue as SeatMap), theme: map?.theme ?? fromVenue?.theme };
   }
   if (!map) return;
+
+  // the price categories: each seat its area's (again on every save, so a change of the areas or prices takes)
+  const rules: CategoryRule[] = (booking.priceCategories ?? []).map((c, i) => ({
+    id: c.id || `kategoria-${i + 1}`,
+    name: c.name?.trim() || `${i + 1}.`,
+    price: c.price ?? 0,
+    color: (c.color as CategoryColor | null | undefined) ?? null,
+    areas: (c.areas ?? []).map((a) => ({
+      sections: Array.isArray(a.sections) ? a.sections.filter((x): x is string => typeof x === 'string') : [],
+      rows: a.rows,
+    })),
+  }));
+  if (rules.length && !(booking.price ?? 0))
+    fail('booking.price', 'Árkategóriákhoz kell jegyár (0: ingyenes előadás); ez a kategória nélküli székek ára.', req);
+  const categorised = applyCategories(map, rules);
+  if (categorised.problems.length) fail('booking.priceCategories', categorised.problems.join(' '), req);
+  map = categorised.map;
 
   const seatIds = new Set(map.seats.map((s) => s.id));
   const blocked = (booking.blocked ?? []).map((b) => ({

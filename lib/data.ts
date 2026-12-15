@@ -22,7 +22,7 @@ import type * as P from '@/payload-types';
 import type { CourseGroup } from '@/payload-types';
 import { courseSignupState, showState } from './applications/rules';
 import { courseFacts, SIGNUP_ON, takenBy, upcomingWorkshops } from './applications/server';
-import { bookedHere, maxPerBookingOf, seatsTaken, showFacts, ticketPrice } from './applications/shows';
+import { bookedHere, maxPerBookingOf, seatsTaken, showFacts, ticketPrices } from './applications/shows';
 
 import * as map from './cms-map';
 import { todayInBudapest } from './dates';
@@ -175,7 +175,8 @@ async function bookingsOf(p: Payload, docs: P.Show[]): Promise<Map<number, NonNu
         d.id,
         {
           code: d.code as string,
-          price: ticketPrice(d),
+          price: ticketPrices(d).min,
+          ...(ticketPrices(d).max > ticketPrices(d).min ? { priceMax: ticketPrices(d).max } : {}),
           state: state.state,
           left: state.state === 'open' ? state.left : 0,
           maxPerBooking: maxPerBookingOf(d, showDefaults.maxPerBooking),

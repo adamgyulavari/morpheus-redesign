@@ -60,10 +60,13 @@ function offers(show: ShowWithRelations, page: string): Thing | undefined {
   if (booking) {
     if (booking.state === 'closed') return undefined;
     const availability = booking.state === 'full' ? 'SoldOut' : 'InStock';
+    // seats in price categories: the range
+    const price = booking.priceMax
+      ? { '@type': 'AggregateOffer', lowPrice: booking.price, highPrice: booking.priceMax }
+      : { '@type': 'Offer', price: booking.price };
     return {
-      '@type': 'Offer',
+      ...price,
       url: page,
-      price: booking.price,
       priceCurrency: 'HUF',
       availability: `https://schema.org/${availability}`,
     };

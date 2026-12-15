@@ -1,7 +1,6 @@
 /**
  * A seat map: one hall's seats, drawn in its own coordinates. Plain data (JSON), no framework:
- * a venue holds one, a seated show a frozen copy (with its own colors and, later, price
- * categories). Positions are explicit per seat, so drawing, "best seats" and the view from a seat
+ * a venue holds one, a seated show a frozen copy (with its own colors and price categories). Positions are explicit per seat, so drawing, "best seats" and the view from a seat
  * all work from the same numbers.
  */
 
@@ -22,7 +21,7 @@ export type SeatMap = {
   labels?: SeatLabel[];
   /** Colors; anything missing comes from DEFAULT_THEME. */
   theme?: Partial<SeatTheme>;
-  /** Price categories (later): a seat's `category` points to one; its colors replace the free seat's. */
+  /** Price categories (a show's, lib/seating/categories): a seat's `category` points to one; its colors replace the free seat's. */
   categories?: SeatCategory[];
 };
 
@@ -59,7 +58,14 @@ export type SeatShape = {
 
 export type SeatLabel = { text: string; x: number; y: number };
 
-export type SeatCategory = { id: string; name: string; color?: string; outline?: string };
+export type SeatCategory = {
+  id: string;
+  name: string;
+  /** A ticket's price there (Ft); the show's own price for seats without a category. */
+  price?: number;
+  color?: string;
+  outline?: string;
+};
 
 export type SeatTheme = {
   /** A free seat (no category, or one without colors). */

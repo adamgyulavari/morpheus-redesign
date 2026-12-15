@@ -1003,7 +1003,7 @@ export interface Show {
      */
     seating: 'general' | 'seated';
     /**
-     * Az alapár a Fizetési beállításokból. 0: ingyenes, regisztrációval.
+     * Az alapár a Fizetési beállításokból. 0: ingyenes, regisztrációval. Árkategóriáknál: a kategóriába nem tartozó székek ára.
      */
     price?: number | null;
     /**
@@ -1042,6 +1042,36 @@ export interface Show {
             | boolean
             | null;
           note?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Számozott helyeknél a székek ára területenként, pl. „A”: a földszint 1–6. sora és az erkély 1–2. sora. A kategóriába nem tartozó székek a fenti jegyárat kapják. Mentéskor ellenőrizzük, hogy minden kategóriának van széke, és egy szék sem tartozik kettőbe. Az ár módosítása csak az ezután induló vásárlásokra hat.
+     */
+    priceCategories?:
+      | {
+          name: string;
+          price: number;
+          /**
+           * Üresen: a sorrend szerint.
+           */
+          color?: ('green' | 'blue' | 'yellow' | 'purple' | 'pink') | null;
+          areas: {
+            sections?:
+              | {
+                  [k: string]: unknown;
+                }
+              | unknown[]
+              | string
+              | number
+              | boolean
+              | null;
+            /**
+             * Pl. „1-6” vagy „1-6, 9”. Üresen: minden sor.
+             */
+            rows?: string | null;
+            id?: string | null;
+          }[];
           id?: string | null;
         }[]
       | null;
@@ -1181,6 +1211,8 @@ export interface Order {
         quantity?: number | null;
         unitPrice?: number | null;
         total?: number | null;
+        show?: number | null;
+        category?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -3710,6 +3742,21 @@ export interface ShowsSelect<T extends boolean = true> {
               note?: T;
               id?: T;
             };
+        priceCategories?:
+          | T
+          | {
+              name?: T;
+              price?: T;
+              color?: T;
+              areas?:
+                | T
+                | {
+                    sections?: T;
+                    rows?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
       };
   code?: T;
   info?:
@@ -5045,6 +5092,8 @@ export interface OrdersSelect<T extends boolean = true> {
         quantity?: T;
         unitPrice?: T;
         total?: T;
+        show?: T;
+        category?: T;
         id?: T;
       };
   discounts?:

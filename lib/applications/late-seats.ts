@@ -4,11 +4,11 @@
  * map (/fiokom/jegyek/<uid>/helyek), as many as are missing. The e-mail after the payment links it.
  */
 import type { Payload } from 'payload';
-
+import type { SeatMap } from '@/lib/seating';
 import { relId } from '@/payload/rel';
 import type { Application, Show } from '@/payload-types';
 
-import { checkSeats, lockShow, seatingOf } from './seats';
+import { checkSeats, lockShow, seatingOf, seatState } from './seats';
 import { inTransaction } from './server';
 
 /** The seats its tickets have (the ones without a seat left out). */
@@ -17,6 +17,43 @@ export const seatsKept = (a: Pick<Application, 'tickets'>) =>
 
 /** How many of the booking's tickets have no seat yet. */
 export const seatsMissing = (a: Pick<Application, 'tickets'>) => (a.tickets ?? []).filter((t) => !t.seat).length;
+
+/**
+ * What its tickets were paid as, per price category (`''`: the show's own price): its order's lines
+ * for the show. Null: not known, or one price for all (any seat will do).
+ */
+export async function paidCategories(payload: Payload, a: Application): Promise<Map<string, number> | null> {
+  const orderId = relId(a.order);
+  const order = orderId
+    ? await payload.findByID({ collection: 'orders', id: orderId, depth: 0, disableErrors: true, overrideAccess: true })
+    : null;
+  const lines = (order?.items ?? []).filter((i) => i.show === relId(a.show));
+  if (!lines.some((i) => i.category)) return null;
+  const quota = new Map<string, number>();
+  for (const i of lines) quota.set(i.category ?? '', (quota.get(i.category ?? '') ?? 0) + (i.quantity ?? 0));
+  return quota;
+}
+
+/** Do these seats match the categories paid for (as many in each)? */
+export function matchesPaid(map: SeatMap, seats: readonly string[], quota: Map<string, number> | null): boolean {
+  if (!quota) return true;
+  const categoryOf = new Map(map.seats.map((s) => [s.id, s.category ?? '']));
+  const chosen = new Map<string, number>();
+  for (const id of seats) chosen.set(categoryOf.get(id) ?? '', (chosen.get(categoryOf.get(id) ?? '') ?? 0) + 1);
+  return chosen.size === quota.size && [...quota].every(([k, n]) => chosen.get(k) === n);
+}
+
+/** "2 × A, 1 × B": the categories paid for, by their names. */
+export function quotaText(map: SeatMap, quota: Map<string, number>): string {
+  const name = (id: string) => map.categories?.find((c) => c.id === id)?.name ?? 'egyéb';
+  return [...quota].map(([id, n]) => `${n} × ${name(id)}`).join(', ');
+}
+
+/** The seats of categories not paid for (to grey out on the map). */
+export function outsideQuota(map: SeatMap, quota: Map<string, number> | null): string[] {
+  if (!quota) return [];
+  return map.seats.filter((s) => !quota.get(s.category ?? '')).map((s) => s.id);
+}
 
 /** The person's paid booking on a seated show that still has tickets without a seat; null otherwise. */
 export async function bookingWithoutSeats(payload: Payload, uid: string, userId: number) {
@@ -34,10 +71,24 @@ export async function bookingWithoutSeats(payload: Payload, uid: string, userId:
   const show = await payload.findByID({ collection: 'shows', id: relId(a.show) ?? 0, depth: 1, disableErrors: true });
   const seating = seatingOf(show);
   if (!show || !seating) return null;
-  return { a, show, seating, missing, kept: seatsKept(a), total: (a.tickets ?? []).length };
+  const quota = await paidCategories(payload, a);
+  return { a, show, seating, missing, kept: seatsKept(a), total: (a.tickets ?? []).length, quota };
 }
 
-export type LateSeatsResult = { ok: true } | { ok: false; taken?: string[]; closed?: boolean };
+/**
+ * The map's seats it can't have: others' and blocked ones (its own are free to choose again: the
+ * party can move to sit together), and the ones of price categories it didn't pay for.
+ */
+export async function lateSeatState(
+  payload: Payload,
+  found: NonNullable<Awaited<ReturnType<typeof bookingWithoutSeats>>>,
+): Promise<{ unavailable: string[] } | null> {
+  const state = await seatState(payload, found.show, [found.a.id]);
+  if (!state) return null;
+  return { unavailable: [...new Set([...state.unavailable, ...outsideQuota(found.seating.map, found.quota)])] };
+}
+
+export type LateSeatsResult = { ok: true } | { ok: false; taken?: string[]; closed?: boolean; categories?: boolean };
 
 /**
  * The booking's seats chosen again — all of them (so the party can sit together): checked and
@@ -52,6 +103,10 @@ export async function giveLateSeats(
 ): Promise<LateSeatsResult> {
   const wanted = [...new Set(seats)];
   if (wanted.length !== (a.tickets ?? []).length) return { ok: false };
+  // seats in price categories: as many in each as were paid for
+  const seating = seatingOf(show);
+  if (seating && !matchesPaid(seating.map, wanted, await paidCategories(payload, a)))
+    return { ok: false, categories: true };
   return inTransaction(payload, async (req) => {
     if (!(await lockShow(req, show.id))) return { ok: false, closed: true };
     const check = await checkSeats(payload, show, wanted, { req, except: [a.id] });

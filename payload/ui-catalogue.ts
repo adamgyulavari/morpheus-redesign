@@ -226,6 +226,9 @@ const SITE = {
       lateText: { long: 'Késve fizetett, elkelt helyek: magyarázat — {count}: hány helyet kell választani' },
       lateButton: 'Késve fizetett: gomb a jegyeknél',
       lateSave: 'Késve fizetett: mentés gomb a rajz alatt',
+      lateCategories: {
+        long: 'Késve fizetett, árkategóriák: más árú helyeket választott — {categories}: amire a jegyek szólnak (pl. „2 × A, 1 × B”)',
+      },
       lateEmail: { long: 'Késve fizetett: bekezdés a jegyes e-mailben (a gomb a helyválasztásra visz)' },
     },
   ],

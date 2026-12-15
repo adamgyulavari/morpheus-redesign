@@ -31,6 +31,7 @@ import {
   type SeatTheme,
   sameSeatsKey,
   seatLabel,
+  seatPrice,
   themeOf,
   together,
   type Wish,
@@ -183,8 +184,11 @@ export default function SeatPicker({
   };
 
   const ui = useUi();
-  const pricedNow = offer && picked.length ? priceFor(offer, picked.length) : null;
-  const total = formatHuf(pricedNow ? pricedNow.total : price * picked.length);
+  const categoryOf = (id: string) => p.byId.get(id)?.category;
+  const pricedNow = offer && picked.length ? priceFor(offer, picked.map(categoryOf)) : null;
+  const total = formatHuf(
+    pricedNow ? pricedNow.total : picked.reduce((sum, id) => sum + seatPrice(map, p.byId.get(id), price), 0),
+  );
   const note = pricedNow ? discountNote(pricedNow, (d) => fill(ui.checkout.discount, d)) : '';
   // no prices: new seats for paid tickets, or a free show
   const priced = fixed === undefined && price > 0;
@@ -295,7 +299,11 @@ export default function SeatPicker({
 
       <div className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-3 lg:p-5">
         <div className="flex items-center justify-between gap-3 pl-1">
-          <Legend theme={theme} />
+          <Legend
+            theme={theme}
+            categories={priced ? map.categories : undefined}
+            plain={priced && map.seats.some((s) => !s.category) ? price : undefined}
+          />
           {/* one toggle; on a phone the zoom is a full-screen layer with its own "Kész" */}
           <button
             type="button"
@@ -899,8 +907,19 @@ function ZoomView({
   );
 }
 
-function Legend({ theme }: { theme: SeatTheme }) {
+function Legend({
+  theme,
+  categories = [],
+  plain,
+}: {
+  theme: SeatTheme;
+  /** Price categories: each with its color and price instead of the one "free". */
+  categories?: SeatMap['categories'];
+  /** With categories: the price of the seats in none. */
+  plain?: number;
+}) {
   const { seating: t } = useUi();
+  const priceOf = (n: number | undefined) => (n === undefined ? '' : ` · ${formatHuf(n)}`);
   const item = (label: string, style: React.CSSProperties) => (
     <span className="flex items-center gap-1.5">
       <span className="h-3.5 w-3.5 rounded" style={style} />
@@ -909,7 +928,18 @@ function Legend({ theme }: { theme: SeatTheme }) {
   );
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1.5 px-1 text-[13px] text-ink2">
-      {item(t.free, { background: theme.free, border: `1.5px solid ${theme.freeOutline}` })}
+      {categories.length
+        ? categories.map((c) => (
+            <span key={c.id} className="contents">
+              {item(`${c.name}${priceOf(c.price)}`, {
+                background: c.color ?? theme.free,
+                border: `1.5px solid ${c.outline ?? theme.freeOutline}`,
+              })}
+            </span>
+          ))
+        : null}
+      {(!categories.length || plain !== undefined) &&
+        item(`${t.free}${priceOf(plain)}`, { background: theme.free, border: `1.5px solid ${theme.freeOutline}` })}
       {item(t.mine, { background: theme.selected })}
       {item(t.taken, { background: theme.taken })}
     </div>

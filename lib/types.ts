@@ -107,6 +107,8 @@ export type Show = {
   booking?: {
     code: string;
     price: number;
+    /** Seats in price categories: the dearest (`price` the cheapest). */
+    priceMax?: number;
     state: 'open' | 'full' | 'closed';
     left: number;
     maxPerBooking: number;

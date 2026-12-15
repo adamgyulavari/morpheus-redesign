@@ -32,6 +32,13 @@ import { sendOrderPaid, sendStaffPaid } from './notify';
 import { orderApplications } from './orders';
 import { targetOf } from './target';
 
+/** A show's part of the order: its lines (by show; an older order's: the i-th line). */
+function showPart(order: Order, showId: number | null, i: number): number | undefined {
+  const items = order.items ?? [];
+  const mine = items.filter((x) => x.show != null && x.show === showId);
+  return mine.length ? mine.reduce((sum, x) => sum + (x.total ?? 0), 0) : (items[i]?.total ?? undefined);
+}
+
 export async function afterPaid(payload: Payload, orderId: number) {
   const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 1, disableErrors: true });
   // gone (deleted by staff): nothing to confirm
@@ -54,7 +61,7 @@ export async function afterPaid(payload: Payload, orderId: number) {
     // two shows bought together: each its own e-mail (its tickets, its calendar entry, its part of the price)
     const all = await orderApplications(payload, order);
     for (const [i, a] of all.entries()) {
-      const part = all.length > 1 ? order.items?.[i]?.total : undefined;
+      const part = all.length > 1 ? showPart(order, relId(a.show), i) : undefined;
       await showPaid(payload, settings, applicantOf(a, user?.firstName), a, {
         price: part ?? order.price,
         amountDue: part ?? order.amountDue,

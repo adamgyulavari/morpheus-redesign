@@ -6,6 +6,7 @@ import { type CollectionConfig, type PayloadRequest, slugField, ValidationError 
 import { forgetShowSeats } from '@/lib/applications/seats';
 import { billingSettings } from '@/lib/payments/settings';
 import { placeShow, releaseShow } from '@/lib/rooms/show-rooms';
+import { CATEGORY_COLORS } from '@/lib/seating/categories';
 import { slugify } from '@/lib/slugify';
 import { validYoutubeLink } from '@/lib/youtube';
 import {
@@ -16,7 +17,6 @@ import {
   isStaffOrAdminField,
   publishedOrStaff,
 } from '../access';
-
 import { date, fullRichText, image, importId, paragraphsRichText, relationship, text, textarea, time } from '../fields';
 import { previewPath } from '../preview';
 import { collectionRevalidation } from '../revalidate';
@@ -475,7 +475,10 @@ export const Shows: CollectionConfig = {
               min: 0,
               defaultValue: showDefault('price'),
               validate: requiredWhenInternal,
-              admin: { description: 'Az alapár a Fizetési beállításokból. 0: ingyenes, regisztrációval.' },
+              admin: {
+                description:
+                  'Az alapár a Fizetési beállításokból. 0: ingyenes, regisztrációval. Árkategóriáknál: a kategóriába nem tartozó székek ára.',
+              },
             },
             {
               name: 'seats',
@@ -534,6 +537,78 @@ export const Shows: CollectionConfig = {
           fields: [
             { name: 'seats', label: 'Székek', type: 'json', required: true },
             { name: 'note', label: 'Megjegyzés', type: 'text' },
+          ],
+        },
+        {
+          // applied to the show's seat map on save (payload/collections/show-seating.ts, lib/seating/categories)
+          name: 'priceCategories',
+          label: 'Árkategóriák',
+          labels: { singular: 'Árkategória', plural: 'Árkategóriák' },
+          type: 'array',
+          admin: {
+            condition: (_, s) => s?.seating === 'seated',
+            description:
+              'Számozott helyeknél a székek ára területenként, pl. „A”: a földszint 1–6. sora és az erkély 1–2. sora. A kategóriába nem tartozó székek a fenti jegyárat kapják. Mentéskor ellenőrizzük, hogy minden kategóriának van széke, és egy szék sem tartozik kettőbe. Az ár módosítása csak az ezután induló vásárlásokra hat.',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'name',
+                  label: 'Név',
+                  type: 'text',
+                  required: true,
+                  admin: { width: '40%', placeholder: 'pl. A' },
+                },
+                {
+                  name: 'price',
+                  label: 'Jegyár (Ft)',
+                  type: 'number',
+                  min: 0,
+                  required: true,
+                  admin: { width: '30%' },
+                },
+                {
+                  name: 'color',
+                  label: 'Szín',
+                  type: 'select',
+                  options: Object.entries(CATEGORY_COLORS).map(([value, c]) => ({ value, label: c.label })),
+                  admin: { width: '30%', description: 'Üresen: a sorrend szerint.' },
+                },
+              ],
+            },
+            {
+              name: 'areas',
+              label: 'Hol',
+              labels: { singular: 'Terület', plural: 'Területek' },
+              type: 'array',
+              minRows: 1,
+              required: true,
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'sections',
+                      label: 'Részek',
+                      type: 'json',
+                      admin: { width: '65%', components: { Field: '@/payload/admin/SectionPicker#SectionPicker' } },
+                    },
+                    {
+                      name: 'rows',
+                      label: 'Sorok',
+                      type: 'text',
+                      admin: {
+                        width: '35%',
+                        placeholder: 'pl. 1-6',
+                        description: 'Pl. „1-6” vagy „1-6, 9”. Üresen: minden sor.',
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
           ],
         },
       ],
