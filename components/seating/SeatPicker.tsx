@@ -917,12 +917,16 @@ function ZoomView({
               }}
             />
           ))}
-          {first && (
-            <span
-              className="absolute h-1.5 w-1.5 rounded-full"
-              style={{ left: first.cx * m - 3, top: first.cy * m - 3, background: theme.selected }}
-            />
-          )}
+          {/* every chosen seat (one by one, they may be far apart; side by side they make a short bar) */}
+          {p.seats
+            .filter((s) => mine.has(s.id))
+            .map((s) => (
+              <span
+                key={s.id}
+                className="absolute h-1.5 w-1.5 rounded-full"
+                style={{ left: s.cx * m - 3, top: s.cy * m - 3, background: theme.selected }}
+              />
+            ))}
           <span
             className="absolute rounded-[3px] border-[1.5px]"
             style={{
