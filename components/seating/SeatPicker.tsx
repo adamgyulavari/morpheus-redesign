@@ -38,6 +38,7 @@ import {
   wishOptions,
 } from '@/lib/seating';
 
+import SeatLines from './SeatLines';
 import StageView from './StageView';
 
 type Mode = 'together' | 'single';
@@ -209,11 +210,7 @@ export default function SeatPicker({
     <div aria-live="polite" className="flex flex-col gap-1">
       <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{t.chosen}</span>
       {lines.length ? (
-        lines.map((l) => (
-          <span key={l} className="text-[16px] font-semibold leading-snug">
-            {l}
-          </span>
-        ))
+        <SeatLines p={p} ids={picked} price={priced ? price : undefined} />
       ) : (
         <span className="text-[15px] text-ink2">{picked.length ? '' : t.none}</span>
       )}
@@ -298,7 +295,7 @@ export default function SeatPicker({
           {summary}
           {priced && (
             <div className="flex items-baseline justify-between gap-3 border-t border-line pt-4">
-              <span className="text-[16px] font-semibold">{picked.length || count} ×</span>
+              <span className="text-[16px] font-semibold">{ui.checkout.due}</span>
               <span className="flex flex-col items-end gap-1.5">
                 <span className="font-display text-[32px] leading-none">{total}</span>
                 {note && <span className="text-[13px] font-semibold leading-none text-teal">{note}</span>}

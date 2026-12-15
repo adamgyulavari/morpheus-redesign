@@ -17,8 +17,9 @@ import { useUi } from '@/components/UiStrings';
 import type { CheckoutState } from '@/lib/payments/actions';
 import { checkSeatsAction, seatStateAction } from '@/lib/payments/seat-actions';
 import type { PriceOffer } from '@/lib/pricing/offer';
-import { describeSeats, prepare, type SeatMap, seatPrice } from '@/lib/seating';
+import { prepare, type SeatMap, seatPrice } from '@/lib/seating';
 
+import SeatLines from './SeatLines';
 import SeatPicker from './SeatPicker';
 
 type FormProps = ComponentProps<typeof CheckoutForm>;
@@ -108,11 +109,7 @@ export default function SeatedCheckout({
 
   const chosen = (
     <div className="flex flex-col gap-1 rounded-2xl bg-sand/60 px-4 py-3">
-      {describeSeats(p, seats, t).map((l) => (
-        <span key={l} className="text-[15px] font-semibold leading-snug">
-          {l}
-        </span>
-      ))}
+      <SeatLines p={p} ids={seats} price={free ? undefined : price} size={15} />
       {!booked && (
         <button
           type="button"
