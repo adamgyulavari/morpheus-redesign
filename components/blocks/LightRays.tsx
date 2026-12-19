@@ -13,7 +13,11 @@ void main() { gl_Position = vec4(position, 0.0, 1.0); }
 `;
 
 const FRAGMENT = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uOrigin;   // in pixels, from the top left
@@ -23,22 +27,24 @@ uniform vec3 uColorA;
 uniform vec3 uColorB;
 uniform float uIntensity;
 
-float shafts(vec2 p, float a, float b, float speed) {
-  vec2 d = p - uOrigin;
-  float len = length(d);
-  vec2 n = d / max(len, 1.0);
+// Distances are in canvas sizes (0–~2), not pixels: phones run mediump as 16-bit floats, where
+// squaring a pixel distance (inside length()) overflows past ~256 px and cuts the light off in a circle.
+float shafts(vec2 d, float len, float a, float b, float speed) {
+  vec2 n = d / max(len, 0.001);
   float cone = smoothstep(1.0 - uSpread, 1.0, dot(n, uDir));
   float ang = atan(n.y, n.x);
   float s = 0.45 + 0.15 * sin(ang * a + uTime * speed) + 0.3 + 0.2 * cos(-ang * b + uTime * speed * 0.7);
-  float fall = clamp(1.0 - len / (max(uRes.x, uRes.y) * 1.15), 0.0, 1.0);
+  float fall = clamp(1.0 - len / 1.15, 0.0, 1.0);
   return clamp(s, 0.0, 1.0) * cone * fall * fall;
 }
 
 void main() {
-  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
-  float r1 = shafts(p, 36.2214, 21.11349, 0.9);
-  float r2 = shafts(p, 22.3991, 18.0234, 0.6);
-  float glow = exp(-length(p - uOrigin) / (max(uRes.x, uRes.y) * 0.22));
+  float size = max(uRes.x, uRes.y);
+  vec2 d = (vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) - uOrigin) / size;
+  float len = length(d);
+  float r1 = shafts(d, len, 36.2214, 21.11349, 0.9);
+  float r2 = shafts(d, len, 22.3991, 18.0234, 0.6);
+  float glow = exp(-len / 0.22);
   float light = (r1 * 0.55 + r2 * 0.4 + glow * 0.45) * uIntensity;
   vec3 col = mix(uColorB, uColorA, clamp(r1 + glow, 0.0, 1.0));
   gl_FragColor = vec4(col * light, light);
