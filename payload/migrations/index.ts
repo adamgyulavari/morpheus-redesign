@@ -68,6 +68,7 @@ import * as migration_20261214_193809_venue_address from './20261214_193809_venu
 import * as migration_20261215_171234_price_categories from './20261215_171234_price_categories';
 import * as migration_20261215_180000_price_category_texts from './20261215_180000_price_category_texts';
 import * as migration_20261215_190000_cheap_wish_text from './20261215_190000_cheap_wish_text';
+import * as migration_20261220_200000_picked_show_text from './20261220_200000_picked_show_text';
 
 export const migrations = [
   {
@@ -419,5 +420,10 @@ export const migrations = [
     up: migration_20261215_190000_cheap_wish_text.up,
     down: migration_20261215_190000_cheap_wish_text.down,
     name: '20261215_190000_cheap_wish_text',
+  },
+  {
+    up: migration_20261220_200000_picked_show_text.up,
+    down: migration_20261220_200000_picked_show_text.down,
+    name: '20261220_200000_picked_show_text',
   },
 ];
