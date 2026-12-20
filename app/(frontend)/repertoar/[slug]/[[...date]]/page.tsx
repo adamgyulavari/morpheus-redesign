@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { Fragment } from 'react';
 
 import Gallery from '@/components/Gallery';
@@ -13,10 +14,11 @@ import ShowRow from '@/components/ShowRow';
 import { CtaBand, Eyebrow, SectionHeading } from '@/components/ui';
 import VideoEmbed from '@/components/VideoEmbed';
 import { getCtaBand, getProduction, getShowsForProduction, getSiteSettings, getUi } from '@/lib/data';
-import { dayOfMonth, monthLong, weekday } from '@/lib/dates';
+import { dayOfMonth, monthLong, todayInBudapest, weekday } from '@/lib/dates';
 import { fill, firstSentence } from '@/lib/format';
-import { redirectOrNotFound } from '@/lib/not-found';
+import { redirectDateOrNotFound, redirectOrNotFound } from '@/lib/not-found';
 import { pageMetadata } from '@/lib/seo';
+import { showByKey, showPath } from '@/lib/show-path';
 import { showEvents } from '@/lib/structured-data';
 import { parseYoutube } from '@/lib/youtube';
 
@@ -24,7 +26,9 @@ import { parseYoutube } from '@/lib/youtube';
  * The production page template (not a block page: its layout follows the production record).
  * Only productions with `detailPage: true` get a page; any other slug is a 404. Its labels come
  * from the UI dictionary (ui.production), the closing CTA band from site settings.
- * Rendered on first request and cached (ISR), like the block pages.
+ * One route for /repertoar/[slug] and /repertoar/[slug]/[date], the latter with that date in the
+ * hero card (lib/show-path). Rendered on first request and cached (ISR), like the block pages;
+ * payload/revalidate.ts refreshes both when shows, bookings, productions or venues change.
  */
 export const revalidate = 86400;
 
@@ -32,21 +36,33 @@ export function generateStaticParams() {
   return [];
 }
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string; date?: string[] }> };
 
-/** SEO fields from the admin, falling back to "<title> — <site>", the story's first sentence and the full poster. */
+/**
+ * SEO fields from the admin, falling back to "<title> — <site>", the story's first sentence and the
+ * full poster. A date's page is the production page for search engines (canonical), but a shared
+ * link to it (og:url: Facebook opens that) stays on the date.
+ */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [p, settings] = await Promise.all([getProduction((await params).slug), getSiteSettings()]);
+  const { slug, date } = await params;
+  const [p, settings] = await Promise.all([getProduction(slug), getSiteSettings()]);
   if (!p?.detailPage) return {};
+  const key = date?.length === 1 ? date[0] : undefined;
+  const shows = key ? await getShowsForProduction(p.id) : [];
+  const picked = key ? showByKey(shows, key) : undefined;
   return pageMetadata({
     title: p.meta?.title || `${p.title} — ${settings.name}`,
     description: p.meta?.description || firstSentence(p.longDescription[0] ?? p.summary),
     image: p.meta?.image ?? p.poster,
     path: `/repertoar/${p.slug}`,
+    shareUrl: picked && showPath(p.slug, picked, shows),
     siteName: settings.name,
     type: 'article',
   });
 }
+
+/** The path part after the production starts with its date. */
+const DAY = /^\d{4}-\d{2}-\d{2}(-|$)/;
 
 /** Paragraphs that are a line of dialogue („…”) are set as pull quotes. */
 const isQuote = (text: string) => /^„[^„]+”$/.test(text.trim());
@@ -62,14 +78,25 @@ function DatesCta({ label, dark = false }: { label: string; dark?: boolean }) {
 }
 
 export default async function ProductionPage({ params }: Props) {
-  const { slug } = await params;
+  const { slug, date: parts } = await params;
+  // one part after the production at most, and it starts with a date
+  if (parts && (parts.length > 1 || !DAY.test(parts[0] ?? ''))) notFound();
+  const date = parts?.[0];
   const p = await getProduction(slug);
-  if (!p?.detailPage) return redirectOrNotFound(`/repertoar/${slug}`);
+  if (!p?.detailPage) return date ? redirectDateOrNotFound(slug, date) : redirectOrNotFound(`/repertoar/${slug}`);
   const [ui, settings, shows] = await Promise.all([getUi(), getSiteSettings(), getShowsForProduction(p.id)]);
+  const picked = date ? showByKey(shows, date) : undefined;
+  if (date && !picked) {
+    // a date that has passed: the production page, for good; one not found today (hidden for now, its
+    // venue renamed) may come back, so only for now
+    if (date.slice(0, 10) < todayInBudapest()) permanentRedirect(`/repertoar/${p.slug}`);
+    redirect(`/repertoar/${p.slug}`);
+  }
   const cta = await getCtaBand(settings.productionPage.ctaBand);
   const labels = ui.production;
   // the first with tickets left; when every date is sold out, the first one (marked Teltház)
-  const next = shows.find((show) => !show.soldOut) ?? shows[0];
+  const upcoming = shows.find((show) => !show.soldOut) ?? shows[0];
+  const next = picked ?? upcoming;
   const video = parseYoutube(p.videoUrl);
   const named = p.cast.some((c) => c.role);
   const bg = p.heroImage ?? p.gallery?.[0] ?? p.poster;
@@ -139,7 +166,9 @@ export default async function ProductionPage({ params }: Props) {
           </div>
           {next ? (
             <div className="flex flex-col gap-4 rounded-3xl bg-paper p-6 text-ink shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] lg:p-8">
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-rust-dark">{ui.shows.nextShow}</span>
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-rust-dark">
+                {next === upcoming ? ui.shows.nextShow : ui.shows.pickedShow}
+              </span>
               <div className="flex items-center gap-4">
                 <span className="font-display text-[64px] leading-none text-rust">{dayOfMonth(next.date)}</span>
                 <span className="flex flex-col leading-tight">

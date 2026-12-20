@@ -118,7 +118,12 @@ export type Show = {
 };
 
 /** A show joined with what it references — the shape pages work with. */
-export type ShowWithRelations = Show & { production: Production; venue: Venue };
+export type ShowWithRelations = Show & {
+  production: Production;
+  venue: Venue;
+  /** A production with its own page: that page on this date (lib/show-path). */
+  path?: string;
+};
 
 // ── People ──────────────────────────────────────────────────────────────────
 

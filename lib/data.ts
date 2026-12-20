@@ -27,6 +27,7 @@ import { bookedHere, maxPerBookingOf, seatsTaken, showFacts, ticketPrice, ticket
 import * as map from './cms-map';
 import { todayInBudapest } from './dates';
 import { billingSettings } from './payments/settings';
+import { showPath } from './show-path';
 import type {
   ContactPerson,
   Course,
@@ -203,7 +204,7 @@ const findUpcomingShows = cache(async (): Promise<ShowWithRelations[]> => {
   const byId = new Map(productions.map((x) => [x.id, x]));
   const ids = new Set<string>();
   const booking = await bookingsOf(p, docs);
-  return docs.flatMap((doc) => {
+  const shows = docs.flatMap((doc) => {
     const internalBooking = booking.get(doc.id);
     const show = { ...map.show(doc), booking: internalBooking };
     if (internalBooking) show.soldOut = internalBooking.state === 'full';
@@ -215,6 +216,12 @@ const findUpcomingShows = cache(async (): Promise<ShowWithRelations[]> => {
     if (ids.has(id)) id += `-${show.time.replace(':', '')}`;
     ids.add(id);
     return [{ ...show, id, production, venue }];
+  });
+  // each date's address on its production's page, told apart from the production's other dates
+  return shows.map((show) => {
+    if (!show.production.detailPage) return show;
+    const siblings = shows.filter((s) => s.productionId === show.productionId);
+    return { ...show, path: showPath(show.production.slug, show, siblings) };
   });
 });
 

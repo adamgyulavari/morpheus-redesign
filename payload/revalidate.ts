@@ -35,8 +35,8 @@ const DATE_DEPENDENT: BlockType[] = [
   'pageHero',
 ];
 
-/** Every production page (app/(frontend)/repertoar/[slug]/page.tsx). */
-const PRODUCTION_PAGES = '/(frontend)/repertoar/[slug]';
+/** Every production page and its date pages (app/(frontend)/repertoar/[slug]/[[...date]]/page.tsx). */
+const PRODUCTION_PAGES = '/(frontend)/repertoar/[slug]/[[...date]]';
 
 /** Also re-render every production page (they list shows and the closing CTA band). */
 const AFFECTS_PRODUCTION_PAGES = new Set(['shows', 'productions', 'venues', 'ctaBands']);
@@ -94,6 +94,8 @@ async function afterCollectionChange(slug: string, req: PayloadRequest, doc: Doc
     // the old address may be cached as a 404 or as the previous redirect
     const froms = [(doc as { from?: string }).from, (previousDoc as { from?: string } | undefined)?.from];
     for (const from of new Set(froms.filter(Boolean) as string[])) revalidate(payload, from.replace(/\/+$/, '') || '/');
+    // a production's redirect also leads its date pages (lib/not-found: redirectDateOrNotFound)
+    if (froms.some((from) => from?.startsWith('/repertoar/'))) revalidate(payload, PRODUCTION_PAGES, 'page');
     return;
   }
   // a show booking changes the seats left: wherever shows are listed, and the production pages
@@ -105,9 +107,8 @@ async function afterCollectionChange(slug: string, req: PayloadRequest, doc: Doc
     if (previousDoc && previousDoc.title !== doc.title) await revalidatePagesWith(payload, ['pageHero']);
     return;
   }
-  if (slug === 'productions') {
-    for (const s of new Set([doc.slug, previousDoc?.slug].filter(Boolean))) revalidate(payload, `/repertoar/${s}`);
-  }
+  // a production's page and its date pages (the old slug's too): the pattern covers them all
+  if (slug === 'productions') revalidate(payload, PRODUCTION_PAGES, 'page');
   const types = SHOWN_BY[slug];
   if (types) await revalidatePagesWith(payload, types, AFFECTS_PRODUCTION_PAGES.has(slug) && slug !== 'productions');
 }

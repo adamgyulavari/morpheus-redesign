@@ -19,10 +19,13 @@ export default function ShowDetails({
   const labels = ui.shows;
   const p = show.production;
   const titleId = `show-${show.id}-title`;
-  // productions with their own page link there; the others open the popup
+  // productions with their own page link there, on this date; the others open the popup
   if (p.detailPage) {
     return (
-      <Link href={`/repertoar/${p.slug}`} className="link mt-1 self-start text-sm font-bold text-teal lg:text-base">
+      <Link
+        href={show.path ?? `/repertoar/${p.slug}`}
+        className="link mt-1 self-start text-sm font-bold text-teal lg:text-base"
+      >
         {labels.about}
       </Link>
     );
