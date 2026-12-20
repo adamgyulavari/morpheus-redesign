@@ -25,6 +25,8 @@ npm run dev                   # http://localhost:3000, admin at http://localhost
 | `npm run seed` | import `content/` + `public/images`, `public/video` into Payload; safe to re-run (updates, no duplicates) |
 | `npm run generate:types` | regenerate `payload-types.ts` after a schema change |
 | `npm run generate:importmap` | regenerate the admin import map after adding an admin component |
+| `npm test` | unit tests (Vitest, `lib/**/*.test.ts`) |
+| `npm run e2e` | end-to-end tests (Playwright, `e2e/`): see below |
 | `npm run typecheck` | |
 | `npm run lint` / `format` | Biome: check / fix lint and formatting (CI runs `biome ci` before deploying) |
 
@@ -38,6 +40,24 @@ builds it from the config when there is none (the models must be as committed), 
 newest. After merging two branches that each added a migration, run `npm run migrate:snapshot` once,
 or the next `migrate:create` would repeat one side's changes. So model changes are committed
 together with their migration.
+
+### End-to-end tests
+
+`npm run e2e` (Postgres and Mailpit up: `npm run db:up`) buys tickets the way visitors do, in a
+real browser: the app built into `.next-e2e/` and started on port 3100 against its own database,
+`morpheus_e2e` (next to the development one, never touched), with the mock payment provider and
+Mailpit for the e-mails (`e2e/env.ts`). Every run starts from a fresh database: every migration from
+empty, then `e2e/seed.ts` (a small seated venue, a few shows, their coupons). CI runs them on every
+pull request (`.github/workflows/e2e.yml`); a failed run's report and traces are under its artifacts.
+
+- `E2E_DEV=1 npm run e2e` runs them against `next dev` instead (no build: quicker while writing tests);
+  a server already on port 3100 is reused (its data is still reset).
+- `npx playwright test seated -g Legjobb` runs one; `--ui` or `--headed` to watch; a failed test's trace:
+  `npx playwright show-trace test-results/…/trace.zip`.
+- `npm run e2e:db` resets the database alone.
+- A test buys as its own visitor (`test` from `e2e/helpers.ts`: its own address for the rate limits)
+  with its own e-mail address (`newEmail`), and finds its e-mails by it (`mailsTo`). Tests tagged
+  `@phone` run on a phone-sized screen.
 
 Uploads go to `./media` locally and to Leafcloud Object Storage in production (when `S3_BUCKET` is
 set). Deployment, environment variables and backups: see **[DEPLOY.md](DEPLOY.md)**.
