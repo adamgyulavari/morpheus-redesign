@@ -30,6 +30,16 @@ describe('show paths', () => {
     expect(showByKey(both, '2027-02-06-dunakeszi')).toBe(early);
   });
 
+  it('adds the hall when two are at the same time, in one town', () => {
+    const big = show('2027-02-06', '19:00', venue('Budapest', 'Nagyterem'));
+    const small = show('2027-02-06', '19:00', venue('Budapest', 'Kisszínpad'));
+    const both = [big, small];
+    expect(showKey(big, both)).toBe('2027-02-06-budapest-1900-nagyterem');
+    expect(showKey(small, both)).toBe('2027-02-06-budapest-1900-kisszinpad');
+    expect(showByKey(both, '2027-02-06-budapest-1900-kisszinpad')).toBe(small);
+    expect(showByKey(both, '2027-02-06-budapest')).toBe(big);
+  });
+
   it('finds a date by its path, and nothing for an unknown one', () => {
     expect(showByKey(shows, '2027-03-01-erd')).toBe(b);
     // a link with a time, after the other show that day was removed
