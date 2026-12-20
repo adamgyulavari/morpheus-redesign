@@ -15,6 +15,7 @@ export function pageMetadata({
   siteName,
   type = 'website',
   noindex = false,
+  shareUrl,
 }: {
   title: string;
   description?: string;
@@ -24,6 +25,8 @@ export function pageMetadata({
   type?: 'website' | 'article';
   /** Rejtve a keresők elől: its links are still followed. */
   noindex?: boolean;
+  /** Where a shared link leads (og:url), when not the canonical path: a production page on one date. */
+  shareUrl?: string;
 }): Metadata {
   return {
     title,
@@ -34,7 +37,7 @@ export function pageMetadata({
       type,
       locale: 'hu_HU',
       siteName,
-      url: path,
+      url: shareUrl ?? path,
       title,
       description,
       images: image ? [{ url: image.src, width: image.width, height: image.height, alt: image.alt }] : undefined,
