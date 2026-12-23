@@ -457,7 +457,7 @@ export const Shows: CollectionConfig = {
           required: true,
           defaultValue: 'general',
           options: [
-            { label: 'Szabad ülés (csak a jegyek száma)', value: 'general' },
+            { label: 'Szabad helyfoglalás (csak a jegyek száma)', value: 'general' },
             { label: 'Számozott helyek (a helyszín nézőteréről)', value: 'seated' },
           ],
           admin: {

@@ -251,6 +251,9 @@ const SITE = {
         long: 'Folyamatban lévő rendelés: üzenet, ha más böngészőből, bejelentkezés nélkül vásárolna',
       },
       seats: 'Jegyek száma (mező)',
+      generalSeating: {
+        long: 'Nem számozott helyek: a foglalásnál, a jegyvásárlásnál, a jegyen és a jegyes e-mailekben',
+      },
       free: 'Ingyenes előadás (ár helyett)',
       perTicket: 'Jegyár — {price} = ár',
       submit: 'Ingyenes foglalás gomb',
