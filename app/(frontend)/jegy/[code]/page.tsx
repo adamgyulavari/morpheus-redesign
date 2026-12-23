@@ -76,6 +76,12 @@ export default async function TicketPage({ params }: Props) {
               <dd className="text-[18px] font-semibold">{t.seat.label}</dd>
             </>
           )}
+          {t.general && (
+            <>
+              <dt className="text-muted">{ui.seating.ticketSeat}</dt>
+              <dd>{b.generalSeating}</dd>
+            </>
+          )}
         </dl>
         {staff && t.state === 'valid' ? (
           <TicketRedeem

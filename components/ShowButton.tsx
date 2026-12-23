@@ -45,7 +45,7 @@ export default function ShowButton({
         target={{
           kind: 'show',
           title: show.production.title,
-          details: [showDateLine(show.date, show.time), show.venue.name],
+          details: [showDateLine(show.date, show.time), show.venue.name, ui.showBooking.generalSeating],
           price: ui.showBooking.free,
           showCode: b.code,
           maxSeats: Math.min(b.left, b.maxPerBooking),

@@ -43,6 +43,8 @@ export const ticketSvg = (code: string) => QRCode.toString(siteUrl(ticketPath(co
 
 export type TicketView = {
   code: string;
+  /** No numbered seats (Szabad helyfoglalás). */
+  general: boolean;
   /** Which of the booking's tickets, of how many. */
   n: number;
   of: number;
@@ -83,6 +85,7 @@ export async function ticketByCode(payload: Payload, code: string, now = new Dat
   const label = seating ? (await seatLabels(payload, s, [ticket.seat]))?.[0] : undefined;
   return {
     seat: seating && label ? { label, id: ticket.seat ?? undefined, map: seating.map } : undefined,
+    general: !seating,
     code,
     n: i + 1,
     of: a.tickets?.length ?? 1,

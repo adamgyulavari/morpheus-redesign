@@ -1,14 +1,17 @@
 import type { ReactNode } from 'react';
 
-/** The top of the checkout's right card: what you pay for (the date first), then a small line. */
+/** The top of the checkout's right card: what you pay for (the date first), a small line, and a note. */
 export default function CheckoutSummary({
   title,
   lines = [],
   meta,
+  note,
 }: {
   title: string;
   lines?: string[];
   meta?: ReactNode;
+  /** e.g. how the seats go at a show without numbered seats */
+  note?: string;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -19,6 +22,7 @@ export default function CheckoutSummary({
         </p>
       ))}
       {meta && <p className="text-[13px] text-muted">{meta}</p>}
+      {note && <p className="mt-1 text-[14px] leading-snug text-ink2">{note}</p>}
     </div>
   );
 }
