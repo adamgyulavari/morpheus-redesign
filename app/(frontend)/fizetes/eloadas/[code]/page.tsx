@@ -169,7 +169,7 @@ export default async function ShowCheckoutPage({ params }: Props) {
               ]
                 .filter(Boolean)
                 .join(' · ')}
-              note={ui.showBooking.generalSeating}
+              note={seating ? undefined : ui.showBooking.generalSeating}
             />
           }
           policy={[ui.showBooking.noRefund]}
