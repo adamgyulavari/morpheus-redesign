@@ -222,11 +222,15 @@ export async function seatLabels(
   });
 }
 
-/** The seats in words for an e-mail's "Jegyek" row, a line per row (undefined: not seated, or none yet). */
+/**
+ * The seats in words for an e-mail's "Jegyek" row, a line per row. Without numbered seats: how the
+ * seats go (Szabad helyfoglalás); undefined when seated but none chosen yet.
+ */
 export async function seatLines(payload: Payload, show: Show, seatIds: readonly (string | null | undefined)[]) {
   const seating = seatingOf(show);
+  if (!seating) return [(await uiTexts(payload)).showBooking.generalSeating];
   const ids = seatIds.filter((id): id is string => Boolean(id));
-  if (!seating || !ids.length) return undefined;
+  if (!ids.length) return undefined;
   return describeSeats(prepare(seating.map), ids, (await uiTexts(payload)).seating);
 }
 

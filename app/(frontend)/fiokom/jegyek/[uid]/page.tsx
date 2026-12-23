@@ -53,6 +53,7 @@ export default async function MyTicketsPage({ params }: Props) {
         {info.when}
         {info.place && ` · ${info.place}`}
       </p>
+      {!seating && <p className="text-[16px] text-ink2">{b.generalSeating}</p>}
       <p className="text-[15px] text-muted">{b.myTicketsIntro}</p>
       {/* paid late, some seats went meanwhile: new ones to choose */}
       {seating && missing > 0 && (
